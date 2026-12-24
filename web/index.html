@@ -3,18 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UMI-Gripper-Lab · 3D 交互与全链路质检验收系统</title>
+  <title>UMI-Gripper-Lab · 实时 3D 双爪采集与资产平台</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="nav">
     <a class="brand" href="#top" id="brandHome">UMI-Gripper-Lab</a>
-    <nav class="nav-views" aria-label="主视图切换">
-      <button class="view-btn active" type="button" data-view="workbench">全链路验收工作台</button>
-      <button class="view-btn" type="button" data-view="bimanual">采集员双爪实采模拟</button>
-      <button class="view-btn" type="button" data-view="viewer3d">3D 夹爪拆解沙盘</button>
-      <button class="view-btn" type="button" data-view="lab">标定与容错证据</button>
-      <button class="view-btn" type="button" data-view="prd">一页纸 PRD</button>
+    <nav class="nav-views" aria-label="主模块切换">
+      <button class="view-btn active" type="button" data-view="live">① 3D 实时采集台</button>
+      <button class="view-btn" type="button" data-view="assets">② 3D 资产交互库</button>
+      <button class="view-btn" type="button" data-view="qa">③ 全链路质检与工单</button>
       <button id="themeBtn" class="theme-btn" type="button" aria-label="切换明暗主题">
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -24,19 +22,171 @@
   </header>
 
   <main id="top" class="container">
-    <!-- ==================== VIEW 1: 全链路验收工作台（默认首页） ==================== -->
-    <div id="view-workbench" class="view-panel active">
+    <!-- ==================== VIEW 1: 3D 实时采集台（默认首页，零预录视频） ==================== -->
+    <div id="view-live" class="view-panel active">
       <section class="hero">
         <div class="hero-top">
           <div>
-            <h1>手持数采 · 全链路质检与问题闭环系统</h1>
-            <p class="lead">
-              覆盖<strong>「组装与机构自检 → 标定与时钟同步 → 现场试采 → 交叉归因 → 复核结算」</strong> 5 大环节、6 项自动门禁。帮运营在问题发生当天就分清是<strong>硬件标定歪了</strong>、<strong>固件时钟/编码器坏了</strong>，还是<strong>采集员操作失误</strong>，并直接派发可执行修复工单完成解锁闭环。
+            <h1>3D 实时双爪采集台 · 6 路三目全实时交互</h1>
+            <p class="lead" id="biDesc">
+              没有预录视频：右侧 <strong>6 路三目画面（2×RGB + 4×SLAM 灰度）</strong> 直接由挂在左/右蓝白夹爪上的 <strong>6 颗 3D 相机实时渲染</strong>。你可以拖拽观察、切「手动操控」用键盘 <code>W/A/S/D/Q/E/Space</code> 或滑块抓放物体，并实时注入装歪/遮挡/时钟漂移/磁编冻结。
             </p>
           </div>
           <div class="hero-actions">
-            <button id="jumpBiBtn" class="btn-primary-soft" type="button">看双爪三目实采模拟 →</button>
-            <button id="jump3dBtn" class="btn-ghost" type="button">3D 夹爪拆解</button>
+            <div class="seg-group" id="modeToggle">
+              <button class="tab-btn active" type="button" data-mode="replay">轨迹回放</button>
+              <button class="tab-btn" type="button" data-mode="manual">手动操控</button>
+            </div>
+            <div class="seg-group" id="scenarioTabs">
+              <button class="tab-btn active" type="button" data-sc="bimanual_bottle_pack">左手扶盒 / 右手入瓶</button>
+              <button class="tab-btn" type="button" data-sc="bimanual_dual_sort">左右同步分拣插孔</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="live-stage-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span>3D 双爪实时舞台（拖曳旋转 · 滚轮缩放 · 蓝球=左爪 / 橙球=右爪）</span>
+            <span class="pill INFO" id="biDistBadge">双手间距 360 mm</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="liveMainCanvas" width="760" height="460"></canvas>
+          </div>
+          <div class="preset-bar">
+            <button class="tab-btn active" type="button" data-preset="pov">采集员 POV</button>
+            <button class="tab-btn" type="button" data-preset="side">斜侧第三视角</button>
+            <button class="tab-btn" type="button" data-preset="front">正前方视角</button>
+            <button class="tab-btn" type="button" data-preset="top">俯视全局</button>
+            <button class="tab-btn active" type="button" id="toggleFrustumBtn">隐藏 6 路视锥</button>
+          </div>
+        </div>
+
+        <div class="stage-col">
+          <div class="stage-head">
+            <span>6 路车载三目实时相机（真 3D 渲染 · 随操控与故障实时变化）</span>
+            <span class="pill PASS" id="biMaxDtBadge">max Δt = 1.0 ms · 同步正常</span>
+          </div>
+          <div class="canvas-box dark">
+            <canvas id="live6CamCanvas" width="672" height="366"></canvas>
+          </div>
+          <div class="transport-bar" id="replayTransport">
+            <button id="biPlayBtn" class="btn-ghost" type="button">暂停</button>
+            <input id="biScrub" type="range" min="0" max="4.5" step="0.04" value="0" />
+            <span id="biTimeLbl" class="mono-lbl">0.00s / 4.50s</span>
+            <select id="biSpeedSel" class="speed-sel" aria-label="播放倍速">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 手动操控面板 + 实时故障注入 -->
+      <section class="control-deck">
+        <div class="ctrl-card" id="manualDeck">
+          <div class="ctrl-head">
+            <span>手动操控夹爪抓放（支持 W/A/S/D/Q/E + Space 抓放）</span>
+            <div class="seg-group" id="handSelTabs">
+              <button class="tab-btn" type="button" data-hand="L">左爪</button>
+              <button class="tab-btn active" type="button" data-hand="R">右爪</button>
+            </div>
+          </div>
+          <div class="slider-grid">
+            <label><span>左右 X</span><strong id="lblManX">0.18 m</strong><input id="slManX" type="range" min="-0.34" max="0.34" step="0.01" value="0.18" /></label>
+            <label><span>前后 Y</span><strong id="lblManY">-0.01 m</strong><input id="slManY" type="range" min="-0.24" max="0.24" step="0.01" value="-0.01" /></label>
+            <label><span>高度 Z</span><strong id="lblManZ">0.18 m</strong><input id="slManZ" type="range" min="0.025" max="0.28" step="0.005" value="0.18" /></label>
+            <label><span>开合角</span><strong id="lblManOpen">46°</strong><input id="slManOpen" type="range" min="0" max="110" step="1" value="46" /></label>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>实时故障注入（直接作用于右爪 3D 舞台与实时 3 目画面）</span>
+            <span class="pill INFO" id="lblTipShift">甩尾 0.0 mm</span>
+          </div>
+          <div class="fault-sliders">
+            <label><span>视觉仓平移</span><strong id="lblErrTx">0.0 mm</strong><input id="slErrTx" type="range" min="0" max="12" step="0.5" value="0" /></label>
+            <label><span>视觉仓倾斜</span><strong id="lblErrTilt">0.0°</strong><input id="slErrTilt" type="range" min="-5" max="5" step="0.5" value="0" /></label>
+          </div>
+          <div class="fault-btn-row">
+            <button id="btnFaultOcclude" class="btn-ghost" type="button">注入镜头遮挡</button>
+            <button id="btnFaultSync" class="btn-ghost" type="button">注入时钟漂移 (68 ms)</button>
+            <button id="btnFaultEnc" class="btn-ghost" type="button">注入磁编冻结</button>
+            <button id="btnFaultClear" class="btn-ghost" type="button">一键全部恢复</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下方实时数据画面：8 通道时间戳对齐 + 滚动波形示波器 -->
+      <section class="telemetry-grid">
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>8 通道传感器时间戳对齐</span>
+            <span style="font-size:11.5px;color:var(--text-2);">RGB 30Hz · SLAM 60Hz · 磁编 100Hz</span>
+          </div>
+          <div class="sync-grid" id="biSyncGrid"></div>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>实时双爪遥测示波器（开合角 + 急动度红线）</span>
+            <span style="font-size:11.5px;color:var(--text-2);">IMU 200Hz</span>
+          </div>
+          <canvas id="biScopeCanvas" width="540" height="210" class="scope-canvas"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: 3D 资产交互库 ==================== -->
+    <div id="view-assets" class="view-panel">
+      <section class="hero">
+        <h1>3D 资产交互库：所有模型都可 360° 交互检查与装入场景</h1>
+        <p class="lead">统一管理硬件整机、9 个水密夹爪零件、可抓物体与容器工装，为后续搭建更多场景与布置新任务提供干净的资产底座。</p>
+      </section>
+
+      <div class="asset-lib-layout">
+        <div class="asset-sidebar">
+          <div class="tab-bar" id="assetCatTabs">
+            <button class="tab-btn active" type="button" data-cat="all">全部</button>
+            <button class="tab-btn" type="button" data-cat="hardware">硬件设备</button>
+            <button class="tab-btn" type="button" data-cat="graspable">可抓物体</button>
+            <button class="tab-btn" type="button" data-cat="container">容器工装</button>
+          </div>
+          <div class="asset-card-list" id="assetCardList"></div>
+        </div>
+
+        <div class="asset-viewer-col">
+          <div class="canvas-box">
+            <canvas id="asset3dCanvas" width="760" height="440"></canvas>
+          </div>
+          <div class="preset-bar">
+            <button class="btn-ghost" type="button" id="btnAssetWire">线框检查</button>
+            <button class="btn-ghost" type="button" id="btnAssetBbox">显示包围盒尺寸</button>
+            <button class="btn-ghost" type="button" id="btnAssetFlange">切换：机械臂法兰</button>
+            <button class="btn-primary-soft" type="button" id="btnSpawnToLive" style="margin-left:auto;">装入采集台测试 →</button>
+          </div>
+          <div class="ctrl-card" id="assetGripperCtrls">
+            <div class="slider-grid two">
+              <label><span>剪刀开合角</span><strong id="lblAssetOpen">28°</strong><input id="slAssetOpen" type="range" min="0" max="130" value="28" /></label>
+              <label><span>零件爆炸拆解</span><strong id="lblAssetExp">0%</strong><input id="slAssetExp" type="range" min="0" max="100" value="0" /></label>
+            </div>
+          </div>
+          <div class="ctrl-card" id="assetMetaBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: 全链路质检与工单 ==================== -->
+    <div id="view-qa" class="view-panel">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>全链路质检与问题闭环工单</h1>
+            <p class="lead">基于 30 条 MuJoCo 仿真样本与 6 项自动门禁：<strong>组装磁编 → 标定同步 → 现场试采 → 三路交叉归因 → SOP 修复解锁与结算导出</strong>。</p>
+          </div>
+          <div class="hero-actions">
             <button id="exportCsvBtn" class="btn-ghost" type="button">导出结算表 CSV</button>
             <button id="exportJsonBtn" class="btn-ghost" type="button">导出 JSON</button>
             <button id="resetDemoBtn" class="btn-ghost" type="button">重置演示</button>
@@ -47,45 +197,24 @@
 
       <section class="section">
         <h2>全链路 5 环节问题定位与解决手册</h2>
-        <p class="sec-desc">点击任意环节卡片，展开该环节常见故障与标准解决方法，并自动筛选下方对应异常样本。</p>
         <div class="stage-strip" id="stageStrip"></div>
         <div class="stage-detail" id="stageDetail" hidden></div>
       </section>
 
       <section class="section">
         <h2>根因归因警报与修复工单</h2>
-        <p class="sec-desc">系统自动按设备、链路固件、采集员三路交叉归因。既支持一键锁机/隔离/打回，也支持打开修复工单 SOP 逐项勾选复验后恢复上线。</p>
         <div class="alert-grid" id="alertCards"></div>
       </section>
 
       <section class="section">
-        <h2>多维度健康度汇总</h2>
-        <p class="sec-desc">点击任意设备、供应商或采集员卡片，联动筛选下方 30 条试采样本。</p>
-        <div class="tab-bar" id="groupTabs">
-          <button class="tab-btn active" type="button" data-group="device">按设备看</button>
-          <button class="tab-btn" type="button" data-group="supplier">按供应商组看</button>
-          <button class="tab-btn" type="button" data-group="operator">按采集员看</button>
-        </div>
-        <div class="summary-grid" id="groupSummary"></div>
-      </section>
-
-      <section class="section">
-        <div class="sec-head">
-          <div>
-            <h2>试采样本明细（点击任意行弹出复核抽屉）</h2>
-            <p class="sec-desc" id="filterHint">当前显示全部 30 条试采样本</p>
-          </div>
-          <button id="clearFilterBtn" class="btn-ghost" type="button" style="display:none;">清除筛选</button>
-        </div>
+        <h2>30 条试采样本明细（6 项全链路体检）</h2>
         <div class="tab-bar" id="statusFilterTabs">
           <button class="tab-btn active" type="button" data-status="all">全部</button>
           <button class="tab-btn" type="button" data-status="attention">异常 / 待处理</button>
           <button class="tab-btn" type="button" data-status="auto_pass">自动放行</button>
-          <button class="tab-btn" type="button" data-status="pending_review">待复核</button>
           <button class="tab-btn" type="button" data-status="intercepted">已拦截</button>
           <button class="tab-btn" type="button" data-status="device_locked">已锁机/隔离</button>
           <button class="tab-btn" type="button" data-status="rejected">已打回重采</button>
-          <button class="tab-btn" type="button" data-status="manual_pass">人工放行</button>
         </div>
         <div class="table-wrap">
           <table id="sampleTable">
@@ -95,7 +224,7 @@
                 <th>任务（难度）</th>
                 <th>供应商 / 设备</th>
                 <th>采集员</th>
-                <th>6 项全链路体检</th>
+                <th>6 项体检</th>
                 <th>系统归因</th>
                 <th>当前状态</th>
                 <th class="num">操作</th>
@@ -105,335 +234,26 @@
           </table>
         </div>
       </section>
-    </div>
 
-    <!-- ==================== VIEW 1.5: 采集员双爪实采模拟（6路三目+时间戳+实时波形） ==================== -->
-    <div id="view-bimanual" class="view-panel">
-      <section class="hero">
-        <div class="hero-top">
-          <div>
-            <h1>采集员双爪实采模拟：6 路三目 + 实时时间戳对齐</h1>
-            <p class="lead" id="biDesc">
-              左手 + 右手两只蓝白 UMI-F3 夹爪协同采集，每爪顶部均挂 <strong>3 颗物理相机（1×广角 RGB + 2×双目 SLAM 特征跟踪）</strong>。左侧 3D 舞台支持多视角自由拖拽，右侧同步播放 6 路车载相机画面，下方实时监控 8 通道时间戳对齐与双爪波形。
-            </p>
-          </div>
-          <div class="tab-bar" style="margin:0;">
-            <button class="tab-btn active" type="button" data-biscenario="bimanual_bottle_pack">左手扶盒 / 右手入瓶</button>
-            <button class="tab-btn" type="button" data-biscenario="bimanual_dual_sort">左右同步分拣插孔</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="bi-main-grid">
-        <div class="bi-col">
-          <div class="bi-card-head">
-            <span>3D 双爪实时舞台（蓝球=左爪 · 橙球=右爪）</span>
-            <span class="pill INFO" id="biDistBadge">双手间距 360 mm</span>
-          </div>
-          <div id="bi3dMount" class="bi-3d-mount" aria-label="双爪 3D 实时交互舞台"></div>
-          <div class="viewer3d-presets" style="margin-top:8px;">
-            <button class="tab-btn active" type="button" data-bipreset="pov">采集员第一人称 POV</button>
-            <button class="tab-btn" type="button" data-bipreset="side">斜侧第三视角</button>
-            <button class="tab-btn" type="button" data-bipreset="front">正前方视角</button>
-            <button class="tab-btn" type="button" data-bipreset="top">俯视全局间距</button>
-            <button class="tab-btn active" type="button" id="biToggleFrustum">隐藏 6 路视锥</button>
-          </div>
-        </div>
-
-        <div class="bi-col">
-          <div class="bi-card-head">
-            <span>6 路车载三目同步画面（上排左爪 / 下排右爪）</span>
-            <span class="pill PASS" id="biMaxDtBadge">max Δt = 2.0 ms · 同步正常</span>
-          </div>
-          <div class="bi-video-box">
-            <video id="bi6camVideo" controls autoplay loop muted playsinline></video>
-          </div>
-          <div class="bi-transport">
-            <button id="biPlayBtn" class="btn-ghost" type="button">暂停</button>
-            <input id="biScrub" type="range" min="0" max="4.5" step="0.04" value="0" aria-label="播放进度" />
-            <span id="biTimeLbl" class="bi-time-lbl">0.00s / 4.50s</span>
-            <select id="biSpeedSel" class="bi-speed-sel" aria-label="播放倍速">
-              <option value="0.5">0.5×</option>
-              <option value="1" selected>1.0×</option>
-              <option value="1.5">1.5×</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <section class="bi-telemetry-grid">
-        <div class="ctrl-card">
-          <div class="ctrl-card-head">
-            <span>8 通道传感器时间戳对齐（RGB 30Hz / SLAM 60Hz / 磁编 100Hz）</span>
-            <button id="biDriftBtn" class="act-btn pipe" type="button">演练右爪时钟漂移 (68 ms)</button>
-          </div>
-          <div class="sync-grid" id="biSyncGrid"></div>
-        </div>
-
-        <div class="ctrl-card">
-          <div class="ctrl-card-head">
-            <span>实时双爪遥测示波器（开合角 + 急动度红线）</span>
-            <span style="font-size:11.5px;color:var(--text-2);">IMU 200Hz</span>
-          </div>
-          <canvas id="biScopeCanvas" width="520" height="220" class="bi-scope-canvas"></canvas>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== VIEW 2: 3D 交互夹爪沙盘 ==================== -->
-    <div id="view-viewer3d" class="view-panel">
-      <section class="hero">
-        <h1>3D 交互夹爪沙盘：亲手拖着看、掰开合、调装歪</h1>
-        <p class="lead">
-          直接加载 9 个蓝白 UMI-F3 水密 3D 零件网格。<strong>鼠标拖拽 360° 旋转 · 滚轮缩放 · 点击任意零件看组装排查点</strong>；拖动右侧滑块实时观察视觉仓装歪如何顺着 <code>126.5 mm</code> 杠杆臂把指尖甩偏。
-        </p>
-      </section>
-
-      <section class="section viewer3d-layout">
-        <div class="viewer3d-stage-wrap">
-          <div id="viewer3dMount" class="viewer3d-mount" aria-label="蓝白 UMI-F3 3D 交互画布"></div>
-          <div class="viewer3d-presets">
-            <button class="tab-btn active" type="button" data-preset="hero">3/4 主视角</button>
-            <button class="tab-btn" type="button" data-preset="side">侧面杠杆臂</button>
-            <button class="tab-btn" type="button" data-preset="top">俯视开合</button>
-            <button class="tab-btn" type="button" data-preset="front">正视三目</button>
-            <button class="tab-btn" type="button" id="toggleModeBtn">切换：机械臂法兰形态</button>
-          </div>
-          <div class="part-inspector" id="partInspector">
-            <div class="pi-tag">点击任意 3D 零件查看说明与排查建议</div>
-            <div class="pi-title">倒 Y 形三目视觉仓</div>
-            <div class="pi-desc">珍珠白多面切面仓体，内置顶部广角 RGB 与双路 SLAM 模组。</div>
-            <div class="pi-check">排查点：确认底座 4 颗锁紧螺丝无松动，磕碰后必须复拍 16 张棋盘格重标。</div>
-          </div>
-        </div>
-
-        <aside class="viewer3d-controls">
-          <div class="ctrl-card">
-            <div class="ctrl-card-head">
-              <span>1. 剪刀开合角（0° ~ 130°）</span>
-              <strong id="lblOpenDeg">28°</strong>
-            </div>
-            <input id="slOpenDeg" type="range" min="0" max="130" value="28" step="1" />
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button id="btnAutoOpen" class="btn-ghost" type="button">自动演示开合</button>
-              <button id="btnReset3d" class="btn-ghost" type="button">一键复位</button>
-            </div>
-          </div>
-
-          <div class="ctrl-card">
-            <div class="ctrl-card-head">
-              <span>2. 零件爆炸拆解（9 个水密件）</span>
-              <strong id="lblExplode">0%</strong>
-            </div>
-            <input id="slExplode" type="range" min="0" max="100" value="0" step="1" />
-            <p class="ctrl-tip">拉大后直接点任意蓝色/白色零件，查看它在全链路里的组装排查要点。</p>
-          </div>
-
-          <div class="ctrl-card">
-            <div class="ctrl-card-head">
-              <span>3. 模拟视觉仓装歪演练</span>
-              <span class="pill INFO" id="lblTipShift">甩尾 0.0 mm</span>
-            </div>
-            <div class="sub-slider">
-              <div class="ctrl-card-head"><span>平移偏移</span><strong id="lblErrTx">0.0 mm</strong></div>
-              <input id="slErrTx" type="range" min="0" max="12" value="0" step="0.5" />
-            </div>
-            <div class="sub-slider">
-              <div class="ctrl-card-head"><span>角度倾斜</span><strong id="lblErrTilt">0.0°</strong></div>
-              <input id="slErrTilt" type="range" min="-5" max="5" value="0" step="0.5" />
-            </div>
-            <p class="ctrl-tip">绿球 = 理想指尖，红球 = 视觉仓装歪后实际甩偏位置，黄线 = 126.5 mm 杠杆臂。</p>
-            <div class="live-pred-grid" id="livePredGrid"></div>
-          </div>
-        </aside>
-      </section>
-    </div>
-
-    <!-- ==================== VIEW 3: 标定与容错证据 ==================== -->
-    <div id="view-lab" class="view-panel">
-      <section class="hero">
-        <h1>物理标定与容错证据</h1>
-        <p class="lead">
-          工作台的每一条自动门禁阈值都来自 MuJoCo 真实物理仿真基线，而不是拍脑袋估算。
-        </p>
-        <div class="stat-strip" id="statStrip"></div>
-      </section>
-
-      <section id="step1" class="section">
-        <h2>第一步：蓝白 UMI-F3 零件图与任务抽检</h2>
-        <div class="tab-bar" id="cadTabs">
-          <button class="tab-btn active" type="button" data-cad="assembled">装配多视角（含顶部 RGB 视野）</button>
-          <button class="tab-btn" type="button" data-cad="exploded">9 零件爆炸拆解图</button>
-          <button class="tab-btn" type="button" data-cad="pilot_preview">4 任务与异常关键帧抽检图</button>
-        </div>
-        <figure class="figure-frame">
-          <img id="cadImg" src="assets/gripper_assembled.png" alt="UMI 手持夹爪 3D 装配图" />
-        </figure>
-        <div class="table-wrap">
-          <table id="partsTable">
-            <thead>
-              <tr>
-                <th>零件名称</th>
-                <th>作用说明</th>
-                <th class="num">尺寸 (mm)</th>
-                <th>是否水密</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="step2" class="section">
-        <h2>第二步：真拍 16 张棋盘格，解算视觉仓装歪偏差</h2>
-        <figure class="figure-frame">
-          <img src="assets/calibration_compare.png" alt="标定前后棋盘格角点投影对比" />
-        </figure>
-        <div class="split-grid" id="calCards"></div>
-        <details class="collapse-box">
-          <summary>展开查看顶部广角 RGB 相机拍到的真实棋盘格照片（8 / 16 张）</summary>
-          <figure class="figure-frame" style="margin:12px 0 0;">
-            <img src="assets/calibration_poses_grid.png" alt="顶部广角 RGB 相机拍摄的棋盘格样本" />
-          </figure>
+      <section class="section">
+        <h2>底层标定与容错证据（折叠查看）</h2>
+        <details class="collapse-box" style="margin-bottom:10px;">
+          <summary>展开查看：16/16 棋盘格标定前后对比图（13.8 px → 0.31 px）</summary>
+          <figure class="figure-frame" style="margin:12px 0 0;"><img src="assets/calibration_compare.png" alt="棋盘格标定对比" /></figure>
         </details>
-      </section>
-
-      <section id="step3" class="section">
-        <h2>第三步：手指操控双视角采集视频</h2>
-        <div class="tab-bar" id="collectTabs">
-          <button class="tab-btn active" type="button" data-task="cup_pick_place">抓水杯放托盘</button>
-          <button class="tab-btn" type="button" data-task="peg_in_hole">圆销插孔（3 mm 间隙）</button>
-        </div>
-        <div class="demo-stage" id="collectStage"></div>
-      </section>
-
-      <section id="step4" class="section">
-        <h2>第四步：机械臂回放与 6 档误差容错红绿尺</h2>
-        <div class="control-row">
-          <div class="control-group">
-            <span class="ctrl-label">选择任务：</span>
-            <div class="tab-bar" style="margin:0;" id="replayTaskTabs">
-              <button class="tab-btn active" type="button" data-rtask="cup_pick_place">抓水杯放托盘</button>
-              <button class="tab-btn" type="button" data-rtask="peg_in_hole">圆销插孔（3 mm 间隙）</button>
-            </div>
-          </div>
-          <div class="control-group">
-            <span class="ctrl-label">选择误差档位：</span>
-            <div class="tab-bar" style="margin:0;" id="replayCondTabs"></div>
-          </div>
-        </div>
-        <div class="demo-stage" id="replayStage"></div>
-        <figure class="figure-frame" style="margin-top:20px;">
-          <img src="assets/tolerance_ruler.png" alt="两种任务的标定误差容错红绿灯图" />
-        </figure>
-        <div class="table-wrap">
-          <table id="replayTable">
-            <thead>
-              <tr>
-                <th>误差档位</th>
-                <th class="num">指尖等效偏多少</th>
-                <th>抓水杯放托盘</th>
-                <th>圆销插孔（3 mm 间隙）</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== VIEW 4: 一页纸 PRD ==================== -->
-    <div id="view-prd" class="view-panel">
-      <section class="hero">
-        <h1>一页纸产品需求摘要（PRD）</h1>
-        <p class="lead">完整文档见仓库内的 <code>docs/PRD.md</code>，3 分钟演示讲稿与追问见 <code>docs/INTERVIEW_PITCH.md</code>。</p>
-      </section>
-
-      <section class="section">
-        <h2>1. 全链路 6 项自动门禁（从硬件到结算）</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>所属环节</th>
-                <th>门禁名称</th>
-                <th>通过门槛</th>
-                <th>拦住什么问题</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>1. 组装机构</td><td><strong>铰链行程校验</strong></td><td>开合跨度 ≥ 8.0°</td><td>磁编卡滞、读数冻结导致夹空未抓起</td></tr>
-              <tr><td>2. 标定同步</td><td><strong>入场棋盘格标定</strong></td><td>重投影 ≤ 1.0 px</td><td>视觉仓磕歪引发 126.5 mm 杠杆甩尾</td></tr>
-              <tr><td>2. 标定同步</td><td><strong>多传感器时间同步</strong></td><td>偏移 ≤ 15.0 ms</td><td>RGB 与编码器时间戳错位导致动作滞后</td></tr>
-              <tr><td>3. 现场试采</td><td><strong>动作平滑度</strong></td><td>急动度 ≤ 60.0 m/s³</td><td>新手手抖急甩导致物体滑脱晃飞</td></tr>
-              <tr><td>3. 现场试采</td><td><strong>视野无遮挡</strong></td><td>遮挡率 &lt; 20%</td><td>手掌/袖口误遮顶部广角 RGB 关键帧</td></tr>
-              <tr><td>4. 回放验证</td><td><strong>机械臂物理回放</strong></td><td>回放任务成功</td><td>提前松爪、撞隔板、卡孔边缘等真实失败</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2>2. 三路交叉归因与闭环工单</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>归因类别</th>
-                <th>判定规则</th>
-                <th>系统处置</th>
-                <th>闭环恢复条件</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="pill FAIL">设备标定故障</span></td>
-                <td>标定 &gt; 1.0 px 或跨 ≥2 熟手同机失败率 ≥50%</td>
-                <td>一键锁机停采 + 建重标工单</td>
-                <td>勾选 4 步 SOP 且复标 ≤1.0 px 后解锁</td>
-              </tr>
-              <tr>
-                <td><span class="pill PIPE">固件/链路异常</span></td>
-                <td>标定正常，但时钟偏移 &gt;15 ms 或磁编卡滞</td>
-                <td>一键隔离批次 + 建固件/线束工单</td>
-                <td>勾选 4 步 SOP 且磁编/同步复验通过后解锁</td>
-              </tr>
-              <tr>
-                <td><span class="pill WARN">采集员操作异常</span></td>
-                <td>设备健康，仅单名采集员多次松爪/手抖/遮挡</td>
-                <td>批量打回重采 + 推纠偏清单</td>
-                <td>完成 4 步实操纠偏复训后结案</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2>3. 闭环状态机</h2>
-        <div class="state-flow">
-          <div class="state-box">试采上传</div>
-          <span class="state-arrow">→</span>
-          <div class="state-box">6 项自动门禁</div>
-          <span class="state-arrow">→</span>
-          <div class="state-branch">
-            <div><span class="pill PASS">自动放行</span> → 导出结算账单</div>
-            <div><span class="pill WARN">待复核</span> → 抽屉看双视角视频改判</div>
-            <div><span class="pill FAIL">已锁机 / 隔离</span> → 修复工单 SOP 勾选复验 → 解锁恢复上线</div>
-          </div>
-        </div>
+        <details class="collapse-box">
+          <summary>展开查看：抓水杯 vs 圆销插孔（3 mm 间隙）容错红绿灯标尺</summary>
+          <figure class="figure-frame" style="margin:12px 0 0;"><img src="assets/tolerance_ruler.png" alt="标定容错红绿尺" /></figure>
+        </details>
       </section>
     </div>
   </main>
 
-  <!-- 右侧人工复核抽屉 -->
+  <!-- 样本复核抽屉（无预录视频，直接看 6 项体检与一键跳回 3D 实时复现） -->
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
-  <aside id="reviewDrawer" class="drawer" aria-label="样本人工复核抽屉" hidden>
+  <aside id="reviewDrawer" class="drawer" hidden>
     <div class="drawer-head">
-      <div>
-        <div class="drawer-id" id="drSampleId">S-01</div>
-        <h3 id="drTitle">抓水杯放托盘</h3>
-      </div>
+      <div><div class="drawer-id" id="drSampleId">S-01</div><h3 id="drTitle">抓水杯放托盘</h3></div>
       <button id="drawerCloseBtn" class="btn-ghost" type="button">关闭 ×</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
@@ -446,12 +266,9 @@
 
   <!-- 修复工单 SOP 弹窗 -->
   <div id="sopBackdrop" class="drawer-backdrop" hidden></div>
-  <section id="sopModal" class="modal" aria-label="修复工单 SOP" hidden>
+  <section id="sopModal" class="modal" hidden>
     <div class="drawer-head">
-      <div>
-        <div class="drawer-id" id="sopAlertId">ALT-DEV-UMI-F3-03</div>
-        <h3 id="sopTitle">修复工单</h3>
-      </div>
+      <div><div class="drawer-id" id="sopAlertId">ALT</div><h3 id="sopTitle">修复工单</h3></div>
       <button id="sopCloseBtn" class="btn-ghost" type="button">关闭 ×</button>
     </div>
     <div class="modal-body" id="sopBody"></div>
@@ -461,15 +278,14 @@
   </section>
 
   <footer class="footer">
-    <span>UMI-Gripper-Lab · 3D 交互与全链路质检验收系统（Three.js + trimesh + MuJoCo 4.2 + OpenCV）</span>
+    <span>UMI-Gripper-Lab · 统一 3D 实时交互平台（Three.js 单上下文多视口 + MuJoCo 物理基线）</span>
   </footer>
 
   <script src="vendor/three.min.js"></script>
-  <script src="gripper_3d.js"></script>
+  <script src="assets_3d.js"></script>
   <script src="bimanual_data.js"></script>
   <script src="data.js"></script>
-  <script src="viewer3d.js"></script>
-  <script src="bimanual3d.js"></script>
+  <script src="studio3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
