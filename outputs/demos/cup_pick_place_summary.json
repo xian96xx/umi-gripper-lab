@@ -1,0 +1,19 @@
+{
+  "task": "cup_pick_place",
+  "n_samples": 233,
+  "duration_s": 4.64,
+  "video_frames": 117,
+  "demo_npz": "E:\\umi-gripper-lab\\outputs\\demos\\cup_pick_place_demo.npz",
+  "sync_mp4": "E:\\umi-gripper-lab\\outputs\\media\\cup_pick_place_collect_sync.mp4",
+  "outcome": {
+    "success": true,
+    "label_zh": "精准放进托盘",
+    "target_error_mm": 0.0,
+    "obj_tilt_deg": 0.0,
+    "obj_final_pos": [
+      0.1,
+      0.0,
+      0.0059
+    ]
+  }
+}

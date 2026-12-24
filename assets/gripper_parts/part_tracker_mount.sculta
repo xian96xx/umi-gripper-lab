@@ -1,0 +1,10 @@
+units("m")
+collar = box(0.038, 0.036, 0.016) | move(0.0, -0.006, 0.088)
+arm = box(0.022, 0.050, 0.012) | move(0.0, 0.019, 0.088)
+puck = cyl(0.022, 0.018) | move(0.0, 0.044, 0.088)
+cap = cyl(0.012, 0.008) | move(0.0, 0.044, 0.100)
+tracker = collar
+  | add(arm)
+  | add(puck)
+  | add(cap)
+  | mat("tracker_mount", color=(0.14, 0.42, 0.92), roughness=0.35)

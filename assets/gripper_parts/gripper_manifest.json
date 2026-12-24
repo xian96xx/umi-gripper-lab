@@ -1,0 +1,172 @@
+{
+  "lever_arm_mm": 167.9,
+  "tcp_local_m": [
+    0.0,
+    0.0,
+    -0.074
+  ],
+  "tracker_local_m": [
+    0.0,
+    0.044,
+    0.088
+  ],
+  "cam_local_m": [
+    0.0,
+    0.048,
+    -0.014
+  ],
+  "parts": {
+    "part_rail_body": {
+      "label": "Parallel Rail Body",
+      "role": "Linear guide housing (124 x 38 x 28 mm)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_rail_body.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_rail_body.sculta",
+      "rgba": [
+        0.46,
+        0.51,
+        0.58,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 72,
+      "extents_mm": [
+        124.0,
+        38.0,
+        40.0
+      ]
+    },
+    "part_handle": {
+      "label": "Ergonomic Handle",
+      "role": "Handheld grip & trigger spine (Z: +24..+138 mm)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_handle.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_handle.sculta",
+      "rgba": [
+        0.2,
+        0.23,
+        0.28,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 312,
+      "extents_mm": [
+        40.0,
+        53.0,
+        124.0
+      ]
+    },
+    "part_finger_left": {
+      "label": "Left Finger Arm",
+      "role": "Parallel jaw arm (slides along -X)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_left.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_left.sculta",
+      "rgba": [
+        0.72,
+        0.76,
+        0.82,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 60,
+      "extents_mm": [
+        20.0,
+        26.0,
+        87.0
+      ]
+    },
+    "part_finger_right": {
+      "label": "Right Finger Arm",
+      "role": "Parallel jaw arm (slides along +X)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_right.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_right.sculta",
+      "rgba": [
+        0.72,
+        0.76,
+        0.82,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 60,
+      "extents_mm": [
+        20.0,
+        26.0,
+        87.0
+      ]
+    },
+    "part_pad_left": {
+      "label": "Left Grip Pad",
+      "role": "High-friction fingertip pad (inner face x=0)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_left.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_left.sculta",
+      "rgba": [
+        0.95,
+        0.45,
+        0.14,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 12,
+      "extents_mm": [
+        6.0,
+        26.0,
+        46.0
+      ]
+    },
+    "part_pad_right": {
+      "label": "Right Grip Pad",
+      "role": "High-friction fingertip pad (inner face x=0)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.sculta",
+      "rgba": [
+        0.95,
+        0.45,
+        0.14,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 12,
+      "extents_mm": [
+        6.0,
+        26.0,
+        46.0
+      ]
+    },
+    "part_cam_mount": {
+      "label": "Wrist Camera Module",
+      "role": "Wide-angle wrist cam housing (+Y, Z=+12 mm)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_cam_mount.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_cam_mount.sculta",
+      "rgba": [
+        0.16,
+        0.2,
+        0.26,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 180,
+      "extents_mm": [
+        36.0,
+        40.0,
+        32.0
+      ]
+    },
+    "part_tracker_mount": {
+      "label": "6DoF Tracker Mount",
+      "role": "Tracker puck & arm (lever arm 168 mm to TCP)",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_tracker_mount.obj",
+      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_tracker_mount.sculta",
+      "rgba": [
+        0.14,
+        0.42,
+        0.92,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 304,
+      "extents_mm": [
+        44.0,
+        90.0,
+        25.0
+      ]
+    }
+  }
+}

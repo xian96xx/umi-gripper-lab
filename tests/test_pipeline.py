@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import trimesh
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_all_gripper_parts_exist_and_watertight() -> None:
+    manifest = json.loads((ROOT / "assets" / "gripper_parts" / "gripper_manifest.json").read_text(encoding="utf-8"))
+    parts = manifest["parts"]
+    assert len(parts) == 8
+    for name, info in parts.items():
+        p = Path(info["obj_path"])
+        assert p.exists(), f"Missing part mesh: {p}"
+        mesh = trimesh.load(str(p), force="mesh", process=True)
+        assert mesh.is_watertight, f"Part not watertight: {name}"
+    assert 160.0 <= manifest["lever_arm_mm"] <= 175.0
+
+
+def test_calibration_solves_and_improves_accuracy() -> None:
+    cal = json.loads((ROOT / "outputs" / "calibration" / "calibration_result.json").read_text(encoding="utf-8"))
+    assert cal["n_poses_valid"] >= 10
+    assert cal["opencv_rms_reproj_px"] < 1.0
+    assert cal["after_calibration"]["reproj_error_px"] < 1.0
+    assert cal["after_calibration"]["tcp_rot_error_deg"] < 0.5
+    assert cal["after_calibration"]["tcp_pos_error_mm"] < cal["before_calibration"]["tcp_pos_error_mm"]
+
+
+def test_replay_baseline_passes_and_errors_break_peg_in_hole() -> None:
+    res = json.loads((ROOT / "outputs" / "replay_results.json").read_text(encoding="utf-8"))
+    cup_by_id = {r["cond_id"]: r for r in res["replays"]["cup_pick_place"]}
+    peg_by_id = {r["cond_id"]: r for r in res["replays"]["peg_in_hole"]}
+
+    assert cup_by_id["calibrated"]["success"] is True
+    assert peg_by_id["calibrated"]["success"] is True
+    assert peg_by_id["rot_2deg"]["success"] is False
+    assert peg_by_id["rot_5deg"]["success"] is False
+    assert peg_by_id["combo_5mm_2deg"]["success"] is False
+    assert Path(res["tolerance_ruler_png"]).exists()
+
+
+def test_web_bundle_assets_exist() -> None:
+    web_dir = ROOT / "web"
+    assert (web_dir / "index.html").exists()
+    assert (web_dir / "data.js").exists()
+    for img in (
+        "gripper_assembled.png",
+        "gripper_exploded.png",
+        "calibration_compare.png",
+        "calibration_poses_grid.png",
+        "tolerance_ruler.png",
+    ):
+        assert (web_dir / "assets" / img).exists(), f"Missing web asset: {img}"

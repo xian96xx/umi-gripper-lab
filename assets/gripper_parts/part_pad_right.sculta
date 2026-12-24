@@ -1,0 +1,3 @@
+units("m")
+pad = box(0.006, 0.026, 0.046) | move(0.003, 0.0, -0.073)
+  | mat("pad_right", color=(0.95, 0.45, 0.14), roughness=0.82)

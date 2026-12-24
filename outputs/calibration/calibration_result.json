@@ -1,0 +1,89 @@
+{
+  "n_poses_total": 16,
+  "n_poses_valid": 12,
+  "opencv_rms_reproj_px": 0.7607,
+  "before_calibration": {
+    "simulated_assembly_error": "+5 mm X, -2 deg Y tilt at blue tracker mount",
+    "reproj_error_px": 19.99,
+    "tcp_pos_error_mm": 10.65,
+    "tcp_rot_error_deg": 2.0
+  },
+  "after_calibration": {
+    "reproj_error_px": 0.857,
+    "tcp_pos_error_mm": 3.124,
+    "tcp_rot_error_deg": 0.253
+  },
+  "K_est": [
+    [
+      278.852,
+      0.0,
+      319.5
+    ],
+    [
+      0.0,
+      278.852,
+      239.5
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_tracker_cam_est": [
+    [
+      0.999999,
+      0.000169,
+      0.001323,
+      0.000285
+    ],
+    [
+      -0.000808,
+      0.866143,
+      0.499795,
+      0.006463
+    ],
+    [
+      -0.001061,
+      -0.499796,
+      0.866142,
+      -0.100003
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_tracker_tcp_true": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.044
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.162
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "media": {
+    "compare_png": "E:\\umi-gripper-lab\\outputs\\media\\calibration_compare.png",
+    "poses_grid_png": "E:\\umi-gripper-lab\\outputs\\media\\calibration_poses_grid.png"
+  }
+}

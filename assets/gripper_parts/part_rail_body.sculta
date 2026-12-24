@@ -1,0 +1,10 @@
+units("m")
+main_block = box(0.124, 0.038, 0.024) | move(0.0, 0.0, 0.000)
+top_spine = box(0.076, 0.028, 0.012) | move(0.0, -0.004, 0.018)
+rail_lip_f = box(0.120, 0.006, 0.008) | move(0.0, 0.016, -0.012)
+rail_lip_b = box(0.120, 0.006, 0.008) | move(0.0, -0.016, -0.012)
+body = main_block
+  | add(top_spine)
+  | add(rail_lip_f)
+  | add(rail_lip_b)
+  | mat("rail_body", color=(0.46, 0.51, 0.58), metallic=0.65, roughness=0.38)

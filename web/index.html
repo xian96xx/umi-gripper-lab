@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UMI 手持夹爪全链路实验室 — 3D 建模 · 标定 · 采集 · 装歪回放</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">UMI-Gripper-Lab</a>
+    <nav class="nav-links" aria-label="步骤导航">
+      <a href="#step1">3D 建夹爪</a>
+      <a href="#step2">棋盘格标定</a>
+      <a href="#step3">手持数采</a>
+      <a href="#step4">装歪回放</a>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="切换明暗主题">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <h1>从零做一把手持数采夹爪：<br/>装歪 2°，挂到机械臂上到底会发生什么？</h1>
+      <p class="lead">
+        不用任何专业黑话，也不碰公司机密——我用开源参数化 CAD 从零建了一把 UMI 风格手持夹爪，
+        放进物理模拟器走完<strong>「画 3D 零件 → 拍棋盘格标定 → 人手采数据 → 挂机械臂回放」</strong>全过程，
+        专门直观演示：为什么蓝色追踪器只歪一点点，指尖就能偏出好几毫米把杯子撞翻、圆销插不进去。
+      </p>
+      <div class="stat-strip" id="statStrip"></div>
+    </section>
+
+    <section id="step1" class="section">
+      <h2>第一步：用代码 3D 建一把 UMI 手持夹爪</h2>
+      <p class="sec-desc">仿照 FastUMI / PiKA 这类常见开源手持结构，一共建了 8 个严丝合缝的水密零件（6 个功能组）：手柄、平行滑轨、左右手指、高摩擦橙色指垫、腕部广角相机和顶部的蓝色 6DoF 追踪器。注意黄线：<strong>蓝色追踪器到指尖夹持点足足有 168 毫米长</strong>，就像一根杠杆，上面歪一点、下面偏很多。</p>
+      <div class="tab-bar" id="cadTabs">
+        <button class="tab-btn active" type="button" data-cad="assembled">装配多视角（含腕部相机视野）</button>
+        <button class="tab-btn" type="button" data-cad="exploded">6 组零件爆炸拆解图</button>
+      </div>
+      <figure class="figure-frame">
+        <img id="cadImg" src="assets/gripper_assembled.png" alt="UMI 手持夹爪 3D 装配图" />
+      </figure>
+      <div class="table-wrap">
+        <table id="partsTable">
+          <thead>
+            <tr>
+              <th>零件名称</th>
+              <th>干什么用的</th>
+              <th class="num">尺寸 (mm)</th>
+              <th>是否水密</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="step2" class="section">
+      <h2>第二步：真拍棋盘格，把“装歪了多少”算出来</h2>
+      <p class="sec-desc">在模拟器里让夹爪绕着桌上的黑白棋盘格摆出 16 个不同姿势，用它自己的<strong>腕部相机</strong>真拍照片，再交给 OpenCV 识别角点、算出相机和追踪器之间的准确位置关系。</p>
+      <figure class="figure-frame">
+        <img src="assets/calibration_compare.png" alt="标定前后棋盘格角点投影对比" />
+      </figure>
+      <div class="split-grid" id="calCards"></div>
+      <details class="collapse-box">
+        <summary>展开查看腕部相机拍到的真实棋盘格照片（8 / 16 张）</summary>
+        <figure class="figure-frame" style="margin:12px 0 0;">
+          <img src="assets/calibration_poses_grid.png" alt="腕部相机拍摄的棋盘格样本" />
+        </figure>
+      </details>
+    </section>
+
+    <section id="step3" class="section">
+      <h2>第三步：模拟人手拿着夹爪做采集</h2>
+      <p class="sec-desc">切换两个反差很大的任务：<strong>抓水杯放托盘</strong>（空间大、好容错）和<strong>圆销插孔</strong>（只有 3 毫米间隙、差一点就卡住）。视频左边是旁观视角，右边是夹爪上腕部广角相机真正录到的画面，底部实时显示开合宽度和追踪器位置。</p>
+      <div class="tab-bar" id="collectTabs">
+        <button class="tab-btn active" type="button" data-task="cup_pick_place">抓水杯放托盘</button>
+        <button class="tab-btn" type="button" data-task="peg_in_hole">圆销插孔（3 mm 间隙）</button>
+      </div>
+      <div class="demo-stage" id="collectStage"></div>
+    </section>
+
+    <section id="step4" class="section">
+      <h2>第四步：挂机械臂回放——装歪多少会翻车？</h2>
+      <p class="sec-desc">把刚才人手录下来的轨迹直接换到机械臂法兰上回放（注意夹爪顶部的手柄已经换成了机械臂腕部）。你可以自由切换任务和 6 档误差，亲眼看同一个动作是怎么从“稳稳成功”变成“撞翻 / 卡住插不进”的。</p>
+      <div class="control-row">
+        <div class="control-group">
+          <span class="ctrl-label">选择任务：</span>
+          <div class="tab-bar" style="margin:0;" id="replayTaskTabs">
+            <button class="tab-btn active" type="button" data-rtask="cup_pick_place">抓水杯放托盘</button>
+            <button class="tab-btn" type="button" data-rtask="peg_in_hole">圆销插孔（3 mm 间隙）</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="ctrl-label">选择装歪/偏移误差：</span>
+          <div class="tab-bar" style="margin:0;" id="replayCondTabs"></div>
+        </div>
+      </div>
+      <div class="demo-stage" id="replayStage"></div>
+
+      <h3 style="margin:30px 0 10px;font-size:18px;">一眼看懂：两种任务的标定容错“红绿灯尺”</h3>
+      <p class="sec-desc">不用记公式，直接看哪一格变红——同样一把夹爪，普通放水杯能忍的误差，到了精密插孔直接全红。</p>
+      <figure class="figure-frame">
+        <img src="assets/tolerance_ruler.png" alt="两种任务的标定误差容错红绿灯图" />
+      </figure>
+      <div class="table-wrap">
+        <table id="replayTable">
+          <thead>
+            <tr>
+              <th>误差档位</th>
+              <th class="num">指尖等效偏多少</th>
+              <th>抓水杯放托盘</th>
+              <th>圆销插孔（3 mm 间隙）</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>做完这个实验最直观的 3 个收获</h2>
+      <div class="notes-grid">
+        <article class="note-item">
+          <h3>为什么追踪器绝对不能装歪？</h3>
+          <p>它离指尖足足有 168 毫米。哪怕安装底座只倾斜 2°，根据简单三角函数，指尖就已经摆偏了接近 6 毫米——比很多精密插孔的间隙还大。</p>
+        </article>
+        <article class="note-item">
+          <h3>为什么“标定”不是走过场？</h3>
+          <p>同一批组装的 10 把夹爪，哪怕 3D 打印孔位只差 0.5 毫米或螺丝歪了一点点，只要不做标定，采出来的数据一上机械臂就会系统性抓偏。</p>
+        </article>
+        <article class="note-item">
+          <h3>验收标准得跟任务难度挂钩</h3>
+          <p>大物件抓放能忍受几毫米的误差，但只要下游任务涉及插拔、对准或卡扣，标定精度就必须卡到亚度级和 1–2 毫米以内，否则采再多也是废片。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>UMI-Gripper-Lab · 全流程开源参考实验（基于 Rust Sculta + MuJoCo 4.2 + OpenCV，零公司内部数据）</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

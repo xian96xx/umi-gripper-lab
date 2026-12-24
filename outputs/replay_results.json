@@ -1,0 +1,335 @@
+{
+  "lever_arm_mm": 167.9,
+  "conditions": [
+    {
+      "id": "calibrated",
+      "label_zh": "标定准确",
+      "short_zh": "0 mm / 0°",
+      "tx_mm": 0.0,
+      "rot_y_deg": 0.0
+    },
+    {
+      "id": "trans_5mm",
+      "label_zh": "偏 5 mm",
+      "short_zh": "+5 mm / 0°",
+      "tx_mm": 5.0,
+      "rot_y_deg": 0.0
+    },
+    {
+      "id": "trans_10mm",
+      "label_zh": "偏 10 mm",
+      "short_zh": "+10 mm / 0°",
+      "tx_mm": 10.0,
+      "rot_y_deg": 0.0
+    },
+    {
+      "id": "rot_2deg",
+      "label_zh": "歪 2°",
+      "short_zh": "0 mm / -2°",
+      "tx_mm": 0.0,
+      "rot_y_deg": -2.0
+    },
+    {
+      "id": "rot_5deg",
+      "label_zh": "歪 5°",
+      "short_zh": "0 mm / -5°",
+      "tx_mm": 0.0,
+      "rot_y_deg": -5.0
+    },
+    {
+      "id": "combo_5mm_2deg",
+      "label_zh": "偏 5 mm + 歪 2°",
+      "short_zh": "+5 mm / -2°",
+      "tx_mm": 5.0,
+      "rot_y_deg": -2.0
+    }
+  ],
+  "replays": {
+    "cup_pick_place": [
+      {
+        "task": "cup_pick_place",
+        "cond_id": "calibrated",
+        "label_zh": "精准放进托盘",
+        "short_zh": "0 mm / 0°",
+        "tx_mm": 0.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 0.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_calibrated.mp4",
+        "success": true,
+        "target_error_mm": 6.9,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0931,
+          -0.0002,
+          0.0059
+        ]
+      },
+      {
+        "task": "cup_pick_place",
+        "cond_id": "trans_5mm",
+        "label_zh": "精准放进托盘",
+        "short_zh": "+5 mm / 0°",
+        "tx_mm": 5.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 5.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_trans_5mm.mp4",
+        "success": true,
+        "target_error_mm": 5.3,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0947,
+          -0.0,
+          0.0059
+        ]
+      },
+      {
+        "task": "cup_pick_place",
+        "cond_id": "trans_10mm",
+        "label_zh": "精准放进托盘",
+        "short_zh": "+10 mm / 0°",
+        "tx_mm": 10.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 10.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_trans_10mm.mp4",
+        "success": true,
+        "target_error_mm": 14.4,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0856,
+          0.0,
+          0.0059
+        ]
+      },
+      {
+        "task": "cup_pick_place",
+        "cond_id": "rot_2deg",
+        "label_zh": "精准放进托盘",
+        "short_zh": "0 mm / -2°",
+        "tx_mm": 0.0,
+        "rot_y_deg": -2.0,
+        "effective_tip_shift_mm": 5.7,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_rot_2deg.mp4",
+        "success": true,
+        "target_error_mm": 6.2,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0938,
+          0.0,
+          0.0059
+        ]
+      },
+      {
+        "task": "cup_pick_place",
+        "cond_id": "rot_5deg",
+        "label_zh": "精准放进托盘",
+        "short_zh": "0 mm / -5°",
+        "tx_mm": 0.0,
+        "rot_y_deg": -5.0,
+        "effective_tip_shift_mm": 14.1,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_rot_5deg.mp4",
+        "success": true,
+        "target_error_mm": 23.5,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0765,
+          -0.0,
+          0.0059
+        ]
+      },
+      {
+        "task": "cup_pick_place",
+        "cond_id": "combo_5mm_2deg",
+        "label_zh": "精准放进托盘",
+        "short_zh": "+5 mm / -2°",
+        "tx_mm": 5.0,
+        "rot_y_deg": -2.0,
+        "effective_tip_shift_mm": 10.7,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_combo_5mm_2deg.mp4",
+        "success": true,
+        "target_error_mm": 14.2,
+        "obj_tilt_deg": 0.0,
+        "obj_final_pos": [
+          0.0858,
+          -0.0,
+          0.0059
+        ]
+      }
+    ],
+    "peg_in_hole": [
+      {
+        "task": "peg_in_hole",
+        "cond_id": "calibrated",
+        "label_zh": "顺滑插入圆孔",
+        "short_zh": "0 mm / 0°",
+        "tx_mm": 0.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 0.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_calibrated.mp4",
+        "success": true,
+        "target_error_mm": 0.0,
+        "obj_tilt_deg": 0.1,
+        "insertion_depth_mm": 40.1,
+        "obj_final_pos": [
+          0.09,
+          0.0,
+          0.0039
+        ]
+      },
+      {
+        "task": "peg_in_hole",
+        "cond_id": "trans_5mm",
+        "label_zh": "卡在孔边缘插不进去",
+        "short_zh": "+5 mm / 0°",
+        "tx_mm": 5.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 5.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_trans_5mm.mp4",
+        "success": false,
+        "target_error_mm": 4.2,
+        "obj_tilt_deg": 3.1,
+        "insertion_depth_mm": 0.4,
+        "obj_final_pos": [
+          0.0858,
+          0.0,
+          0.0436
+        ]
+      },
+      {
+        "task": "peg_in_hole",
+        "cond_id": "trans_10mm",
+        "label_zh": "卡在孔边缘插不进去",
+        "short_zh": "+10 mm / 0°",
+        "tx_mm": 10.0,
+        "rot_y_deg": 0.0,
+        "effective_tip_shift_mm": 10.0,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_trans_10mm.mp4",
+        "success": false,
+        "target_error_mm": 10.0,
+        "obj_tilt_deg": 0.7,
+        "insertion_depth_mm": 0.0,
+        "obj_final_pos": [
+          0.08,
+          -0.0,
+          0.044
+        ]
+      },
+      {
+        "task": "peg_in_hole",
+        "cond_id": "rot_2deg",
+        "label_zh": "卡在孔边缘插不进去",
+        "short_zh": "0 mm / -2°",
+        "tx_mm": 0.0,
+        "rot_y_deg": -2.0,
+        "effective_tip_shift_mm": 5.7,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_rot_2deg.mp4",
+        "success": false,
+        "target_error_mm": 9.2,
+        "obj_tilt_deg": 1.6,
+        "insertion_depth_mm": 0.0,
+        "obj_final_pos": [
+          0.0811,
+          -0.0024,
+          0.044
+        ]
+      },
+      {
+        "task": "peg_in_hole",
+        "cond_id": "rot_5deg",
+        "label_zh": "卡在孔边缘插不进去",
+        "short_zh": "0 mm / -5°",
+        "tx_mm": 0.0,
+        "rot_y_deg": -5.0,
+        "effective_tip_shift_mm": 14.1,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_rot_5deg.mp4",
+        "success": false,
+        "target_error_mm": 18.5,
+        "obj_tilt_deg": 0.3,
+        "insertion_depth_mm": 0.0,
+        "obj_final_pos": [
+          0.0715,
+          -0.0,
+          0.044
+        ]
+      },
+      {
+        "task": "peg_in_hole",
+        "cond_id": "combo_5mm_2deg",
+        "label_zh": "卡在孔边缘插不进去",
+        "short_zh": "+5 mm / -2°",
+        "tx_mm": 5.0,
+        "rot_y_deg": -2.0,
+        "effective_tip_shift_mm": 10.7,
+        "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_combo_5mm_2deg.mp4",
+        "success": false,
+        "target_error_mm": 13.9,
+        "obj_tilt_deg": 2.5,
+        "insertion_depth_mm": 0.0,
+        "obj_final_pos": [
+          0.0763,
+          -0.0026,
+          0.044
+        ]
+      }
+    ]
+  },
+  "sweep": {
+    "trans_mm": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0
+    ],
+    "rot_deg": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "cup_trans_ok": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "peg_trans_ok": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "cup_rot_ok": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "peg_rot_ok": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "tolerance_ruler_png": "E:\\umi-gripper-lab\\outputs\\media\\tolerance_ruler.png"
+}

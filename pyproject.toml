@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "umi-gripper-lab"
+version = "0.1.0"
+description = "Zero-jargon 3D handheld UMI gripper modeling, chessboard hand-eye calibration, simulation collection, and calibration-error replay lab."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
