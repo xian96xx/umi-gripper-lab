@@ -114,7 +114,7 @@
     });
     function paintTracks() {
       const { rec, result, ann } = S, end = (s) => R.common(s, s.t[s.t.length - 1]) + (s.step || 0);
-      tracks.set({ key: job, duration: rec.duration, sel: S.sel, segment: S.seg, event: S.ev, ann, phases: Object.fromEntries(rules.annotation.phases.map((p) => [p.id, p.zh])), eventZh: (e) => Rep.eventZh(rules, e).replace(/^.*：/, ""), curves: S.curve.map(curve), streams: rec.streams.map((s) => ({ id: s.id, label: s.label, status: result.streams[s.id].status, from: R.common(s, s.t[0]), to: end(s), holes: result.streams[s.id].holes })) });
+      tracks.set({ key: job, duration: rec.duration, sel: S.sel, segment: S.seg, event: S.ev, ann, phases: Object.fromEntries(rules.annotation.phases.map((p) => [p.id, p.zh])), eventZh: (e) => Rep.eventZh(rules, e).replace(/^.*：/, ""), curves: S.curve.map(curve), streams: rec.streams.map((s) => ({ id: s.id, label: s.label, group: (P.GROUPS.find(([k]) => k === s.kind) || ["", s.label])[1], status: result.streams[s.id].status, from: R.common(s, s.t[0]), to: end(s), holes: result.streams[s.id].holes })) });
       $("rvTime").style.setProperty("--need", `${tracks.needed + 36}px`);
     }
     function refresh() {
@@ -123,6 +123,7 @@
       S.result = EDL.recChecks.run(rec, rules);
       $("rvName").textContent = rec.id; $("rvOrigin").innerHTML = S.meta.origin ? EDL.fmt.tag(S.meta.origin) : EDL.fmt.pill("来源未注明", "warn");
       $("rvStatus").textContent = S.busy || `${rec.duration.toFixed(1)} 秒，${rec.streams.length} 路数据`;
+      if (!S.busy && library.ownEpisode(rec.id)) $("rvStatus").insertAdjacentHTML("beforeend", `，<a href="#dataset/${encodeURIComponent(rec.id)}">在数据集里查看</a>`);
       $("rvUndo").disabled = !S.undo.length; $("rvRedo").disabled = !S.redo.length;
       for (const id of ["rvAdd", "rvExportMenu"]) $(id).toggleAttribute("disabled", !!S.busy);
       $("rvStreams").innerHTML = P.streams(S);
@@ -165,7 +166,7 @@
       if (!meta.origin) lack.push("数据来源"); if (!ann.task_id) lack.push("对应任务"); if (!ann.outcome) lack.push("任务结果"); if (!ann.behavior) lack.push("行为类型");
       if (lack.length) { tab(lack.length === 1 && lack[0] === "任务结果" ? "label" : ann.outcome && ann.behavior ? "info" : "label"); refresh(); say(`还缺：${lack.join("、")}`, "warn"); return; }
       const again = library.putEpisode(EDL.assetModel.fromRecording(bundle()));
-      say(again ? "数据集里已有这条录制，已更新" : "已加入数据集", "good");
+      refresh(); say(again ? "数据集里已有这条录制，已更新" : "已加入数据集", "good");
     }
 
     /* ---- events ---- */

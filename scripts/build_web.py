@@ -499,7 +499,9 @@ def main() -> int:
     _write_js(web_dir / "data.js", "UMI_LAB", {"batches": batches, "gates": gates, "orders": load("configs", "delivery_orders.json"),
                                         "product_metrics": load("configs", "product_metrics.json")["metrics"]})
     _write_js(web_dir / "capture_config.js", "UMI_CAPTURE", load("configs", "capture_designer.json"))
-    _write_js(web_dir / "library_data.js", "UMI_LIBRARY", {"recording_checks": load("configs", "recording_checks.json"), "sample": {"tasks": [], "episodes": []}})
+    _write_js(web_dir / "library_data.js", "UMI_LIBRARY", {
+        "recording_checks": load("configs", "recording_checks.json"), "task_rules": load("configs", "task_library.json"), "dataset_rules": load("configs", "dataset_rules.json"),
+        "sample": {"tasks_csv": (ROOT / "assets" / "tasks" / "sample_tasks.csv").read_text(encoding="utf-8-sig"), "ledger": load("outputs", "sample_ledger.json")}})
     _write_js(web_dir / "physics_data.js", "UMI_PHYSICS", {**load("outputs", "physics_trajectories.json"), "scenes": _physics_scenes()})
 
     bi_path = ROOT / "outputs" / "bimanual_sessions.json"

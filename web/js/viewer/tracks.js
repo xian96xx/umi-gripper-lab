@@ -44,14 +44,24 @@
     /** d: { duration, streams: [{ id, label, status, from, to, holes }], ann, phases: {id: zh}, eventZh, curves: [{ title, unit, series: [{ color, t, v, offset }] }], sel } */
     set(d) { const fresh = !this.d || this.d.key !== d.key; this.d = d; if (fresh) { this.from = 0; this.to = d.duration; } this.dirty = true; this.layout(); }
     layout() {
-      const d = this.d, lanes = [];
+      const d = this.d, lanes = [], hands = ["left", "right", "both"].filter((h) => d.ann.segments.some((s) => s.hand === h));
+      const fixed = RULER + 3 + Math.max(1, hands.length) * LANE + 18, H = this.c.clientHeight, high = (n) => (H ? Math.max(10, Math.min(ROW, Math.floor((H - fixed - 60) / Math.max(1, n)))) : ROW);
+      const rows = high(d.streams.length) < 12 ? this.joined() : d.streams, row = high(rows.length);                // a low window: fewer and thinner rows, so the curves stay
       let y = RULER;
-      for (const s of d.streams) { lanes.push({ stream: s, y, h: ROW }); y += ROW; }
+      for (const s of rows) { lanes.push({ stream: s, y, h: row }); y += row; }
       y += 3;
-      const hands = ["left", "right", "both"].filter((h) => d.ann.segments.some((s) => s.hand === h));
       for (const h of hands.length ? hands : ["both"]) { lanes.push({ hand: h, y, h: LANE }); y += LANE; }
       lanes.push({ events: true, y, h: 15 }); y += 18;
-      this.lanes = lanes; this.curveTop = y; this.needed = y + 96;
+      this.lanes = lanes; this.curveTop = y; this.needed = fixed + d.streams.length * ROW + 96;
+    }
+    /** Streams of one group share a row when none of them has a problem and none is selected. */
+    joined() {
+      const out = [], plain = (s) => s.status === "pass" && !s.holes.length && s.id !== this.d.sel;
+      for (const s of this.d.streams) {
+        const last = out[out.length - 1];
+        if (last && last.group === s.group && plain(s) && plain(last)) { const n = (last.n || 1) + 1; out[out.length - 1] = { ...last, n, label: `${s.group} ${n} 路`, from: Math.max(last.from, s.from), to: Math.min(last.to, s.to) }; } else out.push(s);
+      }
+      return out;
     }
     lane(y) { return this.lanes.find((l) => y >= l.y && y < l.y + l.h); }
     edge(p) {
@@ -94,13 +104,14 @@
       for (const l of this.lanes) {
         g.textAlign = "left"; g.font = `10.5px ${ui}`;
         if (l.stream) {
-          const q = l.stream, on = d.sel === q.id;
-          if (on) { g.fillStyle = v("--accent-soft"); g.fillRect(0, l.y, W, ROW); }
-          g.fillStyle = tone[q.status]; g.fillRect(4, l.y + 4, 5, 5);
-          g.fillStyle = on ? v("--accent") : v("--text-2"); g.fillText(q.label, 13, l.y + 6.5, L - 16);
+          const q = l.stream, on = d.sel === q.id, mid = l.y + l.h / 2;
+          if (on) { g.fillStyle = v("--accent-soft"); g.fillRect(0, l.y, W, l.h); }
+          g.fillStyle = tone[q.status]; g.fillRect(4, Math.round(mid - 2.5), 5, 5);
+          if (l.h < 12) g.font = `9.5px ${ui}`;
+          g.fillStyle = on ? v("--accent") : v("--text-2"); g.fillText(q.label, 13, mid, L - 16);
           plot(() => {
-            g.fillStyle = v("--vis"); g.globalAlpha = 0.75; g.fillRect(X(Math.max(0, q.from)), l.y + 3, X(Math.min(d.duration, q.to)) - X(Math.max(0, q.from)), ROW - 6); g.globalAlpha = 1;
-            for (const [a, b] of q.holes) { const x = X(a), n = Math.max(2, X(b) - x); g.fillStyle = v("--panel"); g.fillRect(x, l.y + 1, n, ROW - 2); g.fillStyle = v("--bad"); g.fillRect(x, l.y + 5, n, ROW - 10); }
+            g.fillStyle = v("--vis"); g.globalAlpha = 0.75; g.fillRect(X(Math.max(0, q.from)), l.y + 3, X(Math.min(d.duration, q.to)) - X(Math.max(0, q.from)), l.h - 6); g.globalAlpha = 1;
+            for (const [a, b] of q.holes) { const x = X(a), n = Math.max(2, X(b) - x); g.fillStyle = v("--panel"); g.fillRect(x, l.y + 1, n, l.h - 2); g.fillStyle = v("--bad"); g.fillRect(x, mid - 1.5, n, 3); }
           });
         } else if (l.hand) {
           g.fillStyle = v("--text-2"); g.fillText(HAND_ZH[l.hand], 13, l.y + LANE / 2, L - 16);
@@ -145,7 +156,7 @@
       const { c, g, d } = this;
       if (!d || !c.clientWidth || !c.clientHeight) return;
       const k = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
-      if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); this.dirty = true; }
+      if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); this.layout(); this.dirty = true; }
       const theme = document.documentElement.dataset.theme;
       if (this.dirty || this.theme !== theme) { this.theme = theme; this.paint(W, H, k); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.still, 0, 0); g.setTransform(k, 0, 0, k, 0, 0);

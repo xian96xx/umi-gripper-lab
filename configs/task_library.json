@@ -1,0 +1,400 @@
+{
+ "config_id": "task-library",
+ "version": "1.0.0",
+ "updated": "2026-12-25",
+ "limit_origin": "Estimated",
+ "note_zh": "词表、权重和门槛都是自己定的，可以改。示例任务是虚构的，目标条数只用来演示计算。",
+ "domains": [
+  {
+   "id": "家庭",
+   "code": "HOM"
+  },
+  {
+   "id": "仓储",
+   "code": "WHS"
+  },
+  {
+   "id": "商超",
+   "code": "RET"
+  },
+  {
+   "id": "工厂",
+   "code": "FAC"
+  },
+  {
+   "id": "餐饮",
+   "code": "CAT"
+  }
+ ],
+ "interactions": [
+  {
+   "id": "grasp",
+   "zh": "抓持"
+  },
+  {
+   "id": "carry",
+   "zh": "抬升搬运"
+  },
+  {
+   "id": "place",
+   "zh": "放置"
+  },
+  {
+   "id": "fit",
+   "zh": "对准插接"
+  },
+  {
+   "id": "twist",
+   "zh": "旋拧"
+  },
+  {
+   "id": "hinge",
+   "zh": "开合"
+  },
+  {
+   "id": "slide",
+   "zh": "推拉"
+  },
+  {
+   "id": "pour",
+   "zh": "倾倒舀取"
+  },
+  {
+   "id": "surface",
+   "zh": "表面擦拭"
+  },
+  {
+   "id": "deform",
+   "zh": "柔性形变"
+  },
+  {
+   "id": "press",
+   "zh": "按压"
+  },
+  {
+   "id": "tool",
+   "zh": "工具作用"
+  },
+  {
+   "id": "handover",
+   "zh": "双手交接"
+  },
+  {
+   "id": "walk",
+   "zh": "行走"
+  }
+ ],
+ "actions": [
+  {
+   "id": "reach",
+   "zh": "伸手",
+   "type": "",
+   "also": [
+    "接近",
+    "靠近"
+   ]
+  },
+  {
+   "id": "walk",
+   "zh": "走动",
+   "type": "walk",
+   "also": [
+    "行走",
+    "走"
+   ]
+  },
+  {
+   "id": "grasp",
+   "zh": "抓取",
+   "type": "grasp",
+   "also": [
+    "抓",
+    "拿起",
+    "拿",
+    "pick"
+   ]
+  },
+  {
+   "id": "pinch",
+   "zh": "捏取",
+   "type": "grasp",
+   "also": [
+    "捏"
+   ]
+  },
+  {
+   "id": "hold",
+   "zh": "扶稳",
+   "type": "grasp",
+   "also": [
+    "扶住",
+    "握住",
+    "固定"
+   ]
+  },
+  {
+   "id": "release",
+   "zh": "松开",
+   "type": "grasp",
+   "also": [
+    "放开",
+    "松手"
+   ]
+  },
+  {
+   "id": "lift",
+   "zh": "抬起",
+   "type": "carry",
+   "also": [
+    "提起",
+    "举起"
+   ]
+  },
+  {
+   "id": "carry",
+   "zh": "搬运",
+   "type": "carry",
+   "also": [
+    "搬移",
+    "移动",
+    "move",
+    "transport"
+   ]
+  },
+  {
+   "id": "place",
+   "zh": "放置",
+   "type": "place",
+   "also": [
+    "放下",
+    "放入",
+    "放",
+    "put"
+   ]
+  },
+  {
+   "id": "stack",
+   "zh": "堆叠",
+   "type": "place",
+   "also": [
+    "叠放"
+   ]
+  },
+  {
+   "id": "hang",
+   "zh": "挂起",
+   "type": "place",
+   "also": [
+    "悬挂",
+    "挂"
+   ]
+  },
+  {
+   "id": "align",
+   "zh": "对准",
+   "type": "fit",
+   "also": [
+    "对齐"
+   ]
+  },
+  {
+   "id": "insert",
+   "zh": "插入",
+   "type": "fit",
+   "also": [
+    "插",
+    "plug"
+   ]
+  },
+  {
+   "id": "screw",
+   "zh": "旋拧",
+   "type": "twist",
+   "also": [
+    "拧",
+    "拧紧",
+    "拧开"
+   ]
+  },
+  {
+   "id": "turn",
+   "zh": "转动",
+   "type": "twist",
+   "also": [
+    "旋转",
+    "翻转",
+    "rotate"
+   ]
+  },
+  {
+   "id": "open",
+   "zh": "打开",
+   "type": "hinge",
+   "also": [
+    "开"
+   ]
+  },
+  {
+   "id": "close",
+   "zh": "关上",
+   "type": "hinge",
+   "also": [
+    "关",
+    "合上",
+    "盖上"
+   ]
+  },
+  {
+   "id": "push",
+   "zh": "推",
+   "type": "slide",
+   "also": [
+    "推动"
+   ]
+  },
+  {
+   "id": "pull",
+   "zh": "拉",
+   "type": "slide",
+   "also": [
+    "拉动",
+    "拔出"
+   ]
+  },
+  {
+   "id": "pour",
+   "zh": "倾倒",
+   "type": "pour",
+   "also": [
+    "倒",
+    "倒水"
+   ]
+  },
+  {
+   "id": "scoop",
+   "zh": "舀取",
+   "type": "pour",
+   "also": [
+    "舀",
+    "盛"
+   ]
+  },
+  {
+   "id": "wipe",
+   "zh": "擦拭",
+   "type": "surface",
+   "also": [
+    "擦",
+    "抹平",
+    "清洁"
+   ]
+  },
+  {
+   "id": "fold",
+   "zh": "折叠",
+   "type": "deform",
+   "also": [
+    "折",
+    "对折"
+   ]
+  },
+  {
+   "id": "unfold",
+   "zh": "展开",
+   "type": "deform",
+   "also": [
+    "铺平"
+   ]
+  },
+  {
+   "id": "tear",
+   "zh": "撕开",
+   "type": "deform",
+   "also": [
+    "撕",
+    "撕下"
+   ]
+  },
+  {
+   "id": "press",
+   "zh": "按压",
+   "type": "press",
+   "also": [
+    "按",
+    "压",
+    "压合"
+   ]
+  },
+  {
+   "id": "cut",
+   "zh": "切割",
+   "type": "tool",
+   "also": [
+    "切",
+    "剪"
+   ]
+  },
+  {
+   "id": "scan",
+   "zh": "扫码",
+   "type": "tool",
+   "also": [
+    "扫描"
+   ]
+  },
+  {
+   "id": "handover",
+   "zh": "换手",
+   "type": "handover",
+   "also": [
+    "交接"
+   ]
+  },
+  {
+   "id": "inspect",
+   "zh": "查看",
+   "type": "",
+   "also": [
+    "检查",
+    "观察"
+   ]
+  }
+ ],
+ "similarity": {
+  "same_type_cost": 0.5,
+  "formula_zh": "把一个动作序列改成另一个，最少要改几步。插入、删除、换成不同类型的动作各算 1 步，换成同一交互类型的动作算 0.5 步。相似度 = 1 − 步数 ÷ 较长序列的长度",
+  "business_zh": "动作顺序几乎一样的任务，教给模型的东西也差不多。先看相似度，再决定要不要为一个新名字多采几百条。"
+ },
+ "duplicate": {
+  "weights": {
+   "actions": 0.5,
+   "objects": 0.2,
+   "scene": 0.15,
+   "name": 0.15
+  },
+  "threshold": 0.8,
+  "formula_zh": "动作序列相似度 × 0.5 + 物体类别重合度 × 0.2 + 场景相同 × 0.15 + 名称相似度 × 0.15。重合度 = 共有的类别数 ÷ 合起来的类别数；名称按两字片段比较。达到 0.8 就提示",
+  "business_zh": "不同项目经常给同一个任务起不同的名字。重复立项会让已采条数看起来不够，实际早就够了。"
+ },
+ "priority": {
+  "weights": {
+   "gap": 0.35,
+   "demand": 0.25,
+   "rarity": 0.15,
+   "difficulty": 0.1,
+   "feasible": 0.15
+  },
+  "zh": {
+   "gap": "缺口",
+   "demand": "订单需要",
+   "rarity": "稀缺",
+   "difficulty": "难度",
+   "feasible": "容易采成"
+  },
+  "formula_zh": "五项各折算到 0–1，再按权重加权平均。缺口 = 缺的条数 ÷ 目标；订单需要 = 订单在这个领域还缺的时长 ÷ 该领域配额，有几个订单就取最大的，任务给不了订单要的模态、或场景和技能已到上限时算 0；稀缺 = 1 − 含同类交互的任务占比（取最少见的一类）；难度 = 难度 ÷ 5；容易采成 = 预计合格率。没有缺口的任务记 0 分",
+  "business_zh": "每天能采的时长有限，先采缺得多、订单等着要、别处采不到的。权重可以按当前阶段调整。",
+  "prior_strength": 8,
+  "prior_pass_rate": 0.7,
+  "pass_zh": "预计合格率 = (合格条数 + 8 × 平均合格率) ÷ (已采条数 + 8)。采得少的任务先按平均水平估计，采得越多越看自己的实际结果"
+ }
+}

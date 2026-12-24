@@ -68,6 +68,11 @@ def sample() -> None:
     build_sample_recording.main([])
 
 
+def ledger() -> None:
+    from umi_gripper_lab import sample_ledger
+    sample_ledger.main()
+
+
 def web() -> None:
     import build_web
     build_web.main()
@@ -78,8 +83,8 @@ def docs() -> None:
     build_docs.main()
 
 
-STEPS = {f.__name__: f for f in (human, gripper, calibration, replay, evidence, pilot, bimanual, capture, sample, web, docs)}
-ORDER = [["human", "gripper"], ["calibration", "replay", "bimanual", "capture", "sample"], ["evidence"], ["pilot"], ["web", "docs"]]   # evidence and pilot already use several cores
+STEPS = {f.__name__: f for f in (human, gripper, calibration, replay, evidence, pilot, bimanual, capture, sample, ledger, web, docs)}
+ORDER = [["human", "gripper"], ["calibration", "replay", "bimanual", "capture", "sample", "ledger"], ["evidence"], ["pilot"], ["web", "docs"]]   # evidence and pilot already use several cores
 
 
 def _start(name: str) -> subprocess.Popen:

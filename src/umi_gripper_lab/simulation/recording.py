@@ -372,6 +372,7 @@ def manifest(run: dict) -> dict:
     role = lambda f, kind, clock=None, r=None: {"file": f, "kind": kind, **({"role": r} if r else {}), **({"clock": clock} if clock else {})}  # noqa: E731
     return {"schema": "edl-recording/1", "recording_id": RECORDING_ID, "origin": SYNTHETIC, "task_id": TASK_ID, "task_zh": "双手把水瓶放进收纳盒",
             "scene_id": "HOM-KITCHEN", "location_id": "LOC-SIM", "operator_id": "OP-SIM", "device_id": "UMI-SIM-01", "duration_s": round(run["duration"], 2),
+            "rights": {"consent": True, "commercial": True, "deidentified": True},      # simulated: no person and no real site
             "reference": "ee_pose", "files": [*(role(f"{c}.mp4", "video", f"cam-{c}", c) for c in CAMERAS), role("imu.csv", "imu", "imu"), role("gripper_state.csv", "gripper", "umi"),
                                               role("ee_pose.csv", "ee_pose", "umi"), role("camera_pose.csv", "camera_pose", "umi"), role("calibration.json", "calibration"), role("annotation.json", "annotation")]}
 

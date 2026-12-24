@@ -1,0 +1,68 @@
+{
+ "config_id": "dataset-rules",
+ "version": "1.0.0",
+ "updated": "2026-12-25",
+ "limit_origin": "Estimated",
+ "note_zh": "客户、需求、价格、成本、配额全部虚构，只用来演示计算。没有使用任何公司的客户信息或内部数据。",
+ "currency_zh": "元",
+ "project": { "project_id": "PRJ-DEMO", "name": "示例采集项目（虚构）" },
+ "processed": { "min_labelled_pct": 95 },
+ "qualified_for_tasks": { "outcomes": ["success", "recovered_success"] },
+ "cost": {
+  "crew_hours_per_raw_hour": 3.5, "crew_yuan_per_hour": 75, "site_yuan_per_crew_hour": 40,
+  "label_hours_per_hour": 5, "label_yuan_per_hour": 45, "check_yuan_per_episode": 0.8,
+  "zh": {
+   "crew_hours_per_raw_hour": "录 1 小时数据要占用的采集工时", "crew_yuan_per_hour": "采集员每工时成本", "site_yuan_per_crew_hour": "场地和设备每工时成本",
+   "label_hours_per_hour": "标注 1 小时数据要用的工时", "label_yuan_per_hour": "标注员每工时成本", "check_yuan_per_episode": "每条的质检成本"
+  },
+  "formula_zh": "采集 = 原始时长 × 每小时占用工时 × (采集员 + 场地设备)；标注 = 已处理时长 × 标注工时 × 标注员成本；质检 = 条数 × 单条成本"
+ },
+ "caps_zh": { "scene": "单一场景", "skill": "单一技能", "operator": "单一采集员", "location": "单一地点" },
+ "licence_zh": { "consent": "采集员和场地方已书面同意", "commercial": "允许商业使用", "deidentified": "隐私已处理", "exclusive": "独家（验收后不能再卖给别人）" },
+ "orders": [
+  {
+   "order_id": "DEMO-A", "customer": "示例客户 甲（虚构）", "name": "家庭与服务场景双手操作", "target_hours": 3.0,
+   "domains": { "家庭": 0.5, "商超": 0.35, "餐饮": 0.15 },
+   "caps": { "scene": 0.3, "skill": 0.25, "operator": 0.12, "location": 0.2 },
+   "modalities": ["ego_video", "wrist_video"], "technical": ["pass"], "tolerate": [], "min_labelled_pct": 95,
+   "outcomes": ["success", "recovered_success"], "behaviors": ["standard_demo", "recovery", "correction"], "origins": ["Synthetic", "Measured"],
+   "licence": { "consent": true, "commercial": true, "deidentified": true, "exclusive": false },
+   "settlement": { "price_per_hour": 1800, "difficulty": { "4": 1.15, "5": 1.3 }, "recovery": 1.25, "addons": { "exo_video": 0.1, "imu": 0.05 }, "tiers": [{ "over_hours": 2, "rate": 0.95 }], "holdback_pct": 10 }
+  },
+  {
+   "order_id": "DEMO-B", "customer": "示例客户 乙（虚构）", "name": "工业与仓储末端轨迹", "target_hours": 2.0,
+   "domains": { "工厂": 0.6, "仓储": 0.4 },
+   "caps": { "scene": 0.5, "skill": 0.4, "operator": 0.25, "location": 0.45 },
+   "modalities": ["ee_pose", "gripper", "wrist_video", "calibration"], "technical": ["pass"], "tolerate": ["画面太暗"], "min_labelled_pct": 95,
+   "outcomes": ["success", "recovered_success"], "behaviors": ["standard_demo", "recovery", "correction"], "origins": ["Synthetic", "Measured"],
+   "licence": { "consent": true, "commercial": true, "deidentified": false, "exclusive": true },
+   "settlement": { "price_per_hour": 2600, "difficulty": { "4": 1.2, "5": 1.4 }, "recovery": 1.2, "addons": { "ego_video": 0.08 }, "tiers": [], "holdback_pct": 15 }
+  },
+  {
+   "order_id": "DEMO-C", "customer": "示例客户 丙（虚构）", "name": "失败与恢复过程", "target_hours": 0.6,
+   "domains": { "家庭": 0.4, "仓储": 0.2, "商超": 0.2, "工厂": 0.2 },
+   "caps": { "scene": 0.4, "skill": 0.4, "operator": 0.25, "location": 0.4 },
+   "modalities": ["ego_video"], "technical": ["pass"], "tolerate": [], "min_labelled_pct": 95,
+   "outcomes": ["recovered_success", "failure", "partial"], "behaviors": ["recovery", "failure_case"], "origins": ["Synthetic", "Measured"],
+   "licence": { "consent": true, "commercial": true, "deidentified": true, "exclusive": false },
+   "settlement": { "price_per_hour": 2200, "difficulty": {}, "recovery": 1.5, "addons": { "exo_video": 0.15 }, "tiers": [], "holdback_pct": 10 }
+  }
+ ],
+ "ledger": {
+  "seed": 20261225,
+  "note_zh": "示例账本：按下面写明的概率随机生成，不是采集记录。",
+  "first_day": "2026-11-20", "days": 30,
+  "progress": { "家庭": [0.45, 0.85], "仓储": [0.35, 0.75], "商超": [0.25, 0.7], "工厂": [0.2, 0.65], "餐饮": [0.05, 0.4] },
+  "special_progress": { "HOM-001": 1.35, "WHS-001": 1.1, "HOM-012": 0, "RET-007": 0.08, "FAC-004": 0.06 },
+  "locations": { "家庭": ["样板间 1", "样板间 2", "样板间 3"], "仓储": ["演示仓 1", "演示仓 2"], "商超": ["演示店 1", "演示店 2"], "工厂": ["演示产线 1", "演示产线 2"], "餐饮": ["演示厨房 1"] },
+  "operators": 12, "operator_skew": 1.1,
+  "devices": 8, "bad_device": { "index": 5, "fail_rate": 0.45, "reason": "夹爪开合不通过" },
+  "idle_s": [1.5, 6.0], "duration_spread": 0.14, "retry_longer": 1.35,
+  "technical_fail": 0.09, "still_open": 0.05,
+  "fail_reasons": ["视频丢帧", "时差超限", "画面太暗", "末端位姿跳变"],
+  "stream_fault": 0.04,
+  "success_by_difficulty": { "1": 0.92, "2": 0.89, "3": 0.84, "4": 0.77, "5": 0.68 }, "recovered": 0.1,
+  "unlabelled": 0.04, "partly_labelled": 0.04,
+  "consent": 0.985, "commercial": 0.94, "deidentified": 0.95
+ }
+}

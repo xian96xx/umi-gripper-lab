@@ -18,7 +18,10 @@
   const quality = EDL.createQualityView({ root: $("view-quality"), batches: lab.batches, gates: lab.gates, orders: lab.orders, productMetrics: lab.product_metrics, navigate });
   const views = (EDL.views = { quality }), make = {};
   const store = (() => { try { return window.localStorage; } catch (_) { return { getItem: () => null, setItem() { throw new Error("storage blocked"); } }; } })();
-  const library = (EDL.library = EDL.createLibrary({ sample: window.UMI_LIBRARY.sample, storage: store }));
+  const { sample, task_rules: taskRules, dataset_rules: datasetRules } = window.UMI_LIBRARY, sampleTasks = EDL.taskTable.fromCsv(sample.tasks_csv, taskRules).tasks;
+  const library = (EDL.library = EDL.createLibrary({ sample: { tasks: sampleTasks, ledger: sample.ledger, rules: datasetRules }, storage: store })), desk = EDL.createDesk({ library, taskRules, datasetRules });
+  make.tasks = () => EDL.createTasksView({ library, desk, cfg: taskRules, navigate });
+  make.dataset = () => EDL.createDatasetView({ library, desk, cfg: datasetRules, navigate });
   try {
     const gl = EDL.createGL(a3d), factory = EDL.objectFactory(a3d);
     make.live = () => EDL.createLiveView({ gl, a3d, factory, gates: lab.gates });
@@ -39,7 +42,7 @@
     active = name;
     if (views[name].open) views[name].open(...args);
   }
-  const route = () => { const [name, ...args] = location.hash.slice(1).split("/").map(decodeURIComponent); show(["live", "designer", "physics", "viewer", "quality", "assets"].includes(name) ? name : "live", ...args); };
+  const route = () => { const [name, ...args] = location.hash.slice(1).split("/").map(decodeURIComponent); show(["tasks", "live", "designer", "physics", "viewer", "quality", "dataset", "assets"].includes(name) ? name : "live", ...args); };
   window.addEventListener("hashchange", route);
   route();
   let before = performance.now();

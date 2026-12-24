@@ -11,11 +11,13 @@
   <header class="topbar">
     <a class="brand" href="#live">Embodied Data Lab</a>
     <nav class="views" aria-label="模块">
+      <a href="#tasks" data-view="tasks">任务库</a>
       <a href="#live" data-view="live">采集预览</a>
       <a href="#designer" data-view="designer">方案设计</a>
       <a href="#physics" data-view="physics">物理验证</a>
       <a href="#viewer" data-view="viewer">数据回放</a>
       <a href="#quality" data-view="quality">质量中心</a>
+      <a href="#dataset" data-view="dataset">数据集</a>
       <a href="#assets" data-view="assets">3D 资产</a>
     </nav>
     <span class="spacer"></span>
@@ -223,6 +225,57 @@
       </details>
     </section>
 
+    <section id="view-tasks" class="view cad flat" aria-label="任务库" hidden>
+      <div class="cad-bar">
+        <button id="tsImport" class="btn primary" type="button" title="Excel、CSV 或 JSON，也可以把文件拖进来。只在本机读取，不上传">导入清单</button>
+        <button id="tsAdd" class="btn" type="button">新建任务</button>
+        <input type="file" id="tsFile" accept=".xlsx,.csv,.json,.xls" hidden />
+        <b id="tsName"></b><span id="tsOrigin"></span><span id="tsStatus" class="dim" role="status"></span>
+        <span class="spacer"></span>
+        <button id="tsUndo" class="btn" type="button" title="Ctrl+Z" disabled>撤销</button>
+        <button id="tsRedo" class="btn" type="button" title="Ctrl+Y" disabled>重做</button>
+        <details class="menu" id="tsMenu"><summary class="btn">导出</summary>
+          <div class="menu-list" id="tsExport">
+            <button type="button" data-x="csv">任务清单（CSV，Excel 能打开）</button><button type="button" data-x="json">任务清单（JSON）</button><button type="button" data-x="plan">采集顺序（CSV）</button>
+            <hr /><button type="button" data-x="template">空白模板（CSV，带一行示例）</button>
+            <hr /><button type="button" data-x="reset">恢复示例任务</button>
+          </div></details>
+      </div>
+      <aside class="cad-left" id="tsFilters" aria-label="筛选"></aside>
+      <div class="cad-mid">
+        <div class="tabs" id="tsTabs" role="group" aria-label="看什么"><button type="button" data-tab="list" aria-pressed="true">任务</button><button type="button" data-tab="cover" aria-pressed="false">覆盖</button><button type="button" data-tab="alike" aria-pressed="false">相似和重复</button><button type="button" data-tab="order" aria-pressed="false">采集顺序</button></div>
+        <div class="flat-main" id="tsMain"></div>
+        <div id="tsSay" class="cad-say" role="alert" hidden></div>
+      </div>
+      <aside class="cad-right" id="tsDetail" aria-label="任务详情"></aside>
+    </section>
+
+    <section id="view-dataset" class="view cad flat" aria-label="数据集" hidden>
+      <div class="cad-bar">
+        <input id="dsName" aria-label="项目名称" maxlength="60" /><span id="dsOrigin"></span><span id="dsStatus" class="dim" role="status"></span>
+        <span class="spacer"></span>
+        <button id="dsUndo" class="btn" type="button" title="Ctrl+Z" disabled>撤销</button>
+        <button id="dsRedo" class="btn" type="button" title="Ctrl+Y" disabled>重做</button>
+        <details class="menu" id="dsMenu"><summary class="btn">项目</summary>
+          <div class="menu-list" id="dsExport">
+            <button type="button" data-x="episodes">当前订单的条目（CSV）</button><button type="button" data-x="plan">当前订单的补采计划（CSV）</button><button type="button" data-x="tables">十张关联数据表（JSON）</button>
+            <hr /><button type="button" data-x="project">导出项目文件</button><button type="button" data-x="open">打开项目文件</button>
+            <hr /><button type="button" data-x="reset">恢复示例项目</button>
+          </div></details>
+        <input type="file" id="dsAnswer" accept=".csv" hidden /><input type="file" id="dsProject" accept=".json" hidden />
+      </div>
+      <aside class="cad-left" id="dsLeft" aria-label="订单"></aside>
+      <div class="cad-mid">
+        <div class="tabs" id="dsTabs" role="group" aria-label="看什么"><button type="button" data-tab="overview" aria-pressed="true">总览</button><button type="button" data-tab="episodes" aria-pressed="false">条目</button><button type="button" data-tab="collect" aria-pressed="false">补采</button><button type="button" data-tab="versions" aria-pressed="false">版本和交付</button></div>
+        <div class="flat-main" id="dsMain"></div>
+        <div id="dsSay" class="cad-say" role="alert" hidden></div>
+      </div>
+      <aside class="cad-right split" aria-label="订单要求">
+        <div class="tabs" id="dsSide" role="group" aria-label="右侧内容"><button type="button" data-tab="rules" aria-pressed="true">规则</button><button type="button" data-tab="prices" aria-pressed="false">结算</button><button type="button" data-tab="costs" aria-pressed="false">成本</button><button type="button" data-tab="one" aria-pressed="false">条目</button></div>
+        <div id="dsPanel"></div>
+      </aside>
+    </section>
+
     <section id="view-viewer" class="view cad rv" aria-label="数据回放" hidden>
       <div class="cad-bar">
         <button id="rvOpen" class="btn primary" type="button" title="也可以把文件或整个文件夹拖进来。文件只在本机读取，不上传">打开文件</button>
@@ -341,8 +394,17 @@
   <script src="js/recording/annotation.js"></script>
   <script src="js/recording/report.js"></script>
   <script src="js/recording/video_motion.js"></script>
+  <script src="js/task/xlsx.js"></script>
+  <script src="js/task/task_table.js"></script>
+  <script src="js/task/task_analysis.js"></script>
   <script src="js/dataset/model.js"></script>
   <script src="js/dataset/library.js"></script>
+  <script src="js/dataset/select.js"></script>
+  <script src="js/dataset/plan.js"></script>
+  <script src="js/dataset/economics.js"></script>
+  <script src="js/dataset/delivery.js"></script>
+  <script src="js/dataset/exports.js"></script>
+  <script src="js/dataset/desk.js"></script>
   <script src="js/viewer/objects.js"></script>
   <script src="js/viewer/rig.js"></script>
   <script src="js/viewer/people.js"></script>
@@ -372,6 +434,10 @@
   <script src="js/views/designer_view.js"></script>
   <script src="js/views/viewer_panels.js"></script>
   <script src="js/views/viewer_view.js"></script>
+  <script src="js/views/tasks_panels.js"></script>
+  <script src="js/views/tasks_view.js"></script>
+  <script src="js/views/dataset_panels.js"></script>
+  <script src="js/views/dataset_view.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

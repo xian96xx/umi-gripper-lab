@@ -9,6 +9,11 @@
  "operator_id": "OP-SIM",
  "device_id": "UMI-SIM-01",
  "duration_s": 10.65,
+ "rights": {
+  "consent": true,
+  "commercial": true,
+  "deidentified": true
+ },
  "reference": "ee_pose",
  "files": [
   {

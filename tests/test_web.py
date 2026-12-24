@@ -45,7 +45,10 @@ def test_capture_designer_data_matches_its_sources():
 
 def test_recording_rules_on_the_page_match_their_source():
     data = json.loads((WEB / "library_data.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
-    assert data["recording_checks"] == json.loads((ROOT / "configs" / "recording_checks.json").read_text(encoding="utf-8"))
+    for key, source in (("recording_checks", "recording_checks"), ("task_rules", "task_library"), ("dataset_rules", "dataset_rules")):
+        assert data[key] == json.loads((ROOT / "configs" / f"{source}.json").read_text(encoding="utf-8")), "run: python scripts/build_web.py"
+    assert data["sample"]["tasks_csv"] == (ROOT / "assets" / "tasks" / "sample_tasks.csv").read_text(encoding="utf-8-sig")
+    assert data["sample"]["ledger"] == json.loads((ROOT / "outputs" / "sample_ledger.json").read_text(encoding="utf-8"))
 
 
 def test_page_needs_no_network_and_carries_no_video():

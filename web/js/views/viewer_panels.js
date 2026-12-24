@@ -2,13 +2,14 @@
 (function () {
   "use strict";
   const EDL = (window.EDL = window.EDL || {}), { esc, pill, tag } = EDL.fmt, C = EDL.recChecks, A = EDL.annotation, V = EDL.verdict;
+  const GROUPS = [["video", "视频"], ["ee_pose", "末端位姿"], ["gripper", "夹爪"], ["imu", "IMU"], ["camera_pose", "相机位姿"]];
   const TONE = { pass: "ok", unknown: "", review: "warn", fail: "bad" }, HAND = { left: "左手", right: "右手", both: "整体" };
   const opt = (list, on, none) => (none != null ? `<option value="">${none}</option>` : "") + list.map(([v, l]) => `<option value="${esc(v)}"${v === on ? " selected" : ""}>${esc(l)}</option>`).join("");
   const jump = (t) => `<button type="button" class="lnk mono" data-do="seek" data-t="${t}">${Number(t).toFixed(2)}s</button>`;
 
   function streams(S) {
-    const { rec, result, sel } = S, group = [["video", "视频"], ["ee_pose", "末端位姿"], ["gripper", "夹爪"], ["imu", "IMU"], ["camera_pose", "相机位姿"]];
-    return group.map(([k, zh]) => {
+    const { rec, result, sel } = S;
+    return GROUPS.map(([k, zh]) => {
       const list = rec.streams.filter((s) => s.kind === k);
       if (!list.length) return `<div class="sec"><p class="it dim">没有${/^[A-Z]/.test(zh) ? " " : ""}${zh}</p></div>`;
       return `<details class="sec" open><summary>${zh}<i>${list.length} 路</i></summary>${list.map((s) => `<button type="button" class="it" data-do="stream" data-id="${esc(s.id)}" aria-current="${s.id === sel}"><b class="st ${result.streams[s.id].status}" title="${C.ZH[result.streams[s.id].status]}"></b><span class="nm">${esc(s.label)}</span><span class="ex">${s.step ? `${(1 / s.step).toFixed(0)} Hz` : "—"}${s.offset_ms ? `　${s.offset_ms > 0 ? "+" : ""}${s.offset_ms.toFixed(0)} ms` : ""}</span></button>`).join("")}</details>`;
@@ -55,5 +56,5 @@
       <div class="pb"><h3>导入说明<span class="dim">${rec.notes.length} 条</span></h3>${rec.notes.length ? `<ul class="facts">${rec.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="hint">文件都认出来了，没有做单位换算。</p>`}</div>
       <div class="pb"><h3>文件</h3><ul class="facts">${[...new Set([...rec.streams.map((s) => s.file), rec.calibration && rec.calibration.file, rec.annotation && rec.annotation.file].filter(Boolean))].map((n) => `<li class="mono">${esc(n)}</li>`).join("")}</ul></div>`;
   }
-  EDL.viewerPanels = { streams, check, sync, label, info };
+  EDL.viewerPanels = { GROUPS, streams, check, sync, label, info };
 })();

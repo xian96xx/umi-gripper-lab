@@ -15,6 +15,14 @@
     });
     return show;
   }
+  /** Replaces the content of a box and keeps the focus, the text cursor and the scroll position. */
+  function refill(box, html) {
+    const mark = (x) => x.id || JSON.stringify([x.tagName, { ...x.dataset }]), on = box.contains(document.activeElement) ? document.activeElement : null, key = on && mark(on), top = box.scrollTop;
+    let cursor = null; try { cursor = on && on.selectionStart != null ? [on.selectionStart, on.selectionEnd] : null; } catch (_) { /* this kind of input has no cursor */ }
+    box.innerHTML = html; box.scrollTop = top;
+    const next = key && [...box.querySelectorAll("input, select, textarea, button, summary")].find((x) => mark(x) === key);
+    if (next) { next.focus({ preventScroll: true }); if (cursor) try { next.setSelectionRange(...cursor); } catch (_) { /* same */ } }
+  }
   const options = (sel, items) => { sel.innerHTML = items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); };
 
   /** Play button, scrub bar with event marks, clock and speed. */
@@ -51,5 +59,5 @@
   function eventList(events) {
     return `<ol class="events">${events.map((e) => `<li><button type="button" data-t="${e.t}" class="${isFault(e) ? "bad" : ""}"><span class="mono">${e.t.toFixed(2)}s</span> ${eventName(e)}${eventDetail(e)}</button></li>`).join("")}</ol>`;
   }
-  EDL.ui = { $, segmented, options, Timeline, phaseStrip, eventList, eventName, eventDetail, isFault };
+  EDL.ui = { $, segmented, refill, options, Timeline, phaseStrip, eventList, eventName, eventDetail, isFault };
 })();
