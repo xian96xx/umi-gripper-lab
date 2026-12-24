@@ -1,5 +1,5 @@
 {
-  "lever_arm_mm": 167.9,
+  "lever_arm_mm": 126.5,
   "conditions": [
     {
       "id": "calibrated",
@@ -53,14 +53,15 @@
         "short_zh": "0 mm / 0°",
         "tx_mm": 0.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 0.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_calibrated.mp4",
         "success": true,
-        "target_error_mm": 6.9,
+        "target_error_mm": 1.2,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0931,
-          -0.0002,
+          0.0988,
+          0.0,
           0.0059
         ]
       },
@@ -71,14 +72,15 @@
         "short_zh": "+5 mm / 0°",
         "tx_mm": 5.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 5.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_trans_5mm.mp4",
         "success": true,
-        "target_error_mm": 5.3,
+        "target_error_mm": 7.3,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0947,
-          -0.0,
+          0.0927,
+          0.0001,
           0.0059
         ]
       },
@@ -89,13 +91,14 @@
         "short_zh": "+10 mm / 0°",
         "tx_mm": 10.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 10.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_trans_10mm.mp4",
         "success": true,
-        "target_error_mm": 14.4,
+        "target_error_mm": 13.7,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0856,
+          0.0863,
           0.0,
           0.0059
         ]
@@ -107,14 +110,15 @@
         "short_zh": "0 mm / -2°",
         "tx_mm": 0.0,
         "rot_y_deg": -2.0,
-        "effective_tip_shift_mm": 5.7,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 4.2,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_rot_2deg.mp4",
         "success": true,
-        "target_error_mm": 6.2,
+        "target_error_mm": 4.3,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0938,
-          0.0,
+          0.0958,
+          0.0001,
           0.0059
         ]
       },
@@ -125,14 +129,15 @@
         "short_zh": "0 mm / -5°",
         "tx_mm": 0.0,
         "rot_y_deg": -5.0,
-        "effective_tip_shift_mm": 14.1,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 10.5,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_rot_5deg.mp4",
         "success": true,
-        "target_error_mm": 23.5,
+        "target_error_mm": 8.8,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0765,
-          -0.0,
+          0.0912,
+          0.0001,
           0.0059
         ]
       },
@@ -143,14 +148,15 @@
         "short_zh": "+5 mm / -2°",
         "tx_mm": 5.0,
         "rot_y_deg": -2.0,
-        "effective_tip_shift_mm": 10.7,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 9.2,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_cup_pick_place_combo_5mm_2deg.mp4",
         "success": true,
-        "target_error_mm": 14.2,
+        "target_error_mm": 10.5,
         "obj_tilt_deg": 0.0,
         "obj_final_pos": [
-          0.0858,
-          -0.0,
+          0.0895,
+          0.0001,
           0.0059
         ]
       }
@@ -163,14 +169,15 @@
         "short_zh": "0 mm / 0°",
         "tx_mm": 0.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 0.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_calibrated.mp4",
         "success": true,
-        "target_error_mm": 0.0,
+        "target_error_mm": 2.3,
         "obj_tilt_deg": 0.1,
         "insertion_depth_mm": 40.1,
         "obj_final_pos": [
-          0.09,
+          0.0877,
           0.0,
           0.0039
         ]
@@ -182,16 +189,17 @@
         "short_zh": "+5 mm / 0°",
         "tx_mm": 5.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 5.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_trans_5mm.mp4",
         "success": false,
-        "target_error_mm": 4.2,
-        "obj_tilt_deg": 3.1,
-        "insertion_depth_mm": 0.4,
+        "target_error_mm": 8.1,
+        "obj_tilt_deg": 9.6,
+        "insertion_depth_mm": 0.3,
         "obj_final_pos": [
-          0.0858,
+          0.0819,
           0.0,
-          0.0436
+          0.0437
         ]
       },
       {
@@ -201,15 +209,16 @@
         "short_zh": "+10 mm / 0°",
         "tx_mm": 10.0,
         "rot_y_deg": 0.0,
+        "lever_arm_mm": 126.5,
         "effective_tip_shift_mm": 10.0,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_trans_10mm.mp4",
         "success": false,
-        "target_error_mm": 10.0,
-        "obj_tilt_deg": 0.7,
+        "target_error_mm": 13.0,
+        "obj_tilt_deg": 2.1,
         "insertion_depth_mm": 0.0,
         "obj_final_pos": [
-          0.08,
-          -0.0,
+          0.077,
+          0.0,
           0.044
         ]
       },
@@ -220,16 +229,17 @@
         "short_zh": "0 mm / -2°",
         "tx_mm": 0.0,
         "rot_y_deg": -2.0,
-        "effective_tip_shift_mm": 5.7,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 4.2,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_rot_2deg.mp4",
         "success": false,
-        "target_error_mm": 9.2,
-        "obj_tilt_deg": 1.6,
-        "insertion_depth_mm": 0.0,
+        "target_error_mm": 8.5,
+        "obj_tilt_deg": 13.4,
+        "insertion_depth_mm": 0.2,
         "obj_final_pos": [
-          0.0811,
-          -0.0024,
-          0.044
+          0.0815,
+          0.0,
+          0.0438
         ]
       },
       {
@@ -239,16 +249,17 @@
         "short_zh": "0 mm / -5°",
         "tx_mm": 0.0,
         "rot_y_deg": -5.0,
-        "effective_tip_shift_mm": 14.1,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 10.5,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_rot_5deg.mp4",
         "success": false,
-        "target_error_mm": 18.5,
-        "obj_tilt_deg": 0.3,
+        "target_error_mm": 17.3,
+        "obj_tilt_deg": 9.1,
         "insertion_depth_mm": 0.0,
         "obj_final_pos": [
-          0.0715,
-          -0.0,
-          0.044
+          0.0727,
+          0.0,
+          0.0449
         ]
       },
       {
@@ -258,16 +269,17 @@
         "short_zh": "+5 mm / -2°",
         "tx_mm": 5.0,
         "rot_y_deg": -2.0,
-        "effective_tip_shift_mm": 10.7,
+        "lever_arm_mm": 126.5,
+        "effective_tip_shift_mm": 9.2,
         "video_mp4": "E:\\umi-gripper-lab\\outputs\\media\\replay_peg_in_hole_combo_5mm_2deg.mp4",
         "success": false,
-        "target_error_mm": 13.9,
-        "obj_tilt_deg": 2.5,
+        "target_error_mm": 13.7,
+        "obj_tilt_deg": 5.5,
         "insertion_depth_mm": 0.0,
         "obj_final_pos": [
           0.0763,
-          -0.0026,
-          0.044
+          0.0,
+          0.0442
         ]
       }
     ]
@@ -304,7 +316,7 @@
     "peg_trans_ok": [
       true,
       true,
-      true,
+      false,
       false,
       false,
       false,

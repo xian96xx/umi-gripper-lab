@@ -62,6 +62,7 @@ body {
   font-size: 15px;
   color: var(--text);
   text-decoration: none;
+  white-space: nowrap;
 }
 .nav-links {
   display: flex;

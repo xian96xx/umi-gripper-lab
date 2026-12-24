@@ -1,170 +1,207 @@
 {
-  "lever_arm_mm": 167.9,
+  "style": "Blue & White Orbbec UMI F-3-inspired hinged gripper",
+  "part_count": 9,
+  "arm_length_mm": 126.0,
+  "lever_arm_mm": 126.5,
+  "max_open_deg": 129.5,
+  "hinge_local_m": [
+    0.0,
+    -0.012,
+    0.022
+  ],
   "tcp_local_m": [
     0.0,
-    0.0,
-    -0.074
+    -0.012,
+    -0.104
   ],
-  "tracker_local_m": [
+  "slam_imu_local_m": [
     0.0,
-    0.044,
-    0.088
+    0.028,
+    0.016
   ],
   "cam_local_m": [
     0.0,
-    0.048,
-    -0.014
+    0.056,
+    -0.026
   ],
   "parts": {
-    "part_rail_body": {
-      "label": "Parallel Rail Body",
-      "role": "Linear guide housing (124 x 38 x 28 mm)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_rail_body.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_rail_body.sculta",
+    "part_sensor_pod": {
+      "label": "Tri-Camera Dorsal Pod",
+      "label_zh": "倒 Y 形三目视觉仓",
+      "role": "Pearl-white faceted pod (top RGB + dual SLAM)",
+      "frame": "base",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_sensor_pod.obj",
       "rgba": [
-        0.46,
-        0.51,
-        0.58,
+        0.93,
+        0.95,
+        0.98,
         1.0
       ],
       "watertight": true,
-      "faces": 72,
+      "faces": 608,
       "extents_mm": [
-        124.0,
-        38.0,
-        40.0
+        98.0,
+        83.2,
+        72.0
       ]
     },
-    "part_handle": {
-      "label": "Ergonomic Handle",
-      "role": "Handheld grip & trigger spine (Z: +24..+138 mm)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_handle.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_handle.sculta",
+    "part_camera_optics": {
+      "label": "Camera Lens Bezels",
+      "label_zh": "三目阶梯镜头环",
+      "role": "Stepped anodized bezels for 1 RGB + 2 SLAM",
+      "frame": "base",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_camera_optics.obj",
       "rgba": [
-        0.2,
-        0.23,
-        0.28,
+        0.22,
+        0.27,
+        0.34,
         1.0
       ],
       "watertight": true,
-      "faces": 312,
+      "faces": 1344,
       "extents_mm": [
-        40.0,
-        53.0,
-        124.0
+        76.3,
+        54.5,
+        10.8
       ]
     },
-    "part_finger_left": {
-      "label": "Left Finger Arm",
-      "role": "Parallel jaw arm (slides along -X)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_left.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_left.sculta",
+    "part_hinge_hub": {
+      "label": "Rear Pivot Hinge Hub",
+      "label_zh": "后置圆柱铰链轴座",
+      "role": "Chamfered Ø28 mm pivot barrel (up to 130°)",
+      "frame": "base",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_hinge_hub.obj",
       "rgba": [
-        0.72,
-        0.76,
-        0.82,
+        0.22,
+        0.27,
+        0.34,
         1.0
       ],
       "watertight": true,
-      "faces": 60,
+      "faces": 448,
       "extents_mm": [
-        20.0,
-        26.0,
-        87.0
+        28.4,
+        28.5,
+        28.4
       ]
     },
-    "part_finger_right": {
-      "label": "Right Finger Arm",
-      "role": "Parallel jaw arm (slides along +X)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_right.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_finger_right.sculta",
+    "part_jaw_left": {
+      "label": "Left Scissor Jaw Arm",
+      "label_zh": "左剪刀式夹爪臂",
+      "role": "Chamfered pearl-white tapered arm (thumb side)",
+      "frame": "left_hinge",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_jaw_left.obj",
       "rgba": [
-        0.72,
-        0.76,
-        0.82,
+        0.93,
+        0.95,
+        0.98,
         1.0
       ],
       "watertight": true,
-      "faces": 60,
+      "faces": 252,
       "extents_mm": [
-        20.0,
-        26.0,
-        87.0
+        48.0,
+        12.4,
+        147.5
+      ]
+    },
+    "part_jaw_right": {
+      "label": "Right Scissor Jaw Arm",
+      "label_zh": "右剪刀式夹爪臂",
+      "role": "Chamfered pearl-white tapered arm (index/mid)",
+      "frame": "right_hinge",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_jaw_right.obj",
+      "rgba": [
+        0.93,
+        0.95,
+        0.98,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 252,
+      "extents_mm": [
+        48.0,
+        12.4,
+        147.5
       ]
     },
     "part_pad_left": {
-      "label": "Left Grip Pad",
-      "role": "High-friction fingertip pad (inner face x=0)",
+      "label": "Left Tactile Grip Pad",
+      "label_zh": "左蓝色弧面触觉指垫",
+      "role": "Cobalt-blue curved perforated contact pad",
+      "frame": "left_hinge",
       "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_left.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_left.sculta",
-      "rgba": [
-        0.95,
-        0.45,
-        0.14,
-        1.0
-      ],
-      "watertight": true,
-      "faces": 12,
-      "extents_mm": [
-        6.0,
-        26.0,
-        46.0
-      ]
-    },
-    "part_pad_right": {
-      "label": "Right Grip Pad",
-      "role": "High-friction fingertip pad (inner face x=0)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.sculta",
-      "rgba": [
-        0.95,
-        0.45,
-        0.14,
-        1.0
-      ],
-      "watertight": true,
-      "faces": 12,
-      "extents_mm": [
-        6.0,
-        26.0,
-        46.0
-      ]
-    },
-    "part_cam_mount": {
-      "label": "Wrist Camera Module",
-      "role": "Wide-angle wrist cam housing (+Y, Z=+12 mm)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_cam_mount.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_cam_mount.sculta",
-      "rgba": [
-        0.16,
-        0.2,
-        0.26,
-        1.0
-      ],
-      "watertight": true,
-      "faces": 180,
-      "extents_mm": [
-        36.0,
-        40.0,
-        32.0
-      ]
-    },
-    "part_tracker_mount": {
-      "label": "6DoF Tracker Mount",
-      "role": "Tracker puck & arm (lever arm 168 mm to TCP)",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_tracker_mount.obj",
-      "sculta_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_tracker_mount.sculta",
       "rgba": [
         0.14,
-        0.42,
+        0.44,
         0.92,
         1.0
       ],
       "watertight": true,
-      "faces": 304,
+      "faces": 308,
       "extents_mm": [
-        44.0,
-        90.0,
+        14.6,
+        15.0,
+        96.5
+      ]
+    },
+    "part_pad_right": {
+      "label": "Right Tactile Grip Pad",
+      "label_zh": "右蓝色弧面触觉指垫",
+      "role": "Cobalt-blue curved perforated contact pad",
+      "frame": "right_hinge",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.obj",
+      "rgba": [
+        0.14,
+        0.44,
+        0.92,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 308,
+      "extents_mm": [
+        14.6,
+        15.0,
+        96.5
+      ]
+    },
+    "part_strap_left": {
+      "label": "Left Thumb Strap Loop",
+      "label_zh": "左拇指魔术贴指套",
+      "role": "Under-arm bracket + compact navy thumb loop",
+      "frame": "left_hinge",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_strap_left.obj",
+      "rgba": [
+        0.11,
+        0.19,
+        0.35,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 376,
+      "extents_mm": [
+        28.2,
+        38.3,
+        24.0
+      ]
+    },
+    "part_strap_right": {
+      "label": "Right Finger Strap Loop",
+      "label_zh": "右食中指魔术贴指套",
+      "role": "Under-arm bracket + wide navy finger loop",
+      "frame": "right_hinge",
+      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_strap_right.obj",
+      "rgba": [
+        0.11,
+        0.19,
+        0.35,
+        1.0
+      ],
+      "watertight": true,
+      "faces": 376,
+      "extents_mm": [
+        36.2,
+        43.4,
         25.0
       ]
     }

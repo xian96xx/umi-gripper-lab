@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    print("=== [1/5] Generating 3D UMI Gripper (Sculta CAD) ===", flush=True)
+    print("=== [1/5] Generating 3D Blue & White UMI-F3 Gripper ===", flush=True)
     generate_gripper_parts()
     render_gripper_showcases()
 

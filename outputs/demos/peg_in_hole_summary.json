@@ -8,11 +8,11 @@
   "outcome": {
     "success": true,
     "label_zh": "顺滑插入圆孔",
-    "target_error_mm": 0.0,
+    "target_error_mm": 0.1,
     "obj_tilt_deg": 0.1,
     "insertion_depth_mm": 40.1,
     "obj_final_pos": [
-      0.09,
+      0.0899,
       0.0,
       0.0039
     ]

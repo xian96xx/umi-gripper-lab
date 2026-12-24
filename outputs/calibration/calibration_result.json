@@ -1,27 +1,29 @@
 {
   "n_poses_total": 16,
-  "n_poses_valid": 12,
-  "opencv_rms_reproj_px": 0.7607,
+  "n_poses_valid": 16,
+  "opencv_rms_reproj_px": 0.0592,
+  "reference_frame": "slam_imu_local (dorsal tri-camera pod)",
+  "lever_arm_mm": 126.5,
   "before_calibration": {
-    "simulated_assembly_error": "+5 mm X, -2 deg Y tilt at blue tracker mount",
-    "reproj_error_px": 19.99,
-    "tcp_pos_error_mm": 10.65,
+    "simulated_assembly_error": "+5 mm X, -2 deg Y tilt at dorsal SLAM pod",
+    "reproj_error_px": 13.75,
+    "tcp_pos_error_mm": 9.19,
     "tcp_rot_error_deg": 2.0
   },
   "after_calibration": {
-    "reproj_error_px": 0.857,
-    "tcp_pos_error_mm": 3.124,
-    "tcp_rot_error_deg": 0.253
+    "reproj_error_px": 0.313,
+    "tcp_pos_error_mm": 0.114,
+    "tcp_rot_error_deg": 0.009
   },
   "K_est": [
     [
-      278.852,
+      276.03,
       0.0,
       319.5
     ],
     [
       0.0,
-      278.852,
+      276.03,
       239.5
     ],
     [
@@ -30,24 +32,24 @@
       1.0
     ]
   ],
-  "T_tracker_cam_est": [
+  "T_slam_cam_est": [
     [
-      0.999999,
-      0.000169,
-      0.001323,
-      0.000285
+      1.0,
+      -6.8e-05,
+      0.000123,
+      1.5e-05
     ],
     [
-      -0.000808,
-      0.866143,
-      0.499795,
-      0.006463
+      -1.4e-05,
+      0.824237,
+      0.566245,
+      0.02796
     ],
     [
-      -0.001061,
-      -0.499796,
-      0.866142,
-      -0.100003
+      -0.00014,
+      -0.566245,
+      0.824237,
+      -0.042109
     ],
     [
       0.0,
@@ -56,7 +58,7 @@
       1.0
     ]
   ],
-  "T_tracker_tcp_true": [
+  "T_slam_tcp_true": [
     [
       1.0,
       0.0,
@@ -67,13 +69,13 @@
       0.0,
       1.0,
       0.0,
-      -0.044
+      -0.04
     ],
     [
       0.0,
       0.0,
       1.0,
-      -0.162
+      -0.12
     ],
     [
       0.0,

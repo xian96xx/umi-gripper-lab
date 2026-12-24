@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import imageio.v3 as iio
@@ -48,32 +47,30 @@ def run_single_replay(
     out_mp4: str | Path | None = None,
     video_fps: int = 25,
 ) -> dict:
-    """Replay a recorded handheld demo on the robot-mounted gripper with SE(3) error at the tracker mount."""
+    """Replay a recorded handheld demo on the robot-mounted gripper with SE(3) error at dorsal SLAM pod."""
     demo = np.load(str(demo_npz))
     ts = demo["timestamps"]
-    tr_pos = demo["tracker_pos"]
-    tr_quat = demo["tracker_quat"]
-    grip_w = demo["gripper_width"]
+    sl_pos = demo["slam_pos"]
+    sl_quat = demo["slam_quat"]
+    jaw_ang = demo["jaw_angle_rad"]
 
-    # True rigid transform from tracker mount to TCP & gripper base
-    T_g_tr_true = _pose_to_mat(np.array(GRIPPER_GEOM.tracker_local), R.identity())
+    T_g_slam_true = _pose_to_mat(np.array(GRIPPER_GEOM.slam_imu_local), R.identity())
     T_g_tcp_true = _pose_to_mat(np.array(GRIPPER_GEOM.tcp_local), R.identity())
-    T_tr_tcp_true = np.linalg.inv(T_g_tr_true) @ T_g_tcp_true
+    T_slam_tcp_true = np.linalg.inv(T_g_slam_true) @ T_g_tcp_true
     T_tcp_g_true = np.linalg.inv(T_g_tcp_true)
 
-    # Assembly error lives AT the blue tracker mount -> naturally amplified by 168 mm lever arm!
+    lever_mm = round(GRIPPER_GEOM.lever_arm_m * 1000.0, 1)
     tx_m = float(cond["tx_mm"]) / 1000.0
     rot_deg = float(cond["rot_y_deg"])
     T_err = _pose_to_mat(
         np.array([tx_m, 0.0, 0.0], dtype=np.float64),
         R.from_euler("xyz", [0.0, rot_deg, 0.0], degrees=True),
     )
-    T_tr_tcp_wrong = np.linalg.inv(T_err) @ T_tr_tcp_true
-    eff_tcp_shift_mm = float(np.linalg.norm(T_tr_tcp_wrong[:3, 3] - T_tr_tcp_true[:3, 3]) * 1000.0)
+    T_slam_tcp_wrong = np.linalg.inv(T_err) @ T_slam_tcp_true
+    eff_tcp_shift_mm = float(np.linalg.norm(T_slam_tcp_wrong[:3, 3] - T_slam_tcp_true[:3, 3]) * 1000.0)
 
-    # Compute first command to initialize gripper cleanly
-    T_w_tr0 = _pose_to_mat(tr_pos[0], _mj_quat_to_rot(tr_quat[0]))
-    T_w_g0 = T_w_tr0 @ T_tr_tcp_wrong @ T_tcp_g_true
+    T_w_sl0 = _pose_to_mat(sl_pos[0], _mj_quat_to_rot(sl_quat[0]))
+    T_w_g0 = T_w_sl0 @ T_slam_tcp_wrong @ T_tcp_g_true
 
     xml = build_task_scene_xml(task_name, robot_mode=True, init_pos=tuple(T_w_g0[:3, 3].tolist()))
     model = mujoco.MjModel.from_xml_string(xml)
@@ -82,7 +79,7 @@ def run_single_replay(
 
     data.mocap_pos[mocap_id] = T_w_g0[:3, 3]
     data.mocap_quat[mocap_id] = _mat_to_mj_quat(T_w_g0)
-    data.ctrl[:] = 0.5 * float(grip_w[0])
+    data.ctrl[:] = float(jaw_ang[0])
     for _ in range(80):
         mujoco.mj_step(model, data)
 
@@ -97,14 +94,14 @@ def run_single_replay(
 
     try:
         for i in range(len(ts)):
-            T_w_tr = _pose_to_mat(tr_pos[i], _mj_quat_to_rot(tr_quat[i]))
-            T_w_g_cmd = T_w_tr @ T_tr_tcp_wrong @ T_tcp_g_true
-            half_w = 0.5 * float(grip_w[i])
+            T_w_sl = _pose_to_mat(sl_pos[i], _mj_quat_to_rot(sl_quat[i]))
+            T_w_g_cmd = T_w_sl @ T_slam_tcp_wrong @ T_tcp_g_true
+            ang = float(jaw_ang[i])
 
             data.mocap_pos[mocap_id] = T_w_g_cmd[:3, 3]
             data.mocap_quat[mocap_id] = _mat_to_mj_quat(T_w_g_cmd)
-            data.ctrl[0] = half_w
-            data.ctrl[1] = half_w
+            data.ctrl[0] = ang
+            data.ctrl[1] = ang
             for _ in range(substeps):
                 mujoco.mj_step(model, data)
 
@@ -113,17 +110,16 @@ def run_single_replay(
                 rgb = renderer.render().copy()
                 im = Image.fromarray(rgb)
                 dr = ImageDraw.Draw(im)
-                dr.rectangle([(0, 0), (640, 38)], fill=(17, 24, 39))
-                t_label = "Cup Pick & Place" if task_name == "cup_pick_place" else "Peg-in-Hole (3mm gap)"
+                dr.rectangle([(0, 0), (640, 38)], fill=(15, 23, 42))
+                t_label = "抓水杯放托盘" if task_name == "cup_pick_place" else "圆销插孔 (3mm 间隙)"
                 dr.text(
                     (12, 9),
-                    f"Robot Replay · {t_label}  |  err: {cond['short_zh']}  (tip shift {eff_tcp_shift_mm:.1f} mm)",
+                    f"机械臂复现 · {t_label}  |  误差 {cond['short_zh']}  (指尖甩尾 {eff_tcp_shift_mm:.1f} mm)",
                     fill=(248, 250, 252),
                     font=f_hud,
                 )
                 frames.append(np.asarray(im))
 
-        # Settle tail
         for k in range(300):
             mujoco.mj_step(model, data)
             if renderer is not None and (k % 40 == 0):
@@ -132,9 +128,8 @@ def run_single_replay(
 
         outcome = _eval_task_outcome(task_name, model, data)
         if out_mp4 and frames:
-            # Stamp crisp outcome banner on the final hold frames
             banner_col = (22, 163, 74) if outcome["success"] else (220, 56, 56)
-            status_txt = f"{'PASS' if outcome['success'] else 'FAIL'} · {outcome['label_zh']} (offset {outcome['target_error_mm']} mm)"
+            status_txt = f"{'成功' if outcome['success'] else '失败'} · {outcome['label_zh']} (目标偏差 {outcome['target_error_mm']} mm)"
             for fi in range(max(0, len(frames) - 10), len(frames)):
                 im = Image.fromarray(frames[fi])
                 dr = ImageDraw.Draw(im)
@@ -153,6 +148,7 @@ def run_single_replay(
         "short_zh": cond["short_zh"],
         "tx_mm": cond["tx_mm"],
         "rot_y_deg": cond["rot_y_deg"],
+        "lever_arm_mm": lever_mm,
         "effective_tip_shift_mm": round(eff_tcp_shift_mm, 1),
         "video_mp4": str(out_mp4) if out_mp4 else None,
         **outcome,
@@ -162,24 +158,25 @@ def run_single_replay(
 def draw_tolerance_ruler(sweep: dict, out_path: Path) -> None:
     """Render a zero-jargon red/green tolerance ruler chart for both tasks."""
     w, h = 1280, 540
-    img = Image.new("RGB", (w, h), (248, 250, 252))
+    img = Image.new("RGB", (w, h), (244, 247, 252))
     draw = ImageDraw.Draw(img)
+    lever_mm = round(GRIPPER_GEOM.lever_arm_m * 1000.0, 1)
 
-    draw.rectangle([(0, 0), (w, 72)], fill=(17, 24, 39))
-    draw.text((28, 15), "Calibration Tolerance Ruler (Green = Task Succeeded, Red = Failed)", fill=(248, 250, 252), font=load_font(22))
-    draw.text((28, 45), "Because tracker sits 168 mm from fingertips, even a small mount tilt swings the tip several millimeters", fill=(176, 190, 212), font=load_font(13))
+    draw.rectangle([(0, 0), (w, 72)], fill=(15, 23, 42))
+    draw.text((28, 15), "标定误差容忍标尺（绿 = 成功，红 = 失败）", fill=(248, 250, 252), font=load_font(22))
+    draw.text((28, 45), f"三目视觉仓距离指尖 {lever_mm} mm，稍微装歪一点角度，指尖就会被放大甩偏几毫米", fill=(147, 197, 253), font=load_font(13))
 
     green = (22, 163, 74)
     red = (220, 68, 68)
-    ink = (17, 24, 39)
+    ink = (15, 23, 42)
     muted = (82, 96, 117)
 
     def _row_panel(y0: int, title: str, vals: list[float], unit: str, cup_ok: list[bool], peg_ok: list[bool]) -> None:
-        draw.rounded_rectangle([(28, y0), (1252, y0 + 196)], radius=12, fill=(255, 255, 255), outline=(214, 221, 232), width=2)
+        draw.rounded_rectangle([(28, y0), (1252, y0 + 196)], radius=12, fill=(255, 255, 255), outline=(203, 213, 225), width=2)
         draw.text((50, y0 + 16), title, fill=ink, font=load_font(16))
         cell_w = int(930 / len(vals))
         gap = 8
-        for r_idx, (t_lbl, oks) in enumerate([("Cup Pick & Place", cup_ok), ("Peg-in-Hole (3mm)", peg_ok)]):
+        for r_idx, (t_lbl, oks) in enumerate([("抓水杯放托盘", cup_ok), ("圆销插孔 (3mm)", peg_ok)]):
             ry = y0 + 58 + r_idx * 58
             draw.text((50, ry + 12), t_lbl, fill=muted, font=load_font(14))
             for i, (v, ok) in enumerate(zip(vals, oks)):
@@ -189,20 +186,20 @@ def draw_tolerance_ruler(sweep: dict, out_path: Path) -> None:
                 txt = f"{v:g}{unit}"
                 tb = draw.textbbox((0, 0), txt, font=load_font(13))
                 draw.text(((bx0 + bx1) / 2 - (tb[2] - tb[0]) / 2, ry + 6), txt, fill=(255, 255, 255), font=load_font(13))
-                st = "PASS" if ok else "FAIL"
+                st = "成功" if ok else "失败"
                 sb = draw.textbbox((0, 0), st, font=load_font(10))
                 draw.text(((bx0 + bx1) / 2 - (sb[2] - sb[0]) / 2, ry + 24), st, fill=(240, 253, 244) if ok else (254, 242, 242), font=load_font(10))
 
     _row_panel(
         96,
-        "1. Translation Offset at Tracker Mount (0° tilt)",
+        "1. 视觉仓平移装偏（0° 倾斜）",
         sweep["trans_mm"], " mm",
         sweep["cup_trans_ok"],
         sweep["peg_trans_ok"],
     )
     _row_panel(
         314,
-        "2. Rotation Tilt at Tracker Mount (0 mm offset, amplified by 168 mm lever arm)",
+        f"2. 视觉仓角度装歪（0 mm 平移，{lever_mm} mm 杠杆臂放大）",
         sweep["rot_deg"], "°",
         sweep["cup_rot_ok"],
         sweep["peg_rot_ok"],
@@ -237,7 +234,6 @@ def run_all_replays(
             )
         replays[task] = task_res
 
-    # Headless tolerance boundary sweep
     print("=== Running headless tolerance boundary sweep ===", flush=True)
     trans_vals = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0]
     rot_vals = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
@@ -254,7 +250,7 @@ def run_all_replays(
         sweep["cup_trans_ok"].append(run_single_replay("cup_pick_place", ddir / "cup_pick_place_demo.npz", c)["success"])
         sweep["peg_trans_ok"].append(run_single_replay("peg_in_hole", ddir / "peg_in_hole_demo.npz", c)["success"])
     for a in rot_vals:
-        c = {"id": f"r_{a}", "label_zh": "", "short_zh": "", "tx_mm": 0.0, "rot_y_deg": a}
+        c = {"id": f"r_{a}", "label_zh": "", "short_zh": "", "tx_mm": 0.0, "rot_y_deg": -a}
         sweep["cup_rot_ok"].append(run_single_replay("cup_pick_place", ddir / "cup_pick_place_demo.npz", c)["success"])
         sweep["peg_rot_ok"].append(run_single_replay("peg_in_hole", ddir / "peg_in_hole_demo.npz", c)["success"])
 

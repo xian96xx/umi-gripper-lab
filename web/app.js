@@ -14,15 +14,20 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Theme toggle with persistence
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "dark" || saved === "light") {
-    document.documentElement.setAttribute("data-theme", saved);
+  // Theme toggle with persistence & sun/moon icon swap
+  const MOON_SVG = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  const themeIcon = document.getElementById("themeIcon");
+  function applyTheme(mode) {
+    document.documentElement.setAttribute("data-theme", mode);
+    if (themeIcon) themeIcon.innerHTML = mode === "dark" ? SUN_SVG : MOON_SVG;
   }
+  const saved = localStorage.getItem(THEME_KEY);
+  applyTheme(saved === "dark" ? "dark" : "light");
   document.getElementById("themeBtn").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
     const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    applyTheme(next);
     localStorage.setItem(THEME_KEY, next);
   });
 
@@ -35,8 +40,8 @@
   const cupPassCnt = cupReplays.filter((r) => r.success).length;
 
   document.getElementById("statStrip").innerHTML = [
-    { val: `${Object.keys(gripper.parts || {}).length} 个零件`, lbl: "全部用 Rust CAD 参数化生成且水密" },
-    { val: `${gripper.lever_arm_mm || 168} mm`, lbl: "追踪器到指尖的杠杆臂长度" },
+    { val: `${Object.keys(gripper.parts || {}).length} 个零件`, lbl: "蓝白 UMI-F3 造型，全部封闭水密" },
+    { val: `${gripper.lever_arm_mm || 126.5} mm`, lbl: "顶部视觉仓到指尖的杠杆臂" },
     { val: `${(before.reproj_error_px || 0).toFixed(1)} → ${(after.reproj_error_px || 0).toFixed(2)} px`, lbl: "标定前后棋盘格对准偏差" },
     { val: `水杯 ${cupPassCnt}/6 · 插孔 ${pegPassCnt}/6`, lbl: "6 档误差测试下的任务成功率" },
   ]
@@ -55,14 +60,15 @@
   });
 
   const roleZh = {
-    part_rail_body: ["平行滑轨底座", "装左右手指的铝合金导轨壳体（宽 124 mm）"],
-    part_handle: ["人手握把", "带扳机护圈的黑色手持柄（回放时换成机械臂法兰）"],
-    part_finger_left: ["左手指连杆", "沿 X 轴对称开合"],
-    part_finger_right: ["右手指连杆", "沿 X 轴对称开合"],
-    part_pad_left: ["左侧橙色指垫", "高摩擦防滑接触面（内侧面就是零点）"],
-    part_pad_right: ["右侧橙色指垫", "高摩擦防滑接触面（内侧面就是零点）"],
-    part_cam_mount: ["腕部广角相机模组", "82° 视野斜向下正对两个指尖与目标物体"],
-    part_tracker_mount: ["蓝色追踪器支架", "记录 6D 空间位姿，距指尖杠杆臂约 168 mm"],
+    part_sensor_pod: ["倒 Y 形三目视觉仓", "珍珠白多面切面仓体，内置顶部广角 RGB + 双路 SLAM"],
+    part_camera_optics: ["阶梯镜头环 ×3", "冷钛灰金属质感镜筒，包裹 1 颗广角与 2 颗 SLAM 镜头"],
+    part_hinge_hub: ["后置圆柱铰链轴座", "Ø28 mm 倒角转轴座，支持剪刀臂最大 130° 开合"],
+    part_jaw_left: ["左剪刀式夹爪臂", "珍珠白倒角收窄双臂（拇指操控侧）"],
+    part_jaw_right: ["右剪刀式夹爪臂", "珍珠白倒角收窄双臂（食/中指操控侧）"],
+    part_pad_left: ["左钴蓝弧面触觉指垫", "贴合圆柱面的弧形防滑垫，带双排/三排触觉圆点纹"],
+    part_pad_right: ["右钴蓝弧面触觉指垫", "贴合圆柱面的弧形防滑垫，带双排/三排触觉圆点纹"],
+    part_strap_left: ["左拇指魔术贴指套", "腕下卡槽支架 + 深海蓝紧凑拇指套环"],
+    part_strap_right: ["右食中指魔术贴指套", "腕下卡槽支架 + 深海蓝加宽双指套环"],
   };
   document.querySelector("#partsTable tbody").innerHTML = Object.entries(gripper.parts || {})
     .map(([key, info]) => {
@@ -79,13 +85,13 @@
   // Step 2: Calibration cards
   document.getElementById("calCards").innerHTML = `
     <div class="panel">
-      <h3>标定前（假设装歪 +5 mm / -2°）</h3>
+      <h3>标定前（假设视觉仓装歪 +5 mm / -2°）</h3>
       <p>棋盘格对准偏差：<strong>${before.reproj_error_px || 0} 像素</strong>（红叉明显偏离黑格角点）</p>
       <p>指尖实际位置误差：<strong>${before.tcp_pos_error_mm || 0} mm</strong></p>
       <p>夹爪倾斜角度误差：<strong>${before.tcp_rot_error_deg || 0}°</strong></p>
     </div>
     <div class="panel">
-      <h3>标定后（OpenCV 解出相机与追踪器关系）</h3>
+      <h3>标定后（OpenCV 解出相机与视觉仓 SLAM 关系）</h3>
       <p>有效标定照片：<strong>${cal.n_poses_valid || 0} / ${cal.n_poses_total || 16} 张</strong></p>
       <p>棋盘格对准偏差：<strong>${after.reproj_error_px || 0} 像素</strong>（蓝叉稳稳落在角点中心）</p>
       <p>指尖位置误差：<strong>${after.tcp_pos_error_mm || 0} mm</strong>（角度仅偏 <strong>${after.tcp_rot_error_deg || 0}°</strong>）</p>

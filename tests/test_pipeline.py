@@ -11,18 +11,18 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_all_gripper_parts_exist_and_watertight() -> None:
     manifest = json.loads((ROOT / "assets" / "gripper_parts" / "gripper_manifest.json").read_text(encoding="utf-8"))
     parts = manifest["parts"]
-    assert len(parts) == 8
+    assert len(parts) == 9
     for name, info in parts.items():
         p = Path(info["obj_path"])
         assert p.exists(), f"Missing part mesh: {p}"
         mesh = trimesh.load(str(p), force="mesh", process=True)
         assert mesh.is_watertight, f"Part not watertight: {name}"
-    assert 160.0 <= manifest["lever_arm_mm"] <= 175.0
+    assert 120.0 <= manifest["lever_arm_mm"] <= 135.0
 
 
 def test_calibration_solves_and_improves_accuracy() -> None:
     cal = json.loads((ROOT / "outputs" / "calibration" / "calibration_result.json").read_text(encoding="utf-8"))
-    assert cal["n_poses_valid"] >= 10
+    assert cal["n_poses_valid"] >= 12
     assert cal["opencv_rms_reproj_px"] < 1.0
     assert cal["after_calibration"]["reproj_error_px"] < 1.0
     assert cal["after_calibration"]["tcp_rot_error_deg"] < 0.5
@@ -36,6 +36,8 @@ def test_replay_baseline_passes_and_errors_break_peg_in_hole() -> None:
 
     assert cup_by_id["calibrated"]["success"] is True
     assert peg_by_id["calibrated"]["success"] is True
+    assert peg_by_id["trans_5mm"]["success"] is False
+    assert peg_by_id["trans_10mm"]["success"] is False
     assert peg_by_id["rot_2deg"]["success"] is False
     assert peg_by_id["rot_5deg"]["success"] is False
     assert peg_by_id["combo_5mm_2deg"]["success"] is False

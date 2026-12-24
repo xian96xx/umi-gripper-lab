@@ -1,8 +1,0 @@
-units("m")
-carriage = box(0.020, 0.026, 0.018) | move(-0.010, 0.0, -0.018)
-arm_upper = box(0.012, 0.022, 0.042) | move(-0.012, 0.0, -0.040)
-arm_tip = box(0.010, 0.024, 0.046) | move(-0.011, 0.0, -0.073)
-finger = carriage
-  | add(arm_upper)
-  | add(arm_tip)
-  | mat("finger_left", color=(0.72, 0.76, 0.82), metallic=0.7, roughness=0.30)

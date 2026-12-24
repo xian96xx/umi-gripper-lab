@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import imageio.v3 as iio
@@ -11,22 +12,13 @@ from scipy.spatial.transform import Rotation as R
 
 from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
 from .mjcf_builder import (
-    CUP_HEIGHT,
     CUP_START_XY,
     CUP_TRAY_XY,
-    PEG_HEIGHT,
     PEG_START_XY,
     SOCKET_HEIGHT,
     SOCKET_XY,
     build_task_scene_xml,
 )
-
-
-def _pose_to_mat(pos: np.ndarray, rot: R) -> np.ndarray:
-    T = np.eye(4, dtype=np.float64)
-    T[:3, :3] = rot.as_matrix()
-    T[:3, 3] = pos
-    return T
 
 
 def _rot_to_mj_quat(rot: R) -> np.ndarray:
@@ -40,39 +32,39 @@ def _smoothstep(u: float) -> float:
 
 
 def _task_waypoints(task_name: str) -> list[tuple[np.ndarray, float, float]]:
-    """Return list of (tcp_world_pos, half_open_m, duration_s) waypoints."""
+    """Return list of (tcp_world_pos, hinge_angle_rad_per_side, duration_s) waypoints."""
     if task_name == "cup_pick_place":
         sx, sy = CUP_START_XY
         tx, ty = CUP_TRAY_XY
         grasp_z = 0.044
-        open_w = 0.046      # 92 mm full opening clears 64 mm cup easily
-        close_w = 0.029     # squeezes firmly onto 64 mm OD hollow cup
+        open_rad = 0.42     # ~48 deg total opening (~92 mm tip span, clears 64 mm cup easily)
+        close_rad = 0.21    # firm squeeze onto 64 mm OD hollow cup (~12 deg/side)
         return [
-            (np.array([sx, sy, 0.165]), open_w, 0.40),
-            (np.array([sx, sy, grasp_z]), open_w, 0.70),
-            (np.array([sx, sy, grasp_z]), close_w, 0.45),
-            (np.array([sx, sy, 0.160]), close_w, 0.65),
-            (np.array([tx, ty, 0.160]), close_w, 0.85),
-            (np.array([tx, ty, 0.056]), close_w, 0.65),
-            (np.array([tx, ty, 0.056]), open_w, 0.40),
-            (np.array([tx, ty, 0.165]), open_w, 0.55),
+            (np.array([sx, sy, 0.165]), open_rad, 0.40),
+            (np.array([sx, sy, grasp_z]), open_rad, 0.70),
+            (np.array([sx, sy, grasp_z]), close_rad, 0.45),
+            (np.array([sx, sy, 0.160]), close_rad, 0.65),
+            (np.array([tx, ty, 0.160]), close_rad, 0.85),
+            (np.array([tx, ty, 0.056]), close_rad, 0.65),
+            (np.array([tx, ty, 0.056]), open_rad, 0.40),
+            (np.array([tx, ty, 0.165]), open_rad, 0.55),
         ]
     elif task_name == "peg_in_hole":
         sx, sy = PEG_START_XY
         hx, hy = SOCKET_XY
         grasp_z = 0.050
-        open_w = 0.032      # 64 mm opening clears 20 mm peg
-        close_w = 0.0065    # firm rubber-pad squeeze on 20 mm OD peg (radius 10 mm)
+        open_rad = 0.28     # ~32 deg total opening clears 20 mm peg cleanly
+        close_rad = 0.040   # firm squeeze onto 20 mm OD peg
         return [
-            (np.array([sx, sy, 0.155]), open_w, 0.35),
-            (np.array([sx, sy, grasp_z]), open_w, 0.65),
-            (np.array([sx, sy, grasp_z]), close_w, 0.50),
-            (np.array([sx, sy, 0.155]), close_w, 0.65),
-            (np.array([hx, hy, 0.155]), close_w, 0.90),
-            (np.array([hx, hy, 0.095]), close_w, 0.60),   # align straight above bore
-            (np.array([hx, hy, 0.064]), close_w, 0.75),   # insert ~30 mm into 44 mm deep socket!
-            (np.array([hx, hy, 0.064]), open_w, 0.45),
-            (np.array([hx, hy, 0.155]), open_w, 0.55),
+            (np.array([sx, sy, 0.155]), open_rad, 0.35),
+            (np.array([sx, sy, grasp_z]), open_rad, 0.65),
+            (np.array([sx, sy, grasp_z]), close_rad, 0.50),
+            (np.array([sx, sy, 0.155]), close_rad, 0.65),
+            (np.array([hx, hy, 0.155]), close_rad, 0.90),
+            (np.array([hx, hy, 0.095]), close_rad, 0.60),
+            (np.array([hx, hy, 0.064]), close_rad, 0.75),
+            (np.array([hx, hy, 0.064]), open_rad, 0.45),
+            (np.array([hx, hy, 0.155]), open_rad, 0.55),
         ]
     raise ValueError(f"Unknown task: {task_name}")
 
@@ -142,7 +134,7 @@ def collect_handheld_demo(
     record_hz: int = 50,
     video_fps: int = 25,
 ) -> dict:
-    """Run handheld UMI collection simulation, save .npz trajectory, and export sync MP4."""
+    """Run handheld UMI F-3 hinged-gripper collection, save .npz trajectory, and export sync MP4."""
     ddir = Path(out_demos_dir)
     mdir = Path(out_media_dir)
     ddir.mkdir(parents=True, exist_ok=True)
@@ -159,10 +151,9 @@ def collect_handheld_demo(
 
     mocap_id = model.body_mocapid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "mocap_gripper")]
     grip_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "gripper_base")
-    site_tr = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "tracker_site")
+    site_slam = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "slam_site")
     site_tcp = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "tcp_site")
 
-    # Initialize pose & settle
     data.mocap_pos[mocap_id] = init_grip
     data.mocap_quat[mocap_id] = np.array([1.0, 0.0, 0.0, 0.0])
     data.ctrl[:] = wps[0][1]
@@ -174,11 +165,11 @@ def collect_handheld_demo(
     vid_every = max(1, int(round(record_hz / video_fps)))
 
     timestamps = []
-    tracker_pos = []
-    tracker_quat = []
+    slam_pos = []
+    slam_quat = []
     tcp_pos_true = []
     tcp_quat_true = []
-    gripper_width = []
+    jaw_angle_rad = []
     frames = []
 
     renderer = mujoco.Renderer(model, height=360, width=480)
@@ -187,35 +178,35 @@ def collect_handheld_demo(
 
     step_idx = 0
     rec_idx = 0
-    cur_tcp, cur_w, _ = wps[0]
+    cur_tcp, cur_ang, _ = wps[0]
     try:
-        for nxt_tcp, nxt_w, dur in wps:
+        for nxt_tcp, nxt_ang, dur in wps:
             n_steps = max(1, int(round(dur / dt)))
             for k in range(n_steps):
                 s = _smoothstep((k + 1) / n_steps)
                 tcp_cmd = cur_tcp + (nxt_tcp - cur_tcp) * s
-                w_cmd = cur_w + (nxt_w - cur_w) * s
+                ang_cmd = cur_ang + (nxt_ang - cur_ang) * s
                 grip_cmd = tcp_cmd - tcp_offset
 
                 data.mocap_pos[mocap_id] = grip_cmd
                 data.mocap_quat[mocap_id] = np.array([1.0, 0.0, 0.0, 0.0])
-                data.ctrl[0] = w_cmd
-                data.ctrl[1] = w_cmd
+                data.ctrl[0] = ang_cmd
+                data.ctrl[1] = ang_cmd
                 mujoco.mj_step(model, data)
 
                 if step_idx % rec_every == 0:
                     mujoco.mj_forward(model, data)
                     t_now = step_idx * dt
                     g_rot = R.from_matrix(data.xmat[grip_bid].reshape(3, 3))
-                    tr_p = data.site_xpos[site_tr].copy()
+                    sl_p = data.site_xpos[site_slam].copy()
                     tcp_p = data.site_xpos[site_tcp].copy()
 
                     timestamps.append(t_now)
-                    tracker_pos.append(tr_p)
-                    tracker_quat.append(_rot_to_mj_quat(g_rot))
+                    slam_pos.append(sl_p)
+                    slam_quat.append(_rot_to_mj_quat(g_rot))
                     tcp_pos_true.append(tcp_p)
                     tcp_quat_true.append(_rot_to_mj_quat(g_rot))
-                    gripper_width.append(float(2.0 * w_cmd))
+                    jaw_angle_rad.append(float(ang_cmd))
 
                     if rec_idx % vid_every == 0:
                         renderer.update_scene(data, camera="ext_cam")
@@ -223,28 +214,28 @@ def collect_handheld_demo(
                         renderer.update_scene(data, camera="wrist_cam")
                         wr_rgb = renderer.render().copy()
 
-                        canvas = Image.new("RGB", (980, 444), (17, 24, 39))
+                        canvas = Image.new("RGB", (980, 444), (15, 23, 42))
                         dc = ImageDraw.Draw(canvas)
                         title = "抓水杯放托盘" if task_name == "cup_pick_place" else "圆销插孔 (3mm 间隙)"
-                        dc.text((16, 10), f"STEP 3 · Handheld UMI Collection  |  {title}", fill=(248, 250, 252), font=f_title)
+                        dc.text((16, 10), f"第 3 步 · 手持蓝白 UMI-F3 采集  |  {title}", fill=(248, 250, 252), font=f_title)
                         canvas.paste(Image.fromarray(ext_rgb), (8, 40))
                         canvas.paste(Image.fromarray(wr_rgb), (492, 40))
-                        dc.rectangle([(8, 40), (488, 66)], fill=(17, 24, 39))
-                        dc.text((16, 45), "Third-Person Studio View (Handheld Gripper)", fill=(220, 228, 240), font=f_hud)
-                        dc.rectangle([(492, 40), (972, 66)], fill=(17, 24, 39))
-                        dc.text((500, 45), "Wrist Camera POV (82 deg Wide-Angle)", fill=(220, 228, 240), font=f_hud)
+                        dc.rectangle([(8, 40), (488, 66)], fill=(15, 23, 42))
+                        dc.text((16, 45), "第三视角 (蓝白铰链夹爪 + 魔术贴指套)", fill=(220, 228, 240), font=f_hud)
+                        dc.rectangle([(492, 40), (972, 66)], fill=(15, 23, 42))
+                        dc.text((500, 45), "顶部广角 RGB 第一视角 (FOV 82°)", fill=(220, 228, 240), font=f_hud)
+                        total_deg = math.degrees(2.0 * ang_cmd)
                         hud = (
-                            f"t = {t_now:4.2f} s   |   Opening = {2000.0*w_cmd:4.1f} mm   |   "
-                            f"Tracker XYZ = ({tr_p[0]*1000:+5.0f}, {tr_p[1]*1000:+5.0f}, {tr_p[2]*1000:4.0f}) mm"
+                            f"t = {t_now:4.2f} s   |   夹爪开合角 = {total_deg:4.1f}°   |   "
+                            f"SLAM XYZ = ({sl_p[0]*1000:+5.0f}, {sl_p[1]*1000:+5.0f}, {sl_p[2]*1000:4.0f}) mm"
                         )
-                        dc.text((18, 412), hud, fill=(148, 210, 255), font=f_hud)
+                        dc.text((18, 412), hud, fill=(147, 197, 253), font=f_hud)
                         frames.append(np.asarray(canvas))
                     rec_idx += 1
                 step_idx += 1
             cur_tcp = nxt_tcp
-            cur_w = nxt_w
+            cur_ang = nxt_ang
 
-        # Hold briefly to let object settle cleanly
         for _ in range(250):
             mujoco.mj_step(model, data)
     finally:
@@ -255,11 +246,12 @@ def collect_handheld_demo(
     np.savez_compressed(
         npz_path,
         timestamps=np.asarray(timestamps, dtype=np.float64),
-        tracker_pos=np.asarray(tracker_pos, dtype=np.float64),
-        tracker_quat=np.asarray(tracker_quat, dtype=np.float64),
+        slam_pos=np.asarray(slam_pos, dtype=np.float64),
+        slam_quat=np.asarray(slam_quat, dtype=np.float64),
         tcp_pos_true=np.asarray(tcp_pos_true, dtype=np.float64),
         tcp_quat_true=np.asarray(tcp_quat_true, dtype=np.float64),
-        gripper_width=np.asarray(gripper_width, dtype=np.float64),
+        jaw_angle_rad=np.asarray(jaw_angle_rad, dtype=np.float64),
+        jaw_angle_deg=np.degrees(2.0 * np.asarray(jaw_angle_rad, dtype=np.float64)),
     )
 
     mp4_path = mdir / f"{task_name}_collect_sync.mp4"
