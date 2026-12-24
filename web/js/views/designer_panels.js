@@ -78,7 +78,7 @@
     return `<div class="ph"><h2>${esc(plan.name)}</h2><span class="dim">当前方案</span></div>`
       + block("验收要求", `<div class="g3">${lim("body_min", "全身 ≥ %", "%")}${lim("hands_min", "双手 ≥ %", "%")}${lim("interaction_min", "手物交互 ≥ %", "%")}${lim("multi_view_min", "多机位 ≥ %", "%")}${lim("out_of_frame_s_max", "出画 ≤ 秒", "s")}</div>`, "可以改成客户的标准")
       + block("调整建议", `<div class="row">${act("advise", adv ? "重新计算" : "算一算怎么改", { title: "逐台试升降、转动和视场角，把改动后的方案重新分析一遍" })}</div>${!adv ? "" : adv.length ? `<ul class="adv">${adv.map((x, i) => `<li><span>${esc(x.text)}</span><span class="dim">全身 ${pct(x.before.body.vis)} → ${pct(x.after.body.vis)}，交互 ${pct(x.before.contact.vis)} → ${pct(x.after.contact.vis)}，多机位 ${pct(x.before.multi_view)} → ${pct(x.after.multi_view)}</span>${act("apply", "应用", { arg: i })}</li>`).join("")}</ul>` : '<p class="hint">每台都试过小幅升降、转动和改视场角，没有明显更好的位置。</p>'}`)
-      + block("指标怎么算", `<dl class="defs">${EDL.captureConfig.metrics.map((d) => `<dt>${esc(d.label_zh)} ${tag(d.origin)}</dt><dd>${esc(d.formula_zh)}<br><span class="dim">用途：${esc(d.business_zh)}</span></dd>`).join("")}</dl>`)
+      + block("指标怎么算", EDL.fmt.defs(EDL.captureConfig.metrics))
       + `<div class="row pad">${act("reset-scene", W.sure ? "再点一次，恢复默认" : "恢复这个场景的默认设置")}</div>`;
   }
 

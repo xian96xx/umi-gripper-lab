@@ -95,6 +95,8 @@ def test_generated_documents_are_current():
     assert readme == D.readme_md(readme), "run: python scripts/run_all.py docs"
     designer = D.DESIGNER.read_text(encoding="utf-8")
     assert designer == D.designer_md(designer), "run: python scripts/run_all.py docs"
+    dataset = D.DATASET.read_text(encoding="utf-8")
+    assert dataset == D.dataset_md(dataset), "run: python scripts/run_all.py docs"
 
 
 # ---------------------------------------------------------------------------

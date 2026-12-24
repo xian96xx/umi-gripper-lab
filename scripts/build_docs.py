@@ -1,5 +1,5 @@
-"""Write docs/METRICS.md and the result tables in README.md and docs/modules/capture-designer.md from
-configs/ and outputs/, so the text cannot drift from the code.
+"""Write docs/METRICS.md and the result tables in README.md and docs/modules/ from configs/ and outputs/,
+so the text cannot drift from the code.
 
 Usage: python scripts/build_docs.py
 """
@@ -19,6 +19,7 @@ from umi_gripper_lab.simulation.batches import TASKS
 OUT = ROOT / "docs" / "METRICS.md"
 README = ROOT / "README.md"
 DESIGNER = ROOT / "docs" / "modules" / "capture-designer.md"
+DATASET = ROOT / "docs" / "modules" / "dataset-builder.md"
 
 
 def _load(*parts: str) -> dict:
@@ -60,6 +61,75 @@ def capture_metrics_md() -> list[str]:
     return out
 
 
+def _definition(d: dict) -> list[str]:
+    return [f"### {d['label_zh']}", "", f"- 来源标签：{d['origin']}", f"- 算法：{d['formula_zh']}", f"- 业务含义：{d['business_zh']}", ""]
+
+
+def _limit(c: dict) -> str:
+    """The limit of a recording check in words."""
+    names = {"video": "视频", "imu": "IMU", "ee_pose": "末端位姿", "camera_pose": "相机位姿", "gripper": "夹爪"}
+    unit = f" {c['unit']}" if c.get("unit") else ""
+    if isinstance(c["limit"], dict):
+        return "，".join(f"{names[k]}不低于 {v:g}{unit}" for k, v in c["limit"].items())
+    if c["op"] == "between":
+        return f"{c['limit'][0]:g} ～ {c['limit'][1]:g}{unit}"
+    if isinstance(c["limit"], str):
+        return c["limit"]
+    return {">=": "不低于 ", "<=": "不超过 ", "abs<=": "正负都不超过 "}[c["op"]] + f"{c['limit']:g}{unit}"
+
+
+def recording_metrics_md() -> list[str]:
+    """Checks of the Data Viewer."""
+    cfg = _load("configs", "recording_checks.json")
+    out = ["## 录制检查指标", "", "数据回放页导入一条录制后，对每路数据逐项检查。规则在 `configs/recording_checks.json`，门槛都是估计值（Estimated）。算不出来的写“没有核对”，不算通过。没有录的数据只列出来，不算不合格。", ""]
+    for c in cfg["checks"]:
+        out += [f"### {c['label_zh']}", "", f"- 要求：{_limit(c)}，不达标时{'这路数据不能用' if c['severity'] == 'fail' else '转人工复核'}", f"- 算法：{c['formula_zh']}", f"- 业务含义：{c['business_zh']}", ""]
+    return out
+
+
+def task_metrics_md() -> list[str]:
+    cfg = _load("configs", "task_library.json")
+    out = ["## 任务库指标", "", "用在任务库页。词表、权重和门槛都在 `configs/task_library.json`，页面上也能调权重。", ""]
+    for key in ("progress", "pass", "similarity", "duplicate", "priority"):
+        out += _definition(cfg[key])
+    return out
+
+
+def dataset_metrics_md() -> list[str]:
+    cfg = _load("configs", "dataset_rules.json")
+    out = ["## 数据集和结算指标", "", "用在数据集页。订单规则、单价和成本假设都在 `configs/dataset_rules.json`，页面上可以改。示例里的客户、价格和成本是虚构的。", ""]
+    for d in cfg["metrics"]:
+        out += _definition(d)
+    return out + [f"成本的三个部分这样算：{cfg['cost']['formula_zh']}。", ""]
+
+
+def _yuan(v: float) -> str:
+    return f"¥{v:,.0f}"
+
+
+def orders_md() -> str:
+    """The three sample orders, for README.md."""
+    demo = _load("outputs", "dataset_demo.json")
+    out = ["| 订单（虚构） | 目标 | 原始 | 已处理 | 合格 | 可验收 | 每合格小时成本 | 预计结算 |", "|---|---|---|---|---|---|---|---|"]
+    for o in demo["orders"]:
+        out.append(f"| {o['name']} | {o['target_h']:g} 小时 | {o['raw_h']:.2f} | {o['processed_h']:.2f} | {o['qualified_h']:.2f} | **{o['accepted_h']:.2f}** | {_yuan(o['cost_per_qualified_h'])} | {_yuan(o['settlement'])} |")
+    return "\n".join(out) + "\n"
+
+
+def losses_md() -> str:
+    """Where the hours of the first sample order went, for the module document."""
+    demo = _load("outputs", "dataset_demo.json")
+    out = []
+    for o in demo["orders"]:
+        top = "；".join(f"{x['zh']} {60 * x['h']:.0f} 分钟" for x in o["losses"][:4])
+        short = [g for g in o["gaps"] if not g["met"]]
+        need = "，".join(f"{g['domain']}差 {60 * (g['quota_h'] - g['accepted_h']):.1f} 分钟" for g in short) or "都够了"
+        rest = "；".join(f"{u['domain']}还有 {60 * u['h']:.0f} 分钟补不上，因为{u['zh']}" for u in o["plan"]["unmet"])
+        plan = f"{o['plan']['episodes']} 条，约 {o['plan']['raw_h']:.1f} 小时" if o["plan"]["episodes"] else "不用补采"
+        out.append(f"| {o['order_id']} | {o['accepted_h']:.2f} / {o['target_h']:g} | {o['bound_h']:.2f} | {top} | {need} | {plan}{'。' + rest if rest else ''} |")
+    return "\n".join(["| 订单 | 可验收 / 目标（小时） | 理论上限 | 少掉的时长，前四个原因 | 配额 | 建议补采（Estimated） |", "|---|---|---|---|---|---|", *out]) + "\n"
+
+
 def plans_table_md() -> str:
     """Every built-in plan on every scene, for the module document."""
     out = ["| 场景 | 方案 | 相机 | 全身 | 双手 | 手物交互 | 目标物体 | 多机位 | 人体遮挡 | 人体出画 | 有效交互 | 假设成本 | 结论 |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -97,7 +167,8 @@ def metrics_md() -> str:
         "# 指标说明", "",
         "这份文件由 `scripts/build_docs.py` 生成，内容来自 `configs/` 和 `outputs/gate_evidence.json`。要改文字，请改配置文件。", "",
         f"当前门槛版本：`{cfg.version}`。加号后面是门槛内容的哈希，任何门槛一改就会变；只改说明文字不会变。", "",
-        "所有数字都来自仿真（Synthetic）。接入真机以后，门槛要用真实数据重新定。采集方案的指标在[最后一节](#采集方案指标)。", "",
+        "所有数字都来自仿真（Synthetic）。接入真机以后，门槛要用真实数据重新定。", "",
+        "目录：[时长和工单](#时长和工单指标)、[数据技术质量](#数据技术质量指标)、[采集方案](#采集方案指标)、[录制检查](#录制检查指标)、[任务库](#任务库指标)、[数据集和结算](#数据集和结算指标)。", "",
         "## 时长和工单指标", "",
     ]
     for m in _load("configs", "product_metrics.json")["metrics"]:
@@ -157,7 +228,7 @@ def metrics_md() -> str:
         "- 仿真里没有反光、运动模糊、镜头脏污、软体物体和指垫磨损，真机上这些都会影响指标。", "",
         "## 重新计算", "", "```powershell", "python scripts\\run_all.py evidence docs", "```", "",
         "这条命令会重跑全部对照实验。只要有一个门槛分不开正常和异常的录制，它就会报错退出。", "",
-        *capture_metrics_md(),
+        *capture_metrics_md(), *recording_metrics_md(), *task_metrics_md(), *dataset_metrics_md(),
     ]
     return "\n".join(out)
 
@@ -190,18 +261,23 @@ def results_md() -> str:
 
 
 def readme_md(text: str) -> str:
-    return fill(fill(text, "results", results_md()), "plans", plans_md())
+    return fill(fill(fill(text, "results", results_md()), "plans", plans_md()), "orders", orders_md())
 
 
 def designer_md(text: str) -> str:
     return fill(text, "plans", plans_table_md())
 
 
+def dataset_md(text: str) -> str:
+    return fill(text, "orders", losses_md())
+
+
 def main() -> int:
     OUT.write_text(metrics_md(), encoding="utf-8", newline="\n")
     README.write_text(readme_md(README.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     DESIGNER.write_text(designer_md(DESIGNER.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-    print("Wrote docs/METRICS.md and the result tables in README.md and docs/modules/capture-designer.md")
+    DATASET.write_text(dataset_md(DATASET.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    print("Wrote docs/METRICS.md and the result tables in README.md and docs/modules/")
     return 0
 
 

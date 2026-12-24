@@ -1,7 +1,7 @@
 /* Dataset Builder: orders on the left, the four tabs in the middle, rules and prices on the right. Only HTML; actions are data-do attributes handled by the view. */
 (function () {
   "use strict";
-  const EDL = (window.EDL = window.EDL || {}), { esc, pill, tag } = EDL.fmt, M = EDL.assetModel, V = EDL.verdict, X = EDL.datasetExports, D = EDL.delivery, E = EDL.economics;
+  const EDL = (window.EDL = window.EDL || {}), { esc, pill, tag, how } = EDL.fmt, M = EDL.assetModel, V = EDL.verdict, X = EDL.datasetExports, D = EDL.delivery, E = EDL.economics;
   const h = (s, n) => (s / 3600).toFixed(n == null ? 2 : n), min = (s) => (s < 594 ? (s / 60).toFixed(1) : Math.round(s / 60)), yuan = (v) => `${v < 0 ? "−" : ""}¥${Math.abs(v).toLocaleString("zh-CN", { maximumFractionDigits: 0 })}`, pct = (x, n) => `${(100 * x).toFixed(n || 0)}%`, sum = (l, f) => l.reduce((s, x) => s + f(x), 0);
   const DIM = { scene: "场景", skill: "技能", operator: "采集员", location: "地点" }, STATE = X.STATE, TONE = { in: "ok", spare: "warn", out: "bad", open: "" };
   /** Bar with a mark at the limit. `parts`: [share, class]. */
@@ -16,7 +16,7 @@
       <div class="sec"><p class="cap">项目里的对象</p><dl class="kv pad">${Object.entries(t).map(([k, n]) => `<dt>${X.ZH[k]}</dt><dd>${n}</dd>`).join("")}</dl></div>`;
   }
 
-  function overview(S, r, desk, library) {
+  function overview(S, r, desk, library, cfg) {
     const o = r.order, T = o.target_hours * 3600, H = r.hours, gaps = desk.gaps(o.order_id), open = sum(r.scope.filter((e) => r.rows.get(e.episode_id).state === "open"), (e) => e.processed_s), idle = H.raw - sum(r.scope, (e) => e.processed_s), wide = Math.max(H.raw, T), kept = desk.S.historyOf(library.deliveries(), library.orders()).kept(o);
     const done = sum(r.chosen.filter((e) => kept.has(e.episode_id)), (e) => e.processed_s), cost = E.cost(r.scope, library.cost()), money = E.settle(r.chosen, o, library.task), top = Math.max(1, ...r.losses.map((l) => l.s)), domainMax = Math.max(...gaps.map((g) => Math.max(g.quota, g.qualified)), 1);
     const step = (zh, en, s, why, tone) => `<tr><th>${zh}<span>${en}</span></th><td class="b">${bar([[s / wide, tone || ""]], T / wide)}</td><td class="num"><b>${h(s)}</b> h</td><td class="dim">${why}</td></tr>`;
@@ -30,7 +30,7 @@
         <div><h3 class="ts-h">少掉的时长<span class="dim">每条只算第一个原因</span></h3><table class="lanes">${r.losses.slice(0, 11).map((l) => `<tr><th><button type="button" class="lnk" data-do="why" data-k="${l.key}">${esc(l.zh)}</button></th><td class="b">${bar([[l.s / top, "loss"]])}</td><td class="num">${min(l.s)} 分钟</td><td class="num dim">${l.n} 条</td></tr>`).join("")}</table></div>
         <div><h3 class="ts-h">单项上限</h3><table class="lanes">${uses.map(({ d, l, full }) => (l.length ? `<tr><th>${DIM[d]} ${pct(o.caps[d])}</th><td class="b">${bar([[l[0].used / l[0].cap, full.length ? "warn" : ""]])}</td><td class="num">${pct(l[0].used / l[0].cap)}</td></tr><tr class="sub"><td></td><td colspan="2">${full.length ? `到上限：${full.map((u) => esc(u.value)).join("、")}` : `用得最多的是 ${esc(l[0].value)}`}</td></tr>` : `<tr><th>${DIM[d]}</th><td colspan="2" class="dim">不限</td></tr>`)).join("")}</table></div>
         <div><h3 class="ts-h">成本和结算 ${tag("Estimated")}</h3><table class="lanes sums"><tr><th>采集</th><td class="num">${yuan(cost.collect)}</td><th>按时长</th><td class="num">${yuan(money.base)}</td></tr><tr><th>标注</th><td class="num">${yuan(cost.label)}</td><th>难度和恢复</th><td class="num">${yuan(money.difficulty + money.recovery)}</td></tr><tr><th>质检</th><td class="num">${yuan(cost.check)}</td><th>附加模态</th><td class="num">${yuan(money.addons)}</td></tr><tr><th></th><td></td><th>数量折扣</th><td class="num">${yuan(money.tiers)}</td></tr><tr class="total"><th>成本合计</th><td class="num">${yuan(cost.total)}</td><th>预计结算</th><td class="num">${yuan(money.total)}</td></tr><tr><th>每合格小时</th><td class="num">${H.qualified ? yuan(cost.total / (H.qualified / 3600)) : "—"}</td><th>每小时均价</th><td class="num">${money.hours ? yuan(money.per_hour) : "—"}</td></tr></table>
-          <p class="hint pad">成本算的是这几个领域的全部采集，包括没用上的。${others.length ? `和其他订单共用：${others.map((x) => { const v = re.both(o.order_id, x.order_id) * 60; return `${esc(x.order_id)} ${v.toFixed(0)} 分钟`; }).join("，")}。` : ""}客户和价格是虚构的。</p></div></div>`;
+          <p class="hint pad">成本算的是这几个领域的全部采集，包括没用上的。${others.length ? `和其他订单共用：${others.map((x) => { const v = re.both(o.order_id, x.order_id) * 60; return `${esc(x.order_id)} ${v.toFixed(0)} 分钟`; }).join("，")}。` : ""}客户和价格是虚构的。</p></div></div>${how(cfg.metrics)}`;
   }
 
   function episodes(S, r, desk, library) {
@@ -41,7 +41,7 @@
       ${list.length ? `<table class="grid ts-list"><thead><tr><th>条目</th><th>任务</th><th>采集员</th><th>地点</th><th class="num">原始 s</th><th class="num">处理后 s</th><th>质检</th><th>结果</th><th>状态</th><th>原因</th></tr></thead><tbody>${list.slice(0, S.more).map((e) => { const x = r.rows.get(e.episode_id), t = library.task(e.task_id); return `<tr data-do="episode" data-id="${esc(e.episode_id)}" aria-selected="${e.episode_id === S.ep}"><td class="mono">${esc(e.episode_id)}</td><td class="nm2" title="${esc(e.task_id)}">${esc(t ? t.name : e.task_id || "没有登记任务")}</td><td>${esc(e.operator_id || "—")}</td><td>${esc(e.location_id || "—")}</td><td class="num">${e.raw_s}</td><td class="num">${e.processed_s}</td><td>${V.ZH.technical[e.technical]}</td><td>${V.ZH.outcome[e.outcome] || "—"}</td><td>${pill(STATE[x.state], TONE[x.state])}</td><td class="fill" title="${esc(x.why.map((w) => w.zh).join("；"))}">${esc(x.why.map((w) => w.zh).join("；"))}</td></tr>`; }).join("")}</tbody></table>${list.length > S.more ? `<p class="none"><button type="button" class="btn" data-do="more">再显示 300 条（共 ${list.length} 条）</button></p>` : ""}` : `<p class="none">没有符合条件的条目。</p>`}`;
   }
 
-  function collect(S, r, desk) {
+  function collect(S, r, desk, cfg) {
     const p = desk.plan(r.order.order_id), gaps = desk.gaps(r.order.order_id).filter((g) => !g.met);
     if (!gaps.length) return `<p class="none">这个订单的配额都满了，不需要补采。</p>`;
     const avoid = Object.entries(p.avoid).filter(([, l]) => l.length);
@@ -50,7 +50,7 @@
       ${p.unmet.map((u) => `<p class="gapline"><b>${esc(u.domain)}还有 ${min(u.s)} 分钟补不上</b>${esc(u.zh)}。</p>`).join("")}
       ${p.rows.length ? `<table class="grid ts-order"><thead><tr><th>领域</th><th>任务</th><th>场景</th><th>技能</th><th class="num">缺合格条数</th><th class="num" title="Estimated">预计合格率</th><th class="num" title="Estimated">要录条数</th><th class="num" title="Estimated">录制 h</th>${p.rows.some((x) => x.beyond) ? "<th>说明</th>" : ""}</tr></thead><tbody>${p.rows.map((x) => `<tr><td>${esc(x.domain)}</td><td class="nm"><button type="button" class="lnk" data-do="task" data-id="${esc(x.task.task_id)}">${esc(x.task.name)}</button> <span class="dim">${esc(x.task.task_id)}</span></td><td>${esc(x.scene.split("/")[1])}</td><td>${esc(x.skill)}</td><td class="num">${x.ok}</td><td class="num">${pct(x.pass)}</td><td class="num"><b>${x.n}</b></td><td class="num">${x.raw_h.toFixed(2)}</td>${p.rows.some((y) => y.beyond) ? `<td class="why">${x.beyond ? "超出任务自己的目标" : ""}</td>` : ""}</tr>`).join("")}</tbody></table>` : ""}
       ${p.unfit.length ? `<h3 class="ts-h">帮不上这个订单的任务<span class="dim">采集方式给不出订单要的模态</span></h3><ul class="find pad">${p.unfit.map((x) => `<li><b class="st unknown"></b><span><button type="button" class="lnk" data-do="task" data-id="${esc(x.task.task_id)}">${esc(x.task.name)}</button> <i>缺 ${x.lack.map(M.zh).join("、")}</i></span></li>`).join("")}</ul>` : ""}
-      <p class="hint pad">先按任务库的优先级分配，并遵守场景和技能上限。要录条数 = 缺的合格条数 ÷ 这个任务在本订单下的合格率。</p>`;
+      ${how(cfg.metrics.filter((m) => ["gap", "recollect"].includes(m.key)))}`;
   }
 
   function versions(S, r, desk, library) {

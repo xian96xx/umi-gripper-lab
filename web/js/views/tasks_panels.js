@@ -1,7 +1,7 @@
 /* Task Studio: filters on the left, the four tabs in the middle, the selected task on the right. Only HTML; actions are data-do attributes handled by the view. */
 (function () {
   "use strict";
-  const EDL = (window.EDL = window.EDL || {}), { esc, pill, tag } = EDL.fmt, T = EDL.taskTable;
+  const EDL = (window.EDL = window.EDL || {}), { esc, pill, tag, how } = EDL.fmt, T = EDL.taskTable;
   const pct = (x) => `${Math.round(100 * x)}%`, SOURCE = { ledger: "按数据集页的记录统计", import: "来自导入的清单", none: "还没有数据" };
   const heat = (v) => (v > 0 ? ` style="background:color-mix(in srgb, var(--accent) ${Math.round(6 + 44 * Math.min(1, v))}%, transparent)"` : "");
   const task = (t) => `<button type="button" class="lnk" data-do="pick" data-id="${esc(t.task_id)}">${esc(t.name)}</button>`;
@@ -34,7 +34,7 @@
       ${none.length ? `<p class="gapline"><b>没有任务覆盖的交互：${none.map(A.typeZh).join("、")}</b>清单里一个任务也没有，需要这类数据就得先立项。</p>` : ""}
       <h3 class="ts-h">场景 × 交互类型</h3>${matrix(scene, kinds, A.typeZh, S.metric, "place", "type")}
       <h3 class="ts-h">物体类别 × 物理属性</h3>${matrix(thing, props, (x) => x, S.metric, "objects", "properties")}
-      <div class="ts-two"><div><h3 class="ts-h">难度分布（任务数）</h3>${bars(level, "")}</div><div><h3 class="ts-h">交互类型分布（任务数）</h3>${bars(kinds.map((k) => { const c = scene.cols.get(k); return [A.typeZh(k), c ? c.tasks : 0, c ? `缺 ${c.gap} 条` : "没有任务"]; }).sort((a, b) => b[1] - a[1]), "")}</div></div>`;
+      <div class="ts-two"><div><h3 class="ts-h">难度分布（任务数）</h3>${bars(level, "")}</div><div><h3 class="ts-h">交互类型分布（任务数）</h3>${bars(kinds.map((k) => { const c = scene.cols.get(k); return [A.typeZh(k), c ? c.tasks : 0, c ? `缺 ${c.gap} 条` : "没有任务"]; }).sort((a, b) => b[1] - a[1]), "")}</div></div>${how([cfg.progress])}`;
   }
 
   /** Two action sequences, one above the other. */
@@ -53,7 +53,7 @@
     const open = found.filter((p) => !library.areApart(p.a.task_id, p.b.task_id)), off = found.filter((p) => library.areApart(p.a.task_id, p.b.task_id));
     return `<div class="ts-tools"><label class="field">重复分达到 <input type="range" id="tsLimit" min="0.5" max="1" step="0.01" value="${S.limit}" /> <b class="mono">${S.limit.toFixed(2)}</b></label><span class="dim">${cfg.duplicate.weights.actions * 100}% 看动作序列，${cfg.duplicate.weights.objects * 100}% 看物体，${cfg.duplicate.weights.scene * 100}% 看场景，${cfg.duplicate.weights.name * 100}% 看名称</span></div>
       <h3 class="ts-h">可能重复的任务<span class="dim">${open.length} 对</span></h3>${open.length + off.length ? `<ul class="pairs">${[...open.map((p) => pair(p, desk)), ...off.map((p) => pair(p, desk, true))].join("")}</ul>` : `<p class="none">没有达到 ${S.limit.toFixed(2)} 的任务。</p>`}
-      <h3 class="ts-h">动作序列相似度<span class="dim">颜色越深越像，相近的任务排在一起。点一格看两个任务怎么对应</span></h3><div class="ts-sim"><canvas id="tsSim" aria-label="任务两两之间的动作序列相似度"></canvas><div id="tsSimTip" class="cad-tip" hidden></div></div><div id="tsSimPair"></div>`;
+      <h3 class="ts-h">动作序列相似度<span class="dim">颜色越深越像，相近的任务排在一起。点一格看两个任务怎么对应</span></h3><div class="ts-sim"><canvas id="tsSim" aria-label="任务两两之间的动作序列相似度"></canvas><div id="tsSimTip" class="cad-tip" hidden></div></div><div id="tsSimPair"></div>${how([cfg.similarity, cfg.duplicate])}`;
   }
 
   const WEIGHT = [["gap", "缺口"], ["demand", "订单"], ["rarity", "稀缺"], ["difficulty", "难度"], ["feasible", "易成"]];
@@ -67,7 +67,7 @@
     }).join("");
     return `<div class="ts-tools wrap">${WEIGHT.map(([k]) => `<label class="field w" title="权重">${cfg.priority.zh[k]} <input type="range" min="0" max="100" step="5" value="${Math.round(100 * w[k])}" data-do="weight" data-k="${k}" /><b class="mono">${pct(w[k] / sum)}</b></label>`).join("")}<button type="button" class="btn" data-do="weight-reset">默认权重</button><label class="field">这一轮能录 <input type="number" id="tsHours" min="0.1" step="0.5" value="${S.hours}" /> 小时</label></div>
       ${todo.length ? `<table class="grid ts-order"><thead><tr><th class="num">#</th><th>任务</th><th class="num">分数</th>${WEIGHT.map(([, zh]) => `<th class="num">${zh}</th>`).join("")}<th class="num">缺几条</th><th class="num" title="Estimated">合格率</th><th class="num" title="Estimated">要录</th><th class="num" title="Estimated">累计 h</th><th>说明</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="none">筛选范围内的任务都采够了。</p>`}
-      <p class="hint pad">${tag("Estimated")} ${esc(cfg.priority.pass_zh)}。要录条数 = 缺口 ÷ 预计合格率。${none ? `另有 ${none} 个任务已采够，或没有目标和时长，不排。` : ""}</p>`;
+      <p class="hint pad">要录条数 = 缺口 ÷ 预计合格率。${none ? `另有 ${none} 个任务已采够，或没有目标和时长，不排。` : ""}</p>${how([cfg.priority, cfg.pass, cfg.progress])}`;
   }
 
   const area = (f, v) => `<label class="nf">${f.zh}<textarea rows="2" data-do="field" data-f="${f.id}">${esc(v)}</textarea></label>`, input = (f, v, extra) => `<label class="nf">${f.zh}${f.kind === "seconds" ? " s" : ""}<input ${["seconds", "count", "level"].includes(f.kind) ? 'type="number" min="0"' : 'type="text"'} value="${esc(v == null ? "" : v)}" data-do="field" data-f="${f.id}" ${extra || ""}/></label>`;

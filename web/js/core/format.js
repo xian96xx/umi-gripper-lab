@@ -40,5 +40,8 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return { esc, tag, pill, duration, confidence, percent, stamp, csv, csvCell, download };
+  /** How numbers are worked out and what they are for. list: [{ label_zh, origin, formula_zh, business_zh }] from the files in configs/ */
+  const defs = (list) => `<dl class="defs">${list.map((d) => `<dt>${esc(d.label_zh)} ${ORIGIN[d.origin] ? tag(d.origin) : ""}</dt><dd>${esc(d.formula_zh)}<br><span class="dim">用途：${esc(d.business_zh)}</span></dd>`).join("")}</dl>`;
+  const how = (list) => `<details class="how"><summary>指标怎么算</summary>${defs(list)}</details>`;
+  return { esc, tag, pill, duration, confidence, percent, stamp, csv, csvCell, download, defs, how };
 });

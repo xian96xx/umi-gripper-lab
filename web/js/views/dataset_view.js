@@ -16,7 +16,7 @@
       $("dsName").value = library.project().name; $("dsOrigin").innerHTML = kinds.map(EDL.fmt.tag).join(""); $("dsStatus").textContent = `${eps.length} 条记录${library.storageFull() ? "。浏览器存不下了，请先导出项目文件" : ""}`;
       $("dsUndo").disabled = !can.undo; $("dsRedo").disabled = !can.redo;
       refill(left, P.left(S, desk, library));
-      refill(main, S.tab === "overview" ? P.overview(S, r, desk, library) : S.tab === "episodes" ? P.episodes(S, r, desk, library) : S.tab === "collect" ? P.collect(S, r, desk) : P.versions(S, r, desk, library));
+      refill(main, S.tab === "overview" ? P.overview(S, r, desk, library, cfg) : S.tab === "episodes" ? P.episodes(S, r, desk, library) : S.tab === "collect" ? P.collect(S, r, desk, cfg) : P.versions(S, r, desk, library));
       refill(right, S.side === "rules" ? P.rules(o, library, cfg) : S.side === "prices" ? P.prices(o, r, library) : S.side === "costs" ? P.costs(library, cfg) : P.one(eps.find((e) => e.episode_id === S.ep), r, library));
     }
     const edit = (f) => library.setOrders(library.orders().map((o) => { if (o.order_id !== S.order) return o; const x = copy(o); f(x); return x; }));

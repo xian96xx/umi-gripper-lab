@@ -73,6 +73,14 @@ def ledger() -> None:
     sample_ledger.main()
 
 
+def orders() -> None:
+    node = shutil.which("node")
+    if not node:
+        print("Node.js is not installed: outputs/dataset_demo.json keeps its committed state")
+        return
+    subprocess.run([node, str(ROOT / "scripts" / "dataset_demo.js")], cwd=ROOT, check=True)
+
+
 def web() -> None:
     import build_web
     build_web.main()
@@ -83,8 +91,8 @@ def docs() -> None:
     build_docs.main()
 
 
-STEPS = {f.__name__: f for f in (human, gripper, calibration, replay, evidence, pilot, bimanual, capture, sample, ledger, web, docs)}
-ORDER = [["human", "gripper"], ["calibration", "replay", "bimanual", "capture", "sample", "ledger"], ["evidence"], ["pilot"], ["web", "docs"]]   # evidence and pilot already use several cores
+STEPS = {f.__name__: f for f in (human, gripper, calibration, replay, evidence, pilot, bimanual, capture, sample, ledger, orders, web, docs)}
+ORDER = [["human", "gripper"], ["calibration", "replay", "bimanual", "capture", "sample", "ledger"], ["evidence"], ["pilot", "orders"], ["web", "docs"]]   # evidence and pilot already use several cores
 
 
 def _start(name: str) -> subprocess.Popen:

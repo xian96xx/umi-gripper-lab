@@ -1,0 +1,347 @@
+{
+ "schema": "dataset_demo/1",
+ "origin": "Synthetic",
+ "money_origin": "Estimated",
+ "episodes": 1894,
+ "tasks": 40,
+ "duplicates": [
+  {
+   "a": "HOM-001",
+   "b": "HOM-002",
+   "score": 0.942
+  },
+  {
+   "a": "RET-001",
+   "b": "RET-002",
+   "score": 0.94
+  }
+ ],
+ "no_task_for": [
+  "双手交接"
+ ],
+ "first_tasks": [
+  {
+   "task_id": "FAC-004",
+   "name": "插接线束端子",
+   "score": 0.781,
+   "gap": 132
+  },
+  {
+   "task_id": "FAC-003",
+   "name": "电批拧四颗螺丝",
+   "score": 0.674,
+   "gap": 98
+  },
+  {
+   "task_id": "RET-007",
+   "name": "走动补货三个货位",
+   "score": 0.661,
+   "gap": 65
+  },
+  {
+   "task_id": "CAT-002",
+   "name": "盛饭并摆盘",
+   "score": 0.66,
+   "gap": 81
+  },
+  {
+   "task_id": "CAT-001",
+   "name": "切黄瓜片",
+   "score": 0.646,
+   "gap": 66
+  }
+ ],
+ "orders": [
+  {
+   "order_id": "DEMO-A",
+   "name": "家庭与服务场景双手操作",
+   "customer": "示例客户 甲（虚构）",
+   "target_h": 3,
+   "episodes": 1110,
+   "selected": 393,
+   "raw_h": 8.382,
+   "processed_h": 6.3,
+   "qualified_h": 3.653,
+   "accepted_h": 2.83,
+   "bound_h": 2.859,
+   "gaps": [
+    {
+     "domain": "家庭",
+     "quota_h": 1.5,
+     "accepted_h": 1.493,
+     "met": false,
+     "blocked": [
+      "地点到上限：样板间 1",
+      "采集员到上限：采集员 06"
+     ]
+    },
+    {
+     "domain": "商超",
+     "quota_h": 1.05,
+     "accepted_h": 0.925,
+     "met": false,
+     "blocked": [
+      "地点到上限：演示店 2",
+      "采集员到上限：采集员 06"
+     ]
+    },
+    {
+     "domain": "餐饮",
+     "quota_h": 0.45,
+     "accepted_h": 0.412,
+     "met": false,
+     "blocked": []
+    }
+   ],
+   "losses": [
+    {
+     "zh": "缺少必需模态",
+     "episodes": 183,
+     "h": 0.817
+    },
+    {
+     "zh": "任务结果不符",
+     "episodes": 110,
+     "h": 0.69
+    },
+    {
+     "zh": "技术质量不合格",
+     "episodes": 109,
+     "h": 0.633
+    },
+    {
+     "zh": "标注没有做完",
+     "episodes": 92,
+     "h": 0.632
+    },
+    {
+     "zh": "领域配额已满",
+     "episodes": 33,
+     "h": 0.378
+    },
+    {
+     "zh": "质检待复核",
+     "episodes": 53,
+     "h": 0.314
+    },
+    {
+     "zh": "地点到上限",
+     "episodes": 36,
+     "h": 0.294
+    },
+    {
+     "zh": "隐私没有处理",
+     "episodes": 34,
+     "h": 0.244
+    },
+    {
+     "zh": "不允许商业使用",
+     "episodes": 28,
+     "h": 0.202
+    },
+    {
+     "zh": "采集员到上限",
+     "episodes": 30,
+     "h": 0.151
+    },
+    {
+     "zh": "没有书面同意",
+     "episodes": 9,
+     "h": 0.061
+    }
+   ],
+   "plan": {
+    "episodes": 42,
+    "raw_h": 0.444,
+    "unmet": []
+   },
+   "cost": 5744,
+   "cost_per_qualified_h": 1573,
+   "settlement": 6265
+  },
+  {
+   "order_id": "DEMO-B",
+   "name": "工业与仓储末端轨迹",
+   "customer": "示例客户 乙（虚构）",
+   "target_h": 2,
+   "episodes": 784,
+   "selected": 260,
+   "raw_h": 6.639,
+   "processed_h": 5.198,
+   "qualified_h": 1.447,
+   "accepted_h": 1.447,
+   "bound_h": 1.447,
+   "gaps": [
+    {
+     "domain": "工厂",
+     "quota_h": 1.2,
+     "accepted_h": 0.714,
+     "met": false,
+     "blocked": []
+    },
+    {
+     "domain": "仓储",
+     "quota_h": 0.8,
+     "accepted_h": 0.733,
+     "met": false,
+     "blocked": []
+    }
+   ],
+   "losses": [
+    {
+     "zh": "缺少必需模态",
+     "episodes": 279,
+     "h": 2.709
+    },
+    {
+     "zh": "技术质量不合格",
+     "episodes": 69,
+     "h": 0.514
+    },
+    {
+     "zh": "标注没有做完",
+     "episodes": 56,
+     "h": 0.411
+    },
+    {
+     "zh": "任务结果不符",
+     "episodes": 66,
+     "h": 0.408
+    },
+    {
+     "zh": "质检待复核",
+     "episodes": 31,
+     "h": 0.207
+    },
+    {
+     "zh": "不允许商业使用",
+     "episodes": 19,
+     "h": 0.108
+    },
+    {
+     "zh": "没有书面同意",
+     "episodes": 4,
+     "h": 0.012
+    }
+   ],
+   "plan": {
+    "episodes": 102,
+    "raw_h": 0.714,
+    "unmet": [
+     {
+      "domain": "工厂",
+      "h": 0.2,
+      "zh": "现有任务的场景或技能都到上限了，需要新增别的场景或技能的任务"
+     }
+    ]
+   },
+   "cost": 4511,
+   "cost_per_qualified_h": 3117,
+   "settlement": 4822
+  },
+  {
+   "order_id": "DEMO-C",
+   "name": "失败与恢复过程",
+   "customer": "示例客户 丙（虚构）",
+   "target_h": 0.6,
+   "episodes": 1810,
+   "selected": 79,
+   "raw_h": 14.268,
+   "processed_h": 10.898,
+   "qualified_h": 1.408,
+   "accepted_h": 0.598,
+   "bound_h": 0.6,
+   "gaps": [
+    {
+     "domain": "家庭",
+     "quota_h": 0.24,
+     "accepted_h": 0.239,
+     "met": true,
+     "blocked": []
+    },
+    {
+     "domain": "仓储",
+     "quota_h": 0.12,
+     "accepted_h": 0.12,
+     "met": true,
+     "blocked": []
+    },
+    {
+     "domain": "商超",
+     "quota_h": 0.12,
+     "accepted_h": 0.12,
+     "met": true,
+     "blocked": []
+    },
+    {
+     "domain": "工厂",
+     "quota_h": 0.12,
+     "accepted_h": 0.12,
+     "met": true,
+     "blocked": []
+    }
+   ],
+   "losses": [
+    {
+     "zh": "任务结果不符",
+     "episodes": 1153,
+     "h": 7.887
+    },
+    {
+     "zh": "技术质量不合格",
+     "episodes": 180,
+     "h": 1.157
+    },
+    {
+     "zh": "标注没有做完",
+     "episodes": 141,
+     "h": 0.978
+    },
+    {
+     "zh": "领域配额已满",
+     "episodes": 96,
+     "h": 0.81
+    },
+    {
+     "zh": "质检待复核",
+     "episodes": 84,
+     "h": 0.52
+    },
+    {
+     "zh": "缺少必需模态",
+     "episodes": 38,
+     "h": 0.138
+    },
+    {
+     "zh": "不允许商业使用",
+     "episodes": 17,
+     "h": 0.125
+    },
+    {
+     "zh": "隐私没有处理",
+     "episodes": 11,
+     "h": 0.089
+    },
+    {
+     "zh": "被独家订单占用",
+     "episodes": 10,
+     "h": 0.088
+    },
+    {
+     "zh": "没有书面同意",
+     "episodes": 1,
+     "h": 0.006
+    }
+   ],
+   "plan": {
+    "episodes": 0,
+    "raw_h": 0,
+    "unmet": []
+   },
+   "cost": 9745,
+   "cost_per_qualified_h": 6922,
+   "settlement": 1707
+  }
+ ],
+ "reuse_rate": 1.031
+}

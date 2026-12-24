@@ -19,7 +19,18 @@
  },
  "caps_zh": { "scene": "单一场景", "skill": "单一技能", "operator": "单一采集员", "location": "单一地点" },
  "licence_zh": { "consent": "采集员和场地方已书面同意", "commercial": "允许商业使用", "deidentified": "隐私已处理", "exclusive": "独家（验收后不能再卖给别人）" },
- "orders": [
+ "metrics": [
+    {"key": "raw", "label_zh": "原始时长 Raw", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "订单所选领域里，全部录制的原始时长相加", "business_zh": "已经花钱采了多少。只考核这一项，会鼓励多录，不会鼓励录好。"},
+    {"key": "processed", "label_zh": "已处理时长 Processed", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "质检已经得出合格或不合格、标注覆盖达到 95% 的录制，按去掉头尾空闲后的时长相加", "business_zh": "和原始时长差得多，要么是质检和标注积压，要么是开录太早、停录太晚。"},
+    {"key": "qualified", "label_zh": "合格时长 Qualified", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "已处理的录制里，符合这个订单全部规则的时长相加。规则包括技术质量、任务结果、行为类型、必需模态、标注覆盖、数据来源和授权", "business_zh": "这个订单真正能用的数据。换一个订单，同一批数据的合格时长会不同。"},
+    {"key": "accepted", "label_zh": "可验收时长 Accepted", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "从合格的录制里挑选，每个领域不超过配额，单一场景、技能、采集员和地点不超过上限，入选的时长相加。客户退回的不再入选。客户给出结果之前都是预计", "business_zh": "能交付、能结算的数据。合格但没有入选，说明采得太集中，要换场景、换人或换地点，不是再多采几条同样的。"},
+    {"key": "gap", "label_zh": "数据缺口", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "领域配额 − 该领域的可验收时长。领域配额 = 目标时长 × 领域占比。差不到一条录制的常见时长，就算补齐", "business_zh": "还缺多少，缺在哪个领域。"},
+    {"key": "recollect", "label_zh": "补采计划", "origin": "Estimated", "formula_zh": "能给出订单所需模态的任务，按任务库的优先级从高到低分配缺口，不超过场景和技能的上限。建议录制条数 = 缺的合格条数 ÷ 预计合格率", "business_zh": "直接用来排班。补不上的部分会写明原因，要靠新增任务、场景或技能解决。"},
+    {"key": "unit_cost", "label_zh": "单位合格数据成本", "origin": "Estimated", "formula_zh": "(采集 + 标注 + 质检) ÷ 合格时长。成本算这个订单所选领域的全部录制，包括没用上的", "business_zh": "把不能用的数据也算进成本。和每小时售价相比，就知道这个订单有没有利润。"},
+    {"key": "settlement", "label_zh": "预计结算金额", "origin": "Estimated", "formula_zh": "每条录制 = 时长 × 单价 × 难度系数 × 恢复系数 × (1 + 附加模态加价之和)。全部相加后，超过约定数量的部分按折扣计。质保金 = 合计 × 质保金比例，付款时先扣下", "business_zh": "现有数据按合同能收多少钱，验收后先付多少。"},
+    {"key": "reuse", "label_zh": "数据复用率", "origin": "和录制一致，示例数据是 Synthetic", "formula_zh": "各订单可验收时长之和 ÷ 去掉重复后的时长", "business_zh": "1 表示每条数据只交付给一个客户。非独家的数据用在越多订单上，每个订单分摊的成本越低。"}
+  ],
+  "orders": [
   {
    "order_id": "DEMO-A", "customer": "示例客户 甲（虚构）", "name": "家庭与服务场景双手操作", "target_hours": 3.0,
    "domains": { "家庭": 0.5, "商超": 0.35, "餐饮": 0.15 },

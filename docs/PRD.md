@@ -1,6 +1,6 @@
 # 产品说明
 
-这份文档写整个平台要解决什么、现在做到哪里。单个模块的规则和用例见 [采集方案设计](modules/capture-designer.md)、[仿真实验](modules/simulation-lab.md) 和 [质量中心](modules/quality-center.md)。
+这份文档写整个平台要解决什么、现在做到哪里。单个模块的规则和用例见 [任务库](modules/task-studio.md)、[采集方案设计](modules/capture-designer.md)、[仿真实验](modules/simulation-lab.md)、[数据回放](modules/data-viewer.md)、[质量中心](modules/quality-center.md) 和 [数据集](modules/dataset-builder.md)。
 
 ## 要解决的问题
 
@@ -10,12 +10,12 @@
 |---|---|---|
 | 怎么设计 Ego、Exo、Wrist、UMI 的采集方案 | Capture Designer | 在三个场景里摆相机，算出可见率、遮挡和出画，比较方案和成本 |
 | 采集前怎么验证机位、遮挡和任务可行性 | Capture Designer、Simulation Lab | 机位和遮挡在方案设计页验证。任务能不能做成，用物理仿真验证，目前是 5 个单手任务 |
-| 怎么设计高难度、长程、多阶段的任务 | Task Studio | 没有单独的任务库。方案设计页自带三个 9～14 步的移动任务，步骤可以自己编 |
-| 怎么发现设备、标定、同步、轨迹和操作的问题 | Quality Center | 10 项指标，逐条检查 |
+| 怎么设计高难度、长程、多阶段的任务 | Task Studio、Capture Designer | 任务库管理步骤、动作、成功标准、失败形式和恢复方式，指出没有任务覆盖的动作和场景。方案设计页自带三个 9～14 步的移动任务 |
+| 怎么发现设备、标定、同步、轨迹和操作的问题 | Data Viewer、Quality Center | 导入的录制做 14 项检查并估算时差；仿真批次用 10 项指标逐条检查 |
 | 怎么区分设备、采集员、任务和场景的问题 | Quality Center | 八类归因，证据不够时交给人 |
-| 怎么留下有训练价值的失败和纠正数据 | Quality Center | 技术质量和任务结果分开判断 |
-| 怎么按客户的要求构建数据集 | Dataset Builder | 三个示例订单，只按质量、结果和行为筛选 |
-| 怎么算可交付时长、成本和合格率 | Dataset Builder | 有可交付时长和合格率，没有成本 |
+| 怎么留下有训练价值的失败和纠正数据 | Data Viewer、Quality Center、Dataset Builder | 标注失败和恢复的时刻，技术质量和任务结果分开判断，可以单独做成一个订单 |
+| 怎么按客户的要求构建数据集 | Dataset Builder | 按配额、上限、模态、质量、结果和授权挑选，每条没入选的都写明原因，并给出补采计划 |
+| 怎么算可交付时长、成本和合格率 | Dataset Builder | 四种时长、单位成本、预计结算和复用率，全部由可以修改的规则算出 |
 
 ## 给谁用
 
@@ -35,6 +35,25 @@
 3. **恢复要看复验数据。** 勾完处理步骤不算修好，复验达标才算。
 4. **预览和物理仿真分开标注。** 预览只算几何关系，不能当作物理验证的结果。
 5. **每个数字都有来源标签。** 仿真生成、按公式推算和真实测量，不混在一起。
+
+## V3.0 的验收标准
+
+| 要求 | 怎么验证 |
+|---|---|
+| 九类文件都能导入，不用改格式 | `the sample imports completely and without a guess` |
+| 时间偏移能校正，估算值可信 | `sample: every estimate is within its own margin of the offset that was put in` |
+| 缺失的数据能查出来，没有误报 | `sample: the checks find exactly what was put in` |
+| 动作、失败和恢复能标注 | `labels: marking, splitting, moving edges never leaves holes or overlaps, and never changes the old state` |
+| 质量报告和页面一致 | `report: page, table and aligned data say the same as the checks` |
+| 任务清单支持 CSV、Excel、JSON，字段齐全 | `the sample list is complete and has every column of the specification`、`an Excel list with a title, merged cells, minutes and mistakes` |
+| 能找出重复任务，不误报相似任务 | `duplicates: the renamed pairs are found, similar but different tasks are not` |
+| 配额和上限从不超出，选得接近最好 | `quotas and caps are never exceeded and the choice is close to the best possible` |
+| 各级时长对得上 | `hours are counted once at every step and the losses add up` |
+| 成本和结算能手算核对 | `cost and settlement can be checked by hand` |
+| 十种对象互相关联 | `the export holds ten linked tables without loose ends` |
+| 示例数据标明虚构 | `test_it_is_labelled_as_fictional` |
+
+这些流程也在浏览器里走过一遍：导入示例录制，对时，加入数据集，改订单规则，冻结版本，导入客户结果，导出验收报告，再打开项目文件。
 
 ## V2.0 的验收标准
 
@@ -67,7 +86,8 @@ V1.1 推送到 GitHub 之后，自动测试在 Windows、macOS 和 Linux 上全�
 
 ## 这一版不做
 
-- 不接真机，不导入外部数据。
-- 不做账号和多人协作。工单状态只存在当前浏览器里，换一台电脑就看不到。
-- 不算结算金额。方案设计里的设备成本和工单里的损失都用假设单价，只用来比较和排先后。
+- 不接真机。能导入外部录制，但自带的样本仍然是仿真的。
+- 不做账号和多人协作。所有数据只存在当前浏览器里，换电脑要先导出项目文件。
+- 不代替合同和财务。成本、单价和结算都是假设值，用来估算和比较。
+- 不检查授权书本身，只记录有没有授权。
 - 方案设计不模拟镜头畸变、光照和多人。结果还没有和真实场地对照过。

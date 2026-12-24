@@ -290,6 +290,10 @@ html[data-theme="dark"] .cad-stage { background: #1b1f24; }
 .defs dt { font-weight: 600; margin-top: 4px; }
 .defs dd { margin: 0; color: var(--text-2); }
 .defs .dim { font-size: 11px; }
+.how { margin: 14px 12px 18px; border-top: 1px solid var(--line-2); font-size: 12px; }
+.how summary { padding: 7px 0; font-weight: 600; cursor: pointer; }
+.how .defs { max-width: 78ch; font-size: 12px; }
+.how .defs dt { margin-top: 8px; }
 #cadCompareDlg { width: min(1240px, 96vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--text); overflow: auto; }
 #cadCompareDlg::backdrop { background: rgb(0 0 0 / 0.45); }
 .cmp td { vertical-align: middle; }

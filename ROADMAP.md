@@ -8,12 +8,12 @@
 
 | 编号 | 模块 | 解决什么 | 现在有什么 | 状态 |
 |---|---|---|---|---|
-| 01 | Task Studio | 任务怎么设计，任务库缺什么 | 只有 5 个写在代码里的任务和 3 个场景 | 未开始，V3.0 |
+| 01 | Task Studio | 任务怎么设计，任务库缺什么 | 清单导入、覆盖分析、相似和重复、采集优先级 | V3.0 可用，待合并 |
 | 02 | Capture Designer | 机位怎么摆，会不会被挡 | 三个场景、动态人体、可调机位、遮挡和覆盖率计算、方案对比、导出 | V2.0 可用 |
 | 03 | Simulation Lab | 动作能不能复现，设备准不准 | 运动学预览、MuJoCo 物理验证、标定实验、故障注入 | V1.1 可用 |
-| 04 | Data Viewer | 多路数据对着时间轴一起看 | 能回放仿真轨迹和夹爪读数，不能导入外部数据 | 未开始，V3.0 |
+| 04 | Data Viewer | 多路数据对着时间轴一起看 | 本地导入、同步回放、估算时差、14 项检查、标注、质量报告 | V3.0 可用，待合并 |
 | 05 | Quality Center | 数据合不合格，问题出在哪 | 指标、四项判断、归因、工单复验、人工复核、导出 | V1.1 可用 |
-| 06 | Dataset Builder | 按客户要求凑出合格数据集 | 能按三个示例订单算可交付时长 | 只有雏形，V3.0 |
+| 06 | Dataset Builder | 按客户要求凑出合格数据集 | 订单规则、挑选、补采、版本、验收、成本和结算 | V3.0 可用，待合并 |
 
 模块之间的关系：
 
@@ -46,47 +46,16 @@
 
 ## V3.0 真实数据导入、任务库和数据集
 
-### 04 Data Viewer 多模态数据回放
+功能已完成，在 `feat/v3.0-data-assets` 分支上，等项目负责人确认后合并。三个模块的规则、测试和限制见 [数据回放](docs/modules/data-viewer.md)、[任务库](docs/modules/task-studio.md) 和 [数据集](docs/modules/dataset-builder.md)。
 
-从本地导入：Ego 视频、Exo 视频、左右 Wrist 视频、IMU CSV、夹爪状态 CSV、相机位姿、末端位姿、标定 JSON、任务标注 JSON。
+做完之后还想补的，按价值排：
 
-共用一条时间轴，支持：
+1. **接入一份公开的真实录制。** 现在三个模块只用仿真和虚构数据验证过。要先核对许可证是否允许公开展示，再看估算时差和 14 项检查在真实画面上还准不准。没有这一步，不能说这些检查在现场有效。
+2. **支持 LeRobot、MCAP、HDF5 和 Parquet 格式。** 公开数据集大多用这些格式。先做一个本机转换脚本，把它们转成现在能导入的 MP4 和 CSV，网页仍然双击就能用。
+3. **用真实任务清单调权重。** 重复分的门槛和优先级的权重现在都是凭经验定的。
+4. 多人共用。需要一个服务端，先确认有没有人要一起用。
 
-- 多路同步播放、逐帧查看、视频和 3D 轨迹联动
-- 时间偏移校正、数据缺失检测
-- 标注动作阶段，标记异常时刻，标注失败和恢复事件
-- 导出数据质量报告
-
-之后再支持 MCAP、HDF5、Parquet 和 LeRobot 格式。
-
-### 01 Task Studio 任务资产库
-
-从 CSV、Excel、JSON 导入任务清单。每个任务至少有这些字段：
-
-| 类别 | 字段 |
-|---|---|
-| 基本信息 | Task ID、Domain、Scene、Subscene、Task Name、Task Description |
-| 动作 | Subtask Sequence、Action Sequence、Skill Tags、Capture Type、Difficulty |
-| 物体 | Object Category、Object Physical Properties |
-| 判定 | Initial State、Expected State Change、Success Criteria、Failure Modes、Recovery Behavior |
-| 生产 | Device Compatibility、Estimated Duration、Collected Episodes、Qualified Episodes、Target Volume、Coverage Gap |
-
-支持多条件筛选、动作序列相似度、任务和物体覆盖、难度分布、物理交互类型分布、重复任务检测、采集优先级配置。
-
-### 06 Dataset Builder 数据集构建和商业验收
-
-对象：Project、Order、Scene、Task、Episode、SensorStream、Annotation、QualityReport、Dataset、Delivery。
-
-客户可以自定义：目标合格时长，行业场景配额，单一场景、技能、采集人员、地点的上限，必需的数据模态，技术质量要求，任务成功或失败要求，授权条件，结算规则。
-
-自动计算：Raw Hours、Processed Hours、Qualified Hours、Accepted Hours、数据缺口、需要补采的任务、单位合格数据成本、预计结算金额、数据复用情况。
-
-所有金额、阈值和配额都来自可配置的规则。示例只用虚构的客户、成本和需求。
-
-### 开始 V3.0 之前要先定的事
-
-- 用哪一份公开数据做第一份真实样本。要先核对许可证是否允许公开展示。
-- 浏览器直接读视频和 HDF5 的体积上限。超过上限就需要一个本地服务，不再是双击就能打开的静态网页。
+试过、没有采用的：用画面局部区域代替整幅画面来估算视频时差。在示例录制上没有更准，所以仍然用整幅画面。
 
 ## 每个版本的完成标准
 

@@ -1,6 +1,6 @@
 # 架构说明
 
-Python 负责物理仿真、测量和判断，把结果写成 JSON。网页是静态的，读这些结果，另外在浏览器里跑三样东西：运动学预览、机位方案的计算、工单流程。
+Python 负责物理仿真、测量和判断，把结果写成 JSON。网页是静态的，读这些结果，另外在浏览器里跑六样东西：运动学预览、机位方案的计算、工单流程、录制的导入和检查、任务分析、数据集的挑选和结算。
 
 ## 数据怎么流动
 
@@ -35,6 +35,23 @@ assets/human/human_model.json   人体模型
 
 `scripts/capture_plans.js` 在 Node.js 里跑同一套模块，把内置方案的结果写进 `outputs/capture_plans.json`，供文档引用。测试会重新计算一遍并比较。
 
+任务库、数据回放和数据集三页共用一个项目库：
+
+```text
+assets/tasks/sample_tasks.csv     示例任务
+outputs/sample_ledger.json        示例录制记录（虚构）
+configs/  task_library、dataset_rules、recording_checks
+            │
+            ▼
+       web/library_data.js ──► 项目库 library.js ──► desk.js：进度、挑选、缺口、优先级 ──► 任务库页、数据集页
+                                  ▲      │                                                  │
+本地文件 ──► 数据回放页 ──► 检查和标注 ──加入数据集─┘      └── 浏览器本地存储、撤销、项目文件 ◄───────────┘
+```
+
+任务库和数据集互相影响：任务的进度来自录制记录，优先级要看订单缺什么，补采计划又按任务的优先级分配。所以两页的结果都由 `desk.js` 统一计算，项目库一变就全部作废重算。
+
+`scripts/dataset_demo.js` 同样在 Node.js 里跑这套模块，把示例订单的结果写进 `outputs/dataset_demo.json`，供文档引用。
+
 ## Python 部分
 
 | 文件 | 职责 |
@@ -49,6 +66,8 @@ assets/human/human_model.json   人体模型
 | `quality/verdict.py` | 技术质量、任务结果、行为类型、能否交付 |
 | `quality/attribution.py` | 归因 |
 | `quality/workorder.py` | 把归因结论合并成工单 |
+| `simulation/recording.py` | 生成示例录制：四路视频、IMU、夹爪、位姿和标定，并故意放进丢帧和时差 |
+| `sample_ledger.py` | 按写明的概率生成虚构的录制记录 |
 | `pilot_batch.py` | 把上面这些串起来，生成两批样本 |
 | `gate_evidence.py` | 门槛依据实验 |
 | `calibration.py`、`sim_collect.py`、`sim_replay.py`、`bimanual_sim.py` | 1.0 版的标定、采集、重放和双手实验，保留 |
@@ -62,11 +81,13 @@ assets/human/human_model.json   人体模型
 |---|---|
 | `js/core/` | 文字格式、来源标签、导出 |
 | `js/camera/` | 传感器时钟模型；方案设计的相机模型、可见率、方案对比、推荐和导出 |
-| `js/task/` | 方案设计的场景、人体骨架、动作生成、找路和项目文件 |
+| `js/task/` | 方案设计的场景、人体骨架、动作生成、找路和项目文件；任务清单的读写、Excel 解析、相似度和优先级 |
+| `js/recording/` | 录制的导入、MP4 帧时间表、对时、检查、标注和报告 |
+| `js/dataset/` | 项目库、数据对象、挑选、补采计划、成本结算、版本交付和导出 |
 | `js/simulation/` | 状态机、运动学规则、演示动作、物理轨迹解码 |
 | `js/quality/` | 门槛比较、抖动、订单判断、工单规则、本地存储 |
-| `js/viewer/` | 三维场景、夹爪、人物、曲线，方案设计的画面和像素复核。整个页面共用一个 WebGL 上下文 |
-| `js/views/` | 五个页面和工单面板 |
+| `js/viewer/` | 三维场景、夹爪、人物、曲线，方案设计的画面和像素复核，录制的视频墙和时间轴。整个页面共用一个 WebGL 上下文 |
+| `js/views/` | 八个页面和工单面板。`*_panels.js` 只生成页面内容，`*_view.js` 处理操作 |
 | `app.js` | 页面切换、主题、每帧刷新 |
 
 ## 两种语言里的同一套规则
@@ -107,10 +128,19 @@ assets/human/human_model.json   人体模型
 
 **加一个采集场景**：在 `web/js/task/scene_library.js` 里写场地、家具、物体、任务步骤和三个候选机位。只用方盒和圆柱，画面和射线会自动保持一致。然后运行 `python scripts/run_all.py capture docs`，再跑测试：任务有没有警告、脚会不会打滑、人会不会穿进家具，都会自动检查。
 
+**加一项录制检查**：在 `configs/recording_checks.json` 里写门槛、算法和用途，在 `web/js/recording/checks.js` 里写计算。算不出来时返回原因，不要返回 0。然后运行 `python scripts/run_all.py web docs`。
+
+**加一种数据模态**：在 `web/js/dataset/model.js` 的 `MODALITIES` 末尾和 `sample_ledger.py` 的同名列表末尾各加一项，顺序必须一致，测试会检查。
+
+**改订单规则或示例价格**：改 `configs/dataset_rules.json`，运行 `python scripts/run_all.py ledger orders web docs`。
+
 ## 有意的取舍
 
 - 方案设计用射线而不是渲染画面来算可见率。射线能说出是谁挡的，不依赖显卡，在 Node.js 里也能测。渲染画面只用来复核。
 
-- 工单状态和人工复核只存在浏览器本地，没有服务器，也不能多人协作。
+- 导入的文件只在浏览器里读取，不上传。代价是浏览器放不了的视频编码就不能播放。
+- 数据集的挑选用贪心加理论上限，不用求解器。1,894 条录制、三个订单约 0.1 秒算完，改一个数字马上看到结果，而且知道离最好的结果差多少。
+- Excel 用自己写的小解析器读取，没有引入第三方库。只支持 .xlsx，不执行公式，读的是文件里存好的结果。
+- 工单状态、人工复核、任务、标注和订单都只存在浏览器本地，没有服务器，也不能多人协作。
 - 物理轨迹以每秒 20 帧、0.1 mm 精度打包给网页，用来回看足够，不能拿来重新计算指标。
 - 网页的运动学预览不模拟倾倒、摩擦和惯性。
