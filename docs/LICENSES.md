@@ -26,10 +26,15 @@
 |---|---|---|
 | `web/vendor/three.min.js` | three.js r146 | MIT，文件头保留了版权声明 |
 
+方案设计页没有引入新的代码库。计算、三维场景和导出都是本仓库自己的代码。Node.js 只在本机用来跑测试和 `scripts/capture_plans.js`，不随仓库分发。
+
 ## 模型和图片
 
 | 文件 | 来源 | 状态 |
 |---|---|---|
+| `assets/human/human_model.json`、`web/human_data.js` | 由本仓库的 `scripts/build_human.py` 生成 | 自有。体段长度取自 Drillis 和 Contini（1966）的人体比例表，经 Winter《Biomechanics and Motor Control of Human Movement》转引。只用了比例数值，没有使用任何第三方人体模型、扫描数据或贴图 |
+| 采集员的动作 | 由 `web/js/task/motion.js` 计算 | 自有。没有使用动作捕捉数据或动作库 |
+| 三个采集场景的家具、货物和纹理 | 由 `web/js/task/scene_library.js` 和 `web/js/viewer/parts_mesh.js` 生成 | 自有。尺寸是常见规格，没有使用下面 12 个来源待确认的模型 |
 | `assets/gripper_parts/*.obj` | 由本仓库的 `cad_gripper.py` 生成 | 自有。外形参考了 Orbbec UMI F-3 的公开图片，不是官方模型 |
 | `assets/task_objects/sculta_*.obj`，12 个 | 文件头写着 `Exported by sculta-core 0.4` | **来源和许可证待确认** |
 | `outputs/media/` | 由本仓库的脚本渲染 | 自有，其中部分旧文件没有重新生成 |

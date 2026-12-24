@@ -90,3 +90,8 @@ def test_documents_only_cite_tests_that_exist():
         for name in ("standard run passes every phase in order", "never complete while still held, same events at half the step", "ticking every step does not release it",
                      "changing the gate version invalidates the old record", "synthetic data cannot release a target in a measured batch"):
             assert name in code
+    # Rows like "| CD-01 | ... | `name of a JavaScript test` |" and the acceptance table of the PRD.
+    cited = [n for f in ("docs/modules/capture-designer.md", "docs/PRD.md") for line in (ROOT / f).read_text(encoding="utf-8").splitlines()
+             if line.startswith("| ") for n in re.findall(r"`([^`]+ [^`]+)`", line.rsplit(" | ", 1)[-1]) if n.isascii()]
+    missing = [n for n in cited if n not in code and not n.startswith(("python ", "node "))]
+    assert len(cited) >= 25 and not missing, missing

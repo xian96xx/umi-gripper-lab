@@ -498,6 +498,7 @@ def main() -> int:
             raise SystemExit(f"{b['batch_id']} was judged with gates {b['gates_version']}, configs are now {load_gates().version}. Run: python -m umi_gripper_lab.pilot_batch")
     _write_js(web_dir / "data.js", "UMI_LAB", {"batches": batches, "gates": gates, "orders": load("configs", "delivery_orders.json"),
                                         "product_metrics": load("configs", "product_metrics.json")["metrics"]})
+    _write_js(web_dir / "capture_config.js", "UMI_CAPTURE", load("configs", "capture_designer.json"))
     _write_js(web_dir / "physics_data.js", "UMI_PHYSICS", {**load("outputs", "physics_trajectories.json"), "scenes": _physics_scenes()})
 
     bi_path = ROOT / "outputs" / "bimanual_sessions.json"

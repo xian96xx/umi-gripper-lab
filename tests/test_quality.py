@@ -93,6 +93,8 @@ def test_generated_documents_are_current():
     assert D.OUT.read_text(encoding="utf-8") == D.metrics_md(), "run: python scripts/run_all.py docs"
     readme = D.README.read_text(encoding="utf-8")
     assert readme == D.readme_md(readme), "run: python scripts/run_all.py docs"
+    designer = D.DESIGNER.read_text(encoding="utf-8")
+    assert designer == D.designer_md(designer), "run: python scripts/run_all.py docs"
 
 
 # ---------------------------------------------------------------------------

@@ -5,12 +5,18 @@ Usage: python scripts/run_all.py [step ...]      (no arguments = all steps)
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def human() -> None:
+    import build_human
+    build_human.main()
 
 
 def gripper() -> None:
@@ -49,6 +55,14 @@ def bimanual() -> None:
     generate_bimanual_sessions()
 
 
+def capture() -> None:
+    node = shutil.which("node")
+    if not node:
+        print("Node.js is not installed: outputs/capture_plans.json keeps its committed state")
+        return
+    subprocess.run([node, str(ROOT / "scripts" / "capture_plans.js")], cwd=ROOT, check=True)
+
+
 def web() -> None:
     import build_web
     build_web.main()
@@ -59,8 +73,8 @@ def docs() -> None:
     build_docs.main()
 
 
-STEPS = {f.__name__: f for f in (gripper, calibration, replay, evidence, pilot, bimanual, web, docs)}
-ORDER = [["gripper"], ["calibration", "replay", "bimanual"], ["evidence"], ["pilot"], ["web", "docs"]]   # evidence and pilot already use several cores
+STEPS = {f.__name__: f for f in (human, gripper, calibration, replay, evidence, pilot, bimanual, capture, web, docs)}
+ORDER = [["human", "gripper"], ["calibration", "replay", "bimanual", "capture"], ["evidence"], ["pilot"], ["web", "docs"]]   # evidence and pilot already use several cores
 
 
 def _start(name: str) -> subprocess.Popen:

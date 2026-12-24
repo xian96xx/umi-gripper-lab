@@ -1,0 +1,42 @@
+{
+  "schema": "capture_designer/1",
+  "note": "采集方案设计的全部阈值、验收标准、指标定义和单价。单价是虚构的示例值（Estimated），用之前换成自己的报价。",
+  "sampling_hz": 5,
+  "live_sampling_hz": 1,
+  "effective": {
+    "segment_visible_min": 0.5,
+    "interaction_visible_min": 0.5,
+    "hand_px_min": 40,
+    "object_px_min": 40,
+    "body_px_min": 200
+  },
+  "events": { "ratio_min": 0.3, "duration_min_s": 0.6 },
+  "coverage_map": { "cell_m": 0.25, "good_min": 0.8, "partial_min": 0.4 },
+  "acceptance": {
+    "body_min": 0.9,
+    "hands_min": 0.8,
+    "interaction_min": 0.7,
+    "multi_view_min": 0.6,
+    "out_of_frame_s_max": 3.0
+  },
+  "metrics": [
+    { "id": "body", "label_zh": "全身可见率", "origin": "Synthetic", "formula_zh": "人体表面取 258 个采样点，按面积和朝向加权，算出在画面内、没有被挡住的比例。身体分成 15 个部位，每个部位取看得最好的一台相机，再按面积合并，最后对全部帧求平均。", "business_zh": "判断能不能还原全身动作。" },
+    { "id": "hands", "label_zh": "双手有效可见率", "origin": "Synthetic", "formula_zh": "左手和右手分别按同样方法计算，再取平均。手在画面里小于设定像素时，这台相机不算有效。", "business_zh": "判断手部关键点和手势标注能不能做。" },
+    { "id": "contact", "label_zh": "手物交互可见率", "origin": "Synthetic", "formula_zh": "只统计手接触物体的时间，看手的表面和离掌心 13 厘米内的物体表面。没有接触的时间不参与计算。", "business_zh": "判断抓取、放置这些关键动作有没有拍到。" },
+    { "id": "object", "label_zh": "目标物体可见率", "origin": "Synthetic", "formula_zh": "手正在接触的物体，或者下一步要操作的物体，表面采样点可见的比例。装在车上的货物会挡住推车，也计入遮挡。", "business_zh": "判断物体位姿标注能不能做。" },
+    { "id": "multi_view", "label_zh": "多机位覆盖率", "origin": "Synthetic", "formula_zh": "同一个身体部位同时被至少两台相机有效看到（可见超过一半）的时间比例，按面积加权。", "business_zh": "判断能不能做多视角三维重建和互相校验。" },
+    { "id": "occlusion", "label_zh": "遮挡时间", "origin": "Synthetic", "formula_zh": "至少一台相机的画面里有这个部位，但都被挡住了，就算遮挡。占人体的比例达到 30% 并持续 0.6 秒以上，才计入时长。", "business_zh": "需要换机位、挪家具或者补拍的时长。" },
+    { "id": "out", "label_zh": "出画时间", "origin": "Synthetic", "formula_zh": "部位在每台相机的画面之外，才算出画。计入时长的条件和遮挡相同。", "business_zh": "需要加机位或缩短路线的时长。" },
+    { "id": "pixels", "label_zh": "有效像素", "origin": "Synthetic", "formula_zh": "部位在画面里外接矩形的面积开平方，人体取较长的一边。报告里给出全程中位数。", "business_zh": "像素太少时，看得见也没法标注。" },
+    { "id": "touch", "label_zh": "有效交互时长", "origin": "Synthetic", "formula_zh": "手物交互可见率不低于 50% 的接触时间。", "business_zh": "一次任务里，操作过程拍得清楚的秒数。" },
+    { "id": "cost", "label_zh": "设备成本", "origin": "Estimated", "formula_zh": "启用的相机单价相加。单价是虚构的示例值，可以在相机参数里改；不含支架、同步、存储和人工。", "business_zh": "比较方案的相对投入。" }
+  ],
+  "camera_types": {
+    "exo": { "label": "Exo 固定机位", "short": "Exo", "mount": "world", "hfov": 88, "resolution": [3840, 2160], "fps": 30, "near": 0.1, "far": 20, "sensor_mm": 7.7, "unit_price": 1800 },
+    "ego": { "label": "Ego 头戴", "short": "Ego", "mount": "head", "p": [0.172, 0, 0.115], "r": [0, 38, 0], "hfov": 110, "resolution": [1920, 1080], "fps": 30, "near": 0.05, "far": 15, "sensor_mm": 5.6, "unit_price": 3500 },
+    "wrist_l": { "label": "左腕相机", "short": "L-Wrist", "mount": "hand_l", "p": [-0.05, 0, 0.09], "r": [0, 35, 0], "hfov": 100, "resolution": [1280, 720], "fps": 30, "near": 0.02, "far": 8, "sensor_mm": 3.6, "unit_price": 900 },
+    "wrist_r": { "label": "右腕相机", "short": "R-Wrist", "mount": "hand_r", "p": [-0.05, 0, 0.09], "r": [0, 35, 0], "hfov": 100, "resolution": [1280, 720], "fps": 30, "near": 0.02, "far": 8, "sensor_mm": 3.6, "unit_price": 900 },
+    "umi_rgb": { "label": "UMI RGB", "short": "UMI-RGB", "mount": "umi_r", "p": [0.048, 0, 0.068], "r": [0, 34.5, 0], "hfov": 98, "resolution": [1600, 1200], "fps": 30, "near": 0.02, "far": 8, "sensor_mm": 5.6, "unit_price": 1500 },
+    "umi_slam": { "label": "UMI SLAM", "short": "UMI-SLAM", "mount": "umi_r", "p": [0.046, 0.03, 0.034], "r": [0, 10.5, 11.7], "hfov": 108, "resolution": [1280, 960], "fps": 60, "near": 0.02, "far": 10, "sensor_mm": 3.9, "unit_price": 700 }
+  }
+}

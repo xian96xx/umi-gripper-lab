@@ -1,0 +1,431 @@
+{
+ "schema": "capture_plans/1",
+ "origin": "Synthetic",
+ "cost_origin": "Estimated",
+ "sampling_hz": 5,
+ "acceptance": {
+  "body_min": 0.9,
+  "hands_min": 0.8,
+  "interaction_min": 0.7,
+  "multi_view_min": 0.6,
+  "out_of_frame_s_max": 3
+ },
+ "scenes": [
+  {
+   "id": "warehouse",
+   "name": "仓储物流",
+   "task": "推车取货到打包",
+   "steps": 14,
+   "duration_s": 80.3,
+   "frames": 402,
+   "plans": [
+    {
+     "id": "A",
+     "name": "A 单 Exo",
+     "cameras": 1,
+     "cost_cny": 1800,
+     "body": 0.6472,
+     "hands": 0.2888,
+     "interaction": 0.2736,
+     "object": 0.543,
+     "multi_view": 0,
+     "occluded_s": 16.8,
+     "out_of_frame_s": 8.2,
+     "touch_ok_s": 13.8,
+     "touch_s": 47.6,
+     "hand_px": 41,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view",
+      "out"
+     ]
+    },
+    {
+     "id": "B",
+     "name": "B 双 Exo",
+     "cameras": 2,
+     "cost_cny": 3600,
+     "body": 0.823,
+     "hands": 0.5862,
+     "interaction": 0.522,
+     "object": 0.7089,
+     "multi_view": 0.2107,
+     "occluded_s": 10,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 31.6,
+     "touch_s": 47.6,
+     "hand_px": 64,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "C",
+     "name": "C 三 Exo",
+     "cameras": 3,
+     "cost_cny": 5400,
+     "body": 0.8986,
+     "hands": 0.708,
+     "interaction": 0.6479,
+     "object": 0.7875,
+     "multi_view": 0.5699,
+     "occluded_s": 1,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 37.2,
+     "touch_s": 47.6,
+     "hand_px": 68,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "D",
+     "name": "D 双 Exo + Ego",
+     "cameras": 3,
+     "cost_cny": 7100,
+     "body": 0.8717,
+     "hands": 0.799,
+     "interaction": 0.6959,
+     "object": 0.8249,
+     "multi_view": 0.3686,
+     "occluded_s": 7.2,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 43.4,
+     "touch_s": 47.6,
+     "hand_px": 113,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "E",
+     "name": "E 双 Exo + Ego + 双 Wrist",
+     "cameras": 5,
+     "cost_cny": 8900,
+     "body": 0.8868,
+     "hands": 0.9354,
+     "interaction": 0.704,
+     "object": 0.8272,
+     "multi_view": 0.4348,
+     "occluded_s": 5.8,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 43.4,
+     "touch_s": 47.6,
+     "hand_px": 167,
+     "ok": false,
+     "failed": [
+      "body",
+      "multi_view"
+     ]
+    }
+   ],
+   "cheapest": {
+    "tried": 63,
+    "cameras": [
+     "Exo-1",
+     "Exo-2",
+     "Exo-3",
+     "Ego"
+    ],
+    "cost_cny": 8900,
+    "body": 0.9274,
+    "hands": 0.8184,
+    "interaction": 0.7395,
+    "object": 0.8347,
+    "multi_view": 0.6744,
+    "occluded_s": 0,
+    "out_of_frame_s": 0,
+    "touch_ok_s": 44.4,
+    "touch_s": 47.6,
+    "hand_px": 86,
+    "ok": true,
+    "failed": []
+   },
+   "max_change_at_double_rate": 0.0023
+  },
+  {
+   "id": "retail",
+   "name": "商超零售",
+   "task": "拆箱补货",
+   "steps": 13,
+   "duration_s": 83.1,
+   "frames": 416,
+   "plans": [
+    {
+     "id": "A",
+     "name": "A 单 Exo",
+     "cameras": 1,
+     "cost_cny": 1800,
+     "body": 0.8252,
+     "hands": 0.5975,
+     "interaction": 0.5159,
+     "object": 0.6197,
+     "multi_view": 0,
+     "occluded_s": 4.4,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 27.6,
+     "touch_s": 47.4,
+     "hand_px": 57,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "B",
+     "name": "B 双 Exo",
+     "cameras": 2,
+     "cost_cny": 3600,
+     "body": 0.9315,
+     "hands": 0.8217,
+     "interaction": 0.602,
+     "object": 0.7019,
+     "multi_view": 0.6796,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 35.8,
+     "touch_s": 47.4,
+     "hand_px": 58,
+     "ok": false,
+     "failed": [
+      "contact"
+     ]
+    },
+    {
+     "id": "C",
+     "name": "C 三 Exo",
+     "cameras": 3,
+     "cost_cny": 5400,
+     "body": 0.9497,
+     "hands": 0.8462,
+     "interaction": 0.6549,
+     "object": 0.7518,
+     "multi_view": 0.8736,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 39.6,
+     "touch_s": 47.4,
+     "hand_px": 61,
+     "ok": false,
+     "failed": [
+      "contact"
+     ]
+    },
+    {
+     "id": "D",
+     "name": "D 双 Exo + Ego",
+     "cameras": 3,
+     "cost_cny": 7100,
+     "body": 0.9482,
+     "hands": 0.8446,
+     "interaction": 0.7107,
+     "object": 0.851,
+     "multi_view": 0.7628,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 42.8,
+     "touch_s": 47.4,
+     "hand_px": 59,
+     "ok": true,
+     "failed": []
+    },
+    {
+     "id": "E",
+     "name": "E 双 Exo + Ego + 双 Wrist",
+     "cameras": 5,
+     "cost_cny": 8900,
+     "body": 0.9568,
+     "hands": 0.9658,
+     "interaction": 0.7164,
+     "object": 0.8535,
+     "multi_view": 0.8066,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 43.6,
+     "touch_s": 47.4,
+     "hand_px": 87,
+     "ok": true,
+     "failed": []
+    }
+   ],
+   "cheapest": {
+    "tried": 63,
+    "cameras": [
+     "Exo-1",
+     "Exo-2",
+     "Ego"
+    ],
+    "cost_cny": 7100,
+    "body": 0.9482,
+    "hands": 0.8446,
+    "interaction": 0.7107,
+    "object": 0.851,
+    "multi_view": 0.7628,
+    "occluded_s": 0,
+    "out_of_frame_s": 0,
+    "touch_ok_s": 42.8,
+    "touch_s": 47.4,
+    "hand_px": 59,
+    "ok": true,
+    "failed": []
+   },
+   "max_change_at_double_rate": 0.0016
+  },
+  {
+   "id": "home",
+   "name": "家庭生活",
+   "task": "跨房间收拾",
+   "steps": 9,
+   "duration_s": 64.4,
+   "frames": 323,
+   "plans": [
+    {
+     "id": "A",
+     "name": "A 单 Exo",
+     "cameras": 1,
+     "cost_cny": 1800,
+     "body": 0.6929,
+     "hands": 0.406,
+     "interaction": 0.4233,
+     "object": 0.454,
+     "multi_view": 0,
+     "occluded_s": 16.2,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 16.8,
+     "touch_s": 34,
+     "hand_px": 60,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "B",
+     "name": "B 双 Exo",
+     "cameras": 2,
+     "cost_cny": 3600,
+     "body": 0.8989,
+     "hands": 0.629,
+     "interaction": 0.5943,
+     "object": 0.6062,
+     "multi_view": 0.4347,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 25.4,
+     "touch_s": 34,
+     "hand_px": 68,
+     "ok": false,
+     "failed": [
+      "body",
+      "hands",
+      "contact",
+      "multi_view"
+     ]
+    },
+    {
+     "id": "C",
+     "name": "C 三 Exo",
+     "cameras": 3,
+     "cost_cny": 5400,
+     "body": 0.9225,
+     "hands": 0.7404,
+     "interaction": 0.6709,
+     "object": 0.7228,
+     "multi_view": 0.6187,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 27.4,
+     "touch_s": 34,
+     "hand_px": 69,
+     "ok": false,
+     "failed": [
+      "hands",
+      "contact"
+     ]
+    },
+    {
+     "id": "D",
+     "name": "D 双 Exo + Ego",
+     "cameras": 3,
+     "cost_cny": 7100,
+     "body": 0.9285,
+     "hands": 0.8021,
+     "interaction": 0.7669,
+     "object": 0.8213,
+     "multi_view": 0.5827,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 31.6,
+     "touch_s": 34,
+     "hand_px": 83,
+     "ok": false,
+     "failed": [
+      "multi_view"
+     ]
+    },
+    {
+     "id": "E",
+     "name": "E 双 Exo + Ego + 双 Wrist",
+     "cameras": 5,
+     "cost_cny": 8900,
+     "body": 0.9393,
+     "hands": 0.9655,
+     "interaction": 0.7739,
+     "object": 0.8239,
+     "multi_view": 0.6493,
+     "occluded_s": 0,
+     "out_of_frame_s": 0,
+     "touch_ok_s": 32,
+     "touch_s": 34,
+     "hand_px": 108,
+     "ok": true,
+     "failed": []
+    }
+   ],
+   "cheapest": {
+    "tried": 63,
+    "cameras": [
+     "Exo-1",
+     "Exo-2",
+     "Exo-3",
+     "L-Wrist"
+    ],
+    "cost_cny": 6300,
+    "body": 0.934,
+    "hands": 0.897,
+    "interaction": 0.7161,
+    "object": 0.7232,
+    "multi_view": 0.6739,
+    "occluded_s": 0,
+    "out_of_frame_s": 0,
+    "touch_ok_s": 29,
+    "touch_s": 34,
+    "hand_px": 78,
+    "ok": true,
+    "failed": []
+   },
+   "max_change_at_double_rate": 0.0042
+  }
+ ]
+}

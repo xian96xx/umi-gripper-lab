@@ -1,5 +1,5 @@
-"""Write docs/METRICS.md and the result tables in README.md from configs/ and outputs/, so the text
-cannot drift from the code.
+"""Write docs/METRICS.md and the result tables in README.md and docs/modules/capture-designer.md from
+configs/ and outputs/, so the text cannot drift from the code.
 
 Usage: python scripts/build_docs.py
 """
@@ -18,7 +18,7 @@ from umi_gripper_lab.simulation.batches import TASKS
 
 OUT = ROOT / "docs" / "METRICS.md"
 README = ROOT / "README.md"
-BLOCK = re.compile(r"(?<=<!-- results:start -->\n).*?(?=<!-- results:end -->)", re.S)
+DESIGNER = ROOT / "docs" / "modules" / "capture-designer.md"
 
 
 def _load(*parts: str) -> dict:
@@ -36,6 +36,60 @@ def _never_passes(rows: list[dict], x: str, **where) -> float | None:
     return min((r[x] for r in mine if worst is None or r[x] > worst), default=None)
 
 
+def _pct(v: float | None) -> str:
+    return "没有接触" if v is None else f"{100 * v:.1f}%"
+
+
+def capture_metrics_md() -> list[str]:
+    """Definitions and limits of the Capture Designer."""
+    cfg = _load("configs", "capture_designer.json")
+    a, e, m = cfg["acceptance"], cfg["effective"], cfg["coverage_map"]
+    out = [
+        "## 采集方案指标", "",
+        "这些指标用在方案设计页，由浏览器里的射线计算得出。门槛、单价和定义都在 `configs/capture_designer.json`。", "",
+        f"默认每秒取 {cfg['sampling_hz']} 帧。默认验收要求是：全身不低于 {_pct(a['body_min'])}，双手不低于 {_pct(a['hands_min'])}，手物交互不低于 {_pct(a['interaction_min'])}，多机位覆盖不低于 {_pct(a['multi_view_min'])}，出画不超过 {a['out_of_frame_s_max']:g} 秒。这些是示例值，要换成客户的标准。", "",
+        f"有效像素下限：手 {e['hand_px_min']}，物体 {e['object_px_min']}，人体 {e['body_px_min']}。", "",
+    ]
+    for d in cfg["metrics"]:
+        out += [f"### {d['label_zh']}", "", f"- 来源标签：{d['origin']}", f"- 算法：{d['formula_zh']}", f"- 业务含义：{d['business_zh']}", ""]
+    out += [
+        "### 覆盖热力图", "", "- 来源标签：Synthetic",
+        f"- 算法：地面按 {m['cell_m']:g} 米分格，每格放一个站立的替身。绿色表示至少两台相机各自看到替身的 {m['good_min']:.0%} 以上，黄色表示至少一台相机看到 {m['partial_min']:.0%} 以上，其余是红色。路径上的颜色换成任务里的真实动作，规则相同。两处都只算固定机位，因为头戴和手腕相机跟着人走。",
+        "- 业务含义：找还缺机位的区域，也能看出任务路线改到哪里更容易拍全。", "",
+    ]
+    return out
+
+
+def plans_table_md() -> str:
+    """Every built-in plan on every scene, for the module document."""
+    out = ["| 场景 | 方案 | 相机 | 全身 | 双手 | 手物交互 | 目标物体 | 多机位 | 人体遮挡 | 人体出画 | 有效交互 | 假设成本 | 结论 |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    label = {"body": "全身", "hands": "双手", "contact": "手物交互", "multi_view": "多机位", "out": "出画"}
+    for s in _load("outputs", "capture_plans.json")["scenes"]:
+        best = s["cheapest"]
+        rows = [(p["name"], p["cameras"], p) for p in s["plans"]] + [(f"最便宜的达标组合：{' + '.join(best['cameras'])}", len(best["cameras"]), best)]
+        for name, n, p in rows:
+            verdict = "达标" if p["ok"] else "不达标：" + "、".join(label[x] for x in p["failed"])
+            out.append(f"| {s['name']} | {name} | {n} | {_pct(p['body'])} | {_pct(p['hands'])} | {_pct(p['interaction'])} | {_pct(p['object'])} | {_pct(p['multi_view'])} | {p['occluded_s']:.1f} 秒 | {p['out_of_frame_s']:.1f} 秒 | {p['touch_ok_s']:.1f} / {p['touch_s']:.1f} 秒 | ¥{p['cost_cny']:,} | {verdict} |")
+    return "\n".join(out) + "\n"
+
+
+def plans_md() -> str:
+    """The short version for README.md."""
+    out = ["| 场景和任务 | 五个内置方案里达标的 | 最便宜的达标组合 | 全身 | 双手 | 手物交互 | 多机位 | 假设成本 |", "|---|---|---|---|---|---|---|---|"]
+    for s in _load("outputs", "capture_plans.json")["scenes"]:
+        b, ok = s["cheapest"], [p["id"] for p in s["plans"] if p["ok"]]
+        out.append(f"| {s['name']}：{s['task']}，{s['steps']} 步，{s['duration_s']:.1f} 秒 | {'、'.join(ok) or '没有'} | {' + '.join(b['cameras']) if b['ok'] else '没有'} | {_pct(b['body'])} | {_pct(b['hands'])} | {_pct(b['interaction'])} | {_pct(b['multi_view'])} | ¥{b['cost_cny']:,} |")
+    return "\n".join(out) + "\n"
+
+
+def fill(text: str, name: str, body: str) -> str:
+    """Replace what stands between <!-- name:start --> and <!-- name:end -->."""
+    block = re.compile(rf"(?<=<!-- {name}:start -->\n).*?(?=<!-- {name}:end -->)", re.S)
+    if not block.search(text):
+        raise SystemExit(f"The {name}:start / {name}:end markers are missing")
+    return block.sub(lambda _: body, text)
+
+
 def metrics_md() -> str:
     cfg, ev = G.load_gates(), _load("outputs", "gate_evidence.json")
     by_key = {g["key"]: g for g in ev["gates"]}
@@ -43,7 +97,7 @@ def metrics_md() -> str:
         "# 指标说明", "",
         "这份文件由 `scripts/build_docs.py` 生成，内容来自 `configs/` 和 `outputs/gate_evidence.json`。要改文字，请改配置文件。", "",
         f"当前门槛版本：`{cfg.version}`。加号后面是门槛内容的哈希，任何门槛一改就会变；只改说明文字不会变。", "",
-        "所有数字都来自仿真（Synthetic）。接入真机以后，门槛要用真实数据重新定。", "",
+        "所有数字都来自仿真（Synthetic）。接入真机以后，门槛要用真实数据重新定。采集方案的指标在[最后一节](#采集方案指标)。", "",
         "## 时长和工单指标", "",
     ]
     for m in _load("configs", "product_metrics.json")["metrics"]:
@@ -103,6 +157,7 @@ def metrics_md() -> str:
         "- 仿真里没有反光、运动模糊、镜头脏污、软体物体和指垫磨损，真机上这些都会影响指标。", "",
         "## 重新计算", "", "```powershell", "python scripts\\run_all.py evidence docs", "```", "",
         "这条命令会重跑全部对照实验。只要有一个门槛分不开正常和异常的录制，它就会报错退出。", "",
+        *capture_metrics_md(),
     ]
     return "\n".join(out)
 
@@ -135,15 +190,18 @@ def results_md() -> str:
 
 
 def readme_md(text: str) -> str:
-    if not BLOCK.search(text):
-        raise SystemExit("README.md has lost its results:start / results:end markers")
-    return BLOCK.sub(lambda _: results_md(), text)
+    return fill(fill(text, "results", results_md()), "plans", plans_md())
+
+
+def designer_md(text: str) -> str:
+    return fill(text, "plans", plans_table_md())
 
 
 def main() -> int:
     OUT.write_text(metrics_md(), encoding="utf-8", newline="\n")
     README.write_text(readme_md(README.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-    print("Wrote docs/METRICS.md and the result tables in README.md")
+    DESIGNER.write_text(designer_md(DESIGNER.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    print("Wrote docs/METRICS.md and the result tables in README.md and docs/modules/capture-designer.md")
     return 0
 
 

@@ -177,3 +177,145 @@ table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
   .timeline { flex-wrap: wrap; }
   .figs { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Capture Designer: a full-height workbench */
+:root { --vis: #4a86d4; --small: #a3adb8; --occ: #e0a92b; --out: #cf4a40; }
+html[data-theme="dark"] { --vis: #5794e2; --small: #656e79; --occ: #c6932a; --out: #cf534a; }
+.view.cad { padding: 0; gap: 0; max-width: none; height: calc(100vh - 42px); grid-template: "bar bar bar" 38px "left mid right" minmax(0, 1fr) "left time right" 210px / 236px minmax(0, 1fr) 344px; background: var(--panel); }
+.cad-bar { grid-area: bar; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+.cad-bar #cadName { width: 210px; font-weight: 600; border-color: transparent; background: none; padding: 3px 5px; }
+.cad-bar #cadName:hover, .cad-bar #cadName:focus { border-color: var(--line); }
+.cad-bar #cadStatus { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cad-left { grid-area: left; border-right: 1px solid var(--line); overflow-y: auto; }
+.cad-right { grid-area: right; border-left: 1px solid var(--line); overflow-y: auto; }
+.cad-mid { grid-area: mid; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cad-tools { display: flex; align-items: center; gap: 6px 12px; padding: 4px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.cad-stage { position: relative; flex: 1; min-height: 0; background: #c9ced3; }
+html[data-theme="dark"] .cad-stage { background: #1b1f24; }
+.cad-stage canvas { position: absolute; inset: 0; height: 100%; touch-action: none; }
+.cad-stage canvas:focus-visible { outline-offset: -2px; }
+.cad-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; padding: 3px 8px; font-size: 11px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); cursor: help; flex-wrap: wrap; }
+.cad-legend b, .keys b { display: inline-block; width: 10px; height: 10px; margin-left: 5px; }
+.cad-say { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 4px 12px; background: var(--text); color: var(--panel); font-size: 12px; border-radius: 3px; pointer-events: none; }
+.cad-say.warn { background: var(--warn); color: var(--panel); }
+.cad-say.good { background: var(--ok); color: var(--panel); }
+.cad-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+.cad-strip > div { padding: 4px 9px 5px; border-right: 1px solid var(--line-2); min-width: 0; line-height: 1.35; }
+.cad-strip > div:last-child { border-right: 0; }
+.cad-strip span, .cad-strip i { display: block; font-size: 11px; font-style: normal; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-strip b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cad-strip .ok b::after { content: " ✓"; color: var(--ok); font-size: 12px; }
+.cad-strip .no b { color: var(--bad); }
+.cad-strip .no b::after { content: " ✕"; font-size: 12px; }
+.cad-time { grid-area: time; position: relative; display: flex; flex-direction: column; border-top: 1px solid var(--line); min-width: 0; }
+.cad-play { display: flex; align-items: center; gap: 6px; padding: 4px 10px; }
+.cad-play .btn { padding: 0 9px; }
+.cad-play #cadPlay { width: 50px; }
+.cad-play #cadClock { min-width: 112px; }
+.cad-play #cadPhase { font-weight: 600; font-size: 12px; white-space: nowrap; }
+.cad-play .seg button { height: 23px; padding: 0 8px; font-size: 11px; }
+.keys { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-2); white-space: nowrap; }
+.cad-time canvas { flex: 1; min-height: 0; height: 0; color: var(--text); touch-action: none; cursor: crosshair; }
+.cad-tip { position: absolute; z-index: 5; padding: 4px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); pointer-events: none; max-width: 380px; }
+
+.sec { border-bottom: 1px solid var(--line-2); padding-bottom: 3px; }
+.sec summary, .fold2 summary { padding: 6px 10px; font-weight: 600; font-size: 12px; cursor: pointer; }
+.sec summary i { font-style: normal; font-weight: 400; color: var(--text-2); margin-left: 6px; }
+.addrow { display: flex; gap: 5px; padding: 1px 10px 5px; }
+.addrow select { flex: 1; min-width: 0; }
+.addrow .btn { padding: 0 8px; }
+.cr { display: flex; align-items: center; padding-left: 9px; }
+.cr input { margin: 0; }
+.it { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 3px 10px; background: none; border: 0; text-align: left; font-size: 12px; cursor: pointer; }
+.cr .it { padding-left: 7px; }
+.it:hover { background: var(--panel-2); }
+.it[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.it .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it .ex { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--text-2); white-space: nowrap; }
+.it em.bad { font-style: normal; color: var(--bad); }
+.sw { display: inline-block; width: 10px; height: 10px; flex: none; }
+.idx { display: inline-block; min-width: 18px; text-align: center; font: 11px/16px var(--font-mono); background: var(--panel-2); border: 1px solid var(--line); }
+.steps .now .idx { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 10px 7px; }
+.chips .btn { height: 24px; padding: 0 7px; }
+.hint { font-size: 11px; color: var(--text-2); padding: 0; line-height: 1.5; }
+.hint.bad { color: var(--bad); }
+.sec > .hint, .cad-cams > .hint { padding: 2px 10px; }
+.menu { position: relative; }
+.menu summary { list-style: none; line-height: 25px; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu-list { position: absolute; right: 0; top: 31px; z-index: 12; width: 220px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(0 0 0 / 0.2); padding: 4px 0; }
+.menu-list button { display: block; width: 100%; text-align: left; padding: 5px 12px; background: none; border: 0; font-size: 12px; cursor: pointer; }
+.menu-list button:hover { background: var(--panel-2); }
+.menu-list hr { border: 0; border-top: 1px solid var(--line-2); margin: 4px 0; }
+
+.cad-cams { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 7px 8px; border-bottom: 1px solid var(--line); align-items: start; }
+.cad-cams figure { border: 1px solid var(--line); cursor: pointer; background: #0e1013; }
+.cad-cams figure:only-child { grid-column: 1 / -1; }
+.cad-cams figure[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 0; }
+.cad-cams figcaption { display: flex; align-items: center; gap: 5px; padding: 1px 6px; font-size: 11px; font-weight: 600; background: var(--panel); white-space: nowrap; }
+.cad-cams figcaption b { width: 8px; height: 8px; }
+.cad-cams figcaption span { margin-left: auto; font-weight: 400; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cad-cams .off { opacity: 0.45; }
+.ph { display: flex; align-items: center; gap: 7px; padding: 8px 10px 4px; flex-wrap: wrap; }
+.pb { padding: 5px 10px 8px; border-bottom: 1px solid var(--line-2); display: grid; gap: 5px; }
+.pb h3 { font-size: 12px; display: flex; gap: 8px; align-items: baseline; }
+.pb h3 .dim { font-weight: 400; font-size: 11px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 7px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 7px; }
+.nf { display: grid; gap: 1px; font-size: 11px; color: var(--text-2); min-width: 0; }
+.nf input, .nf select { width: 100%; height: 24px; padding: 1px 5px; color: var(--text); font-size: 12px; }
+.nf input[type="number"] { font-variant-numeric: tabular-nums; }
+.pb .btn, .pad .btn { height: 24px; padding: 0 8px; }
+.pad { padding: 8px 10px; }
+.mini, .mx { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.mini th, .mini td { padding: 2px 4px; border-bottom: 1px solid var(--line-2); text-align: right; font-weight: 400; }
+.mini th { color: var(--text-2); }
+.mini th:first-child { text-align: left; }
+.mx { font: 11px var(--font-mono); }
+.mx td { text-align: right; padding: 1px 3px; }
+.fold2 { display: block; }
+.fold2 summary { padding: 0 0 4px; }
+.warnline { margin: 4px 10px; padding: 4px 8px; background: var(--bad-soft); color: var(--bad); font-size: 12px; }
+.pts { display: grid; gap: 3px; }
+.pts div { display: grid; grid-template-columns: 20px 1fr 1fr 26px; gap: 5px; align-items: center; }
+.pts b { font: 11px var(--font-mono); text-align: center; }
+.pts input { height: 24px; min-width: 0; }
+.pts .btn { padding: 0; }
+.adv { display: grid; gap: 6px; }
+.adv li { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font-size: 12px; }
+.adv .dim { grid-row: 2; font-size: 11px; }
+.adv .btn { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+.defs { margin: 0; font-size: 11.5px; line-height: 1.5; }
+.defs dt { font-weight: 600; margin-top: 4px; }
+.defs dd { margin: 0; color: var(--text-2); }
+.defs .dim { font-size: 11px; }
+#cadCompareDlg { width: min(1240px, 96vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--text); overflow: auto; }
+#cadCompareDlg::backdrop { background: rgb(0 0 0 / 0.45); }
+.cmp td { vertical-align: middle; }
+.cmp td.b { position: relative; min-width: 108px; padding: 5px 8px; }
+.cmp td.b i { position: absolute; left: 0; top: 4px; bottom: 4px; background: var(--ok-soft); }
+.cmp td.b.no i { background: var(--bad-soft); }
+.cmp td.b u { position: absolute; top: 2px; bottom: 2px; width: 1px; background: var(--text-2); }
+.cmp td.b span { position: relative; font-variant-numeric: tabular-nums; }
+.cmp td.no { color: var(--bad); }
+.cmp td.b.ok { color: var(--ok); }
+.cmp tr.best td.who { box-shadow: inset 3px 0 var(--ok); }
+.cmp .acts { white-space: nowrap; }
+.cmp .acts .btn { height: 23px; padding: 0 8px; margin-right: 4px; }
+.verdict { display: grid; gap: 5px; }
+
+@media (max-width: 1180px) {
+  .view.cad { height: auto; grid-template: "bar bar" auto "mid mid" auto "time time" 230px "left right" auto / minmax(0, 2fr) minmax(0, 3fr); }
+  .cad-bar { flex-wrap: wrap; padding: 6px 10px; }
+  .cad-stage { height: 56vh; min-height: 300px; flex: none; }
+  .cad-strip { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .cad-play { flex-wrap: wrap; }
+  .cad-left, .cad-right { border-top: 1px solid var(--line); overflow: visible; }
+  .cad-cams { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .view.cad { grid-template: "bar" auto "mid" auto "time" 290px "right" auto "left" auto / minmax(0, 1fr); }
+  .cad-left, .cad-right { border-left: 0; border-right: 0; }
+  .keys { display: none; }
+}

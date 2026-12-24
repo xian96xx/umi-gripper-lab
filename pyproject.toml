@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "umi-gripper-lab"
-version = "1.1.0"
-description = "Embodied Data Lab: UMI gripper capture preview, MuJoCo validation, calibration experiments and data-quality work orders."
+version = "2.0.0"
+description = "Embodied Data Lab: camera placement design, UMI gripper capture preview, MuJoCo validation, calibration experiments and data-quality work orders."
 readme = "README.md"
 requires-python = ">=3.11"
 # Lower bounds are the versions the results in outputs/ were produced with.

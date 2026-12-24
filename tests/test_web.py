@@ -27,6 +27,22 @@ def test_every_module_is_loaded_exactly_once():
     assert modules == {s for s in SCRIPTS if s.startswith("js/")}
 
 
+def test_no_two_scripts_claim_the_same_global():
+    """Classic scripts share EDL.*; a second module of the same name silently replaces the first."""
+    owner: dict[str, str] = {}
+    for s in SCRIPTS:
+        for name in set(re.findall(r"(?:\(root\.EDL = root\.EDL \|\| \{\}\)|\bEDL)\.(\w+) = ", (WEB / s).read_text(encoding="utf-8"))):
+            assert owner.setdefault(name, s) == s, f"EDL.{name} is defined by {owner[name]} and {s}"
+    assert {"motion", "taskMotion", "visibility", "createDesignerView"} <= set(owner)
+
+
+def test_capture_designer_data_matches_its_sources():
+    raw = (WEB / "capture_config.js").read_text(encoding="utf-8")
+    assert json.loads(raw[raw.index("{"): raw.rindex("}") + 1]) == json.loads((ROOT / "configs" / "capture_designer.json").read_text(encoding="utf-8")), "run: python scripts/build_web.py"
+    raw = (WEB / "human_data.js").read_text(encoding="utf-8")
+    assert json.loads(raw[raw.index("{"): raw.rindex("}") + 1]) == json.loads((ROOT / "assets" / "human" / "human_model.json").read_text(encoding="utf-8")), "run: python scripts/build_human.py"
+
+
 def test_page_needs_no_network_and_carries_no_video():
     refs = re.findall(r'(?:src|href)="([^"#]+)"', HTML)
     assert not [r for r in refs if "//" in r]

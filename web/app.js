@@ -11,16 +11,17 @@
 
   function fatal(text) { $("fatal").hidden = false; $("fatal").textContent = text; }
   const a3d = window.UMI_ASSETS_3D, lab = window.UMI_LAB, physics = window.UMI_PHYSICS;
-  if (!a3d || !lab || !physics) return fatal("数据文件没有加载成功，请先运行 python scripts/build_web.py 生成。");
+  if (!a3d || !lab || !physics || !window.UMI_HUMAN || !window.UMI_CAPTURE) return fatal("数据文件没有加载成功，请先运行 python scripts/build_web.py 生成。");
 
   // Quality Center works without 3D, so it is created first and survives a missing WebGL context.
   const navigate = (hash) => { location.hash = hash; };
   const quality = EDL.createQualityView({ root: $("view-quality"), batches: lab.batches, gates: lab.gates, orders: lab.orders, productMetrics: lab.product_metrics, navigate });
-  const views = { quality }, make = {};
+  const views = (EDL.views = { quality }), make = {};
   try {
     const gl = EDL.createGL(a3d), factory = EDL.objectFactory(a3d);
     make.live = () => EDL.createLiveView({ gl, a3d, factory, gates: lab.gates });
     make.physics = () => EDL.createPhysicsView({ gl, a3d, factory, batches: lab.batches, physics, gates: lab.gates, navigate });
+    make.designer = () => EDL.createDesignerView({ gl, a3d, human: window.UMI_HUMAN, config: window.UMI_CAPTURE, navigate });
     make.assets = () => EDL.createAssetsView({ gl, a3d, factory, spawn: (id) => { navigate("live"); show("live"); views.live.spawn(id); } });
   } catch (e) { fatal(`这台设备打不开 3D 画面（${e.message}）。质量中心仍可使用。`); }
 
@@ -35,7 +36,7 @@
     active = name;
     if (views[name].open) views[name].open(...args);
   }
-  const route = () => { const [name, ...args] = location.hash.slice(1).split("/").map(decodeURIComponent); show(["live", "physics", "quality", "assets"].includes(name) ? name : "live", ...args); };
+  const route = () => { const [name, ...args] = location.hash.slice(1).split("/").map(decodeURIComponent); show(["live", "designer", "physics", "quality", "assets"].includes(name) ? name : "live", ...args); };
   window.addEventListener("hashchange", route);
   route();
   let before = performance.now();

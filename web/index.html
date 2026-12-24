@@ -12,6 +12,7 @@
     <a class="brand" href="#live">Embodied Data Lab</a>
     <nav class="views" aria-label="模块">
       <a href="#live" data-view="live">采集预览</a>
+      <a href="#designer" data-view="designer">方案设计</a>
       <a href="#physics" data-view="physics">物理验证</a>
       <a href="#quality" data-view="quality">质量中心</a>
       <a href="#assets" data-view="assets">3D 资产</a>
@@ -131,6 +132,58 @@
       </div>
     </section>
 
+    <section id="view-designer" class="view cad" aria-label="方案设计" hidden>
+      <div class="cad-bar">
+        <input type="text" id="cadName" aria-label="项目名称" maxlength="60" />
+        <label class="field">场景 <select id="cadScene"></select></label>
+        <label class="field">方案 <select id="cadPlan"></select></label>
+        <button id="cadSave" class="btn" type="button" title="把当前机位另存成一个新方案">保存方案</button>
+        <button id="cadReset" class="btn" type="button" title="把这个预置方案恢复成原样">还原</button>
+        <button id="cadUndo" class="btn" type="button" title="Ctrl+Z">撤销</button>
+        <button id="cadRedo" class="btn" type="button" title="Ctrl+Y">重做</button>
+        <span id="cadStatus" class="dim" role="status"></span>
+        <span class="spacer"></span>
+        <label class="field">每秒 <select id="cadHz" aria-label="每秒分析多少帧"><option value="2">2 帧</option><option value="5" selected>5 帧</option><option value="10">10 帧</option></select></label>
+        <button id="cadRun" class="btn primary" type="button" title="改动后会自动分析；这里是清空缓存，从头再算一遍">运行分析</button>
+        <button id="cadCompare" class="btn" type="button">方案对比</button>
+        <details class="menu" id="cadExport"><summary class="btn">导出</summary>
+          <div class="menu-list">
+            <button type="button" data-export="report">方案对比报告（HTML）</button><button type="button" data-export="notes">采集现场部署建议（MD）</button><button type="button" data-export="layout">俯视机位布局图（PNG）</button>
+            <button type="button" data-export="cameras">相机配置（JSON）</button><button type="button" data-export="extrinsics">相机外参（JSON）</button><button type="button" data-export="task">任务配置（JSON）</button><button type="button" data-export="frames">逐帧可见性（CSV）</button>
+            <hr /><button type="button" data-export="project">保存项目文件</button><button type="button" data-export="import">导入项目文件…</button>
+          </div></details>
+        <input type="file" id="cadFile" accept=".json,application/json" hidden />
+      </div>
+
+      <aside class="cad-left" id="cadTree" aria-label="项目内容"></aside>
+
+      <div class="cad-mid">
+        <div class="cad-tools">
+          <div class="seg" id="cadModes" role="group" aria-label="视图"><button type="button" data-mode="persp" aria-pressed="true">透视</button><button type="button" data-mode="top" aria-pressed="false">俯视</button><button type="button" data-mode="cam" aria-pressed="false">相机视角</button></div>
+          <div class="seg" id="cadTools" role="group" aria-label="拖动方式"><button type="button" data-tool="move" aria-pressed="true" title="快捷键 W">移动</button><button type="button" data-tool="turn" aria-pressed="false" title="快捷键 E">旋转</button></div>
+          <span class="spacer"></span>
+          <label class="check"><input type="checkbox" id="cadShow_cones" /> 视锥</label><label class="check"><input type="checkbox" id="cadShow_path" /> 路径</label><label class="check"><input type="checkbox" id="cadShow_heat" /> 覆盖热力图</label><label class="check"><input type="checkbox" id="cadShow_labels" /> 标签</label>
+        </div>
+        <div class="cad-stage"><canvas id="cadCanvas" tabindex="0" aria-label="三维场景。拖动旋转，右键或按住 Shift 拖动平移，滚轮缩放，点击选中物体"></canvas><div id="cadLegend" class="cad-legend" hidden></div><div id="cadSay" class="cad-say" role="status" hidden></div></div>
+        <div class="cad-strip" id="cadStrip" aria-label="当前方案的结果"></div>
+      </div>
+
+      <aside class="cad-right" aria-label="相机画面和属性"><div class="cad-cams" id="cadCams"></div><div id="cadProps"></div></aside>
+
+      <div class="cad-time">
+        <div class="cad-play">
+          <button class="btn" id="cadBack" type="button" title="上一帧（左方向键）" aria-label="上一帧">◀</button><button class="btn" id="cadPlay" type="button" title="空格键">暂停</button><button class="btn" id="cadNext" type="button" title="下一帧（右方向键）" aria-label="下一帧">▶</button>
+          <select id="cadSpeed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <span class="mono" id="cadClock"></span><b id="cadPhase"></b><span class="spacer"></span>
+          <span class="keys"><b style="background:var(--vis)"></b>可见<b style="background:var(--small)"></b>像素不足<b style="background:var(--occ)"></b>遮挡<b style="background:var(--out)"></b>出画</span>
+          <div class="seg" id="cadTarget" role="group" aria-label="曲线显示什么"><button type="button" data-target="body" aria-pressed="true">全身</button><button type="button" data-target="hand_l" aria-pressed="false">左手</button><button type="button" data-target="hand_r" aria-pressed="false">右手</button><button type="button" data-target="object" aria-pressed="false">物体</button><button type="button" data-target="contact" aria-pressed="false">手物交互</button></div>
+        </div>
+        <canvas id="cadLine" aria-label="任务时间轴，点击跳转"></canvas><div id="cadTip" class="cad-tip" hidden></div>
+      </div>
+
+      <dialog id="cadCompareDlg" aria-label="方案对比"><div class="panel-head"><h2>方案对比</h2><span class="dim">同一条任务轨迹，同一套验收要求</span><span class="spacer"></span><button type="button" class="btn" data-export="report">导出报告</button><button type="button" class="btn" data-close>关闭</button></div><div id="cadCompareBody"></div></dialog>
+    </section>
+
     <section id="view-physics" class="view" aria-label="物理验证" hidden>
       <div class="toolbar">
         <label class="field">批次 <select id="phBatch"></select></label>
@@ -204,6 +257,8 @@
   <script src="assets_3d.js"></script>
   <script src="data.js"></script>
   <script src="physics_data.js"></script>
+  <script src="capture_config.js"></script>
+  <script src="human_data.js"></script>
   <script src="js/core/format.js"></script>
   <script src="js/camera/clock_model.js"></script>
   <script src="js/quality/motion.js"></script>
@@ -215,6 +270,17 @@
   <script src="js/simulation/demo_programs.js"></script>
   <script src="js/simulation/preview_track.js"></script>
   <script src="js/simulation/physics_player.js"></script>
+  <script src="js/task/body.js"></script>
+  <script src="js/task/route.js"></script>
+  <script src="js/task/motion.js"></script>
+  <script src="js/task/scene_library.js"></script>
+  <script src="js/camera/camera_model.js"></script>
+  <script src="js/camera/visibility.js"></script>
+  <script src="js/camera/suggest.js"></script>
+  <script src="js/camera/plans.js"></script>
+  <script src="js/camera/analyser.js"></script>
+  <script src="js/camera/report.js"></script>
+  <script src="js/task/project.js"></script>
   <script src="js/viewer/objects.js"></script>
   <script src="js/viewer/rig.js"></script>
   <script src="js/viewer/people.js"></script>
@@ -223,6 +289,12 @@
   <script src="js/viewer/live_scene.js"></script>
   <script src="js/viewer/physics_scene.js"></script>
   <script src="js/viewer/asset_scene.js"></script>
+  <script src="js/viewer/human_mesh.js"></script>
+  <script src="js/viewer/parts_mesh.js"></script>
+  <script src="js/viewer/designer_scene.js"></script>
+  <script src="js/viewer/designer_overlay.js"></script>
+  <script src="js/viewer/room_view.js"></script>
+  <script src="js/viewer/pixel_check.js"></script>
   <script src="js/views/ui.js"></script>
   <script src="js/views/live_view.js"></script>
   <script src="js/views/physics_view.js"></script>
@@ -230,6 +302,9 @@
   <script src="js/views/order_panel.js"></script>
   <script src="js/views/quality_view.js"></script>
   <script src="js/views/assets_view.js"></script>
+  <script src="js/views/designer_timeline.js"></script>
+  <script src="js/views/designer_panels.js"></script>
+  <script src="js/views/designer_view.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
