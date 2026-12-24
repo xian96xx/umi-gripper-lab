@@ -1,11 +1,11 @@
 {
-  "batch_id": "PILOT-202612-01",
-  "batch_name_zh": "UMI-F3 蓝白夹爪供应商试采验收批",
+  "batch_id": "PILOT-202612-02",
+  "batch_name_zh": "UMI-F3 全链路质检与供应商验收批",
   "unit_price_yuan": 8.0,
   "daily_device_quota": 200,
-  "total_samples": 24,
-  "unique_video_clips": 24,
-  "video_bundle_mb": 2.75,
+  "total_samples": 30,
+  "unique_video_clips": 36,
+  "video_bundle_mb": 4.12,
   "suppliers": {
     "SUP-A": {
       "name_zh": "华东 A 组",
@@ -23,6 +23,8 @@
       "calib_reproj_px": 0.31,
       "tx_mm": 0.0,
       "rot_y_deg": 0.0,
+      "sync_offset_ms": 4.2,
+      "encoder_ok": true,
       "calib_status_zh": "入场标定正常"
     },
     "UMI-F3-02": {
@@ -31,6 +33,8 @@
       "calib_reproj_px": 0.38,
       "tx_mm": 0.0,
       "rot_y_deg": 0.0,
+      "sync_offset_ms": 6.1,
+      "encoder_ok": true,
       "calib_status_zh": "入场标定正常"
     },
     "UMI-F3-03": {
@@ -39,7 +43,19 @@
       "calib_reproj_px": 13.8,
       "tx_mm": 5.0,
       "rot_y_deg": -2.0,
+      "sync_offset_ms": 5.0,
+      "encoder_ok": true,
       "calib_status_zh": "视觉仓磕歪 (+5mm / -2°)"
+    },
+    "UMI-F3-04": {
+      "device_id": "UMI-F3-04",
+      "supplier_id": "SUP-B",
+      "calib_reproj_px": 0.35,
+      "tx_mm": 0.0,
+      "rot_y_deg": 0.0,
+      "sync_offset_ms": 68.0,
+      "encoder_ok": false,
+      "calib_status_zh": "标定正常，固件时钟漂移 & 磁编卡滞"
     }
   },
   "operators": {
@@ -86,6 +102,63 @@
       "clearance_zh": "极窄 (3 mm)"
     }
   },
+  "pipeline_stages": [
+    {
+      "stage_id": "assembly",
+      "step": "1",
+      "name_zh": "组装与机构自检",
+      "gate_zh": "铰链行程门禁",
+      "common_faults_zh": "铰链螺丝松动、磁编卡滞/零位漂移、指套绑反",
+      "solution_zh": "开机空载开合 3 次自动校验行程，失败即提示拆检磁编与铰链",
+      "ok_count": 27,
+      "bad_count": 3,
+      "filter_key": "stage_assembly"
+    },
+    {
+      "stage_id": "calib_sync",
+      "step": "2",
+      "name_zh": "标定与时钟同步",
+      "gate_zh": "标定 ≤1px · 同步 ≤15ms",
+      "common_faults_zh": "视觉仓磕歪导致 126.5 mm 杠杆甩尾、RGB/磁编时钟错位",
+      "solution_zh": "每日开机强拍 16 张棋盘格 + PTP/USB 帧头时间戳对齐检测",
+      "ok_count": 22,
+      "bad_count": 8,
+      "filter_key": "stage_calib_sync"
+    },
+    {
+      "stage_id": "capture",
+      "step": "3",
+      "name_zh": "现场试采采集",
+      "gate_zh": "急动度 ≤60 · 遮挡 <20%",
+      "common_faults_zh": "手抖急甩、袖口/手掌误挡顶部广角镜头、提前半空松爪",
+      "solution_zh": "端侧实时高亮遮挡/急甩预警，当场提醒重录而不是等事后返工",
+      "ok_count": 28,
+      "bad_count": 2,
+      "filter_key": "stage_capture"
+    },
+    {
+      "stage_id": "attribution",
+      "step": "4",
+      "name_zh": "回放验证与归因",
+      "gate_zh": "物理回放 + 交叉归因",
+      "common_faults_zh": "宽松任务掩盖硬件装歪、把设备故障误算到采集员头上",
+      "solution_zh": "按设备/固件/采集员三路交叉对比，分派锁机、隔离或纠偏工单",
+      "ok_count": 18,
+      "bad_count": 12,
+      "filter_key": "stage_attribution"
+    },
+    {
+      "stage_id": "settlement",
+      "step": "5",
+      "name_zh": "复核验收与结算",
+      "gate_zh": "抽屉改判 + 报告导出",
+      "common_faults_zh": "规则误杀引发供应商争议、无留痕账单难以对账",
+      "solution_zh": "右侧抽屉 30 秒看片改判留痕，一键导出 CSV/JSON 验收结算单",
+      "ok_count": 15,
+      "bad_count": 15,
+      "filter_key": "stage_settlement"
+    }
+  ],
   "alerts": [
     {
       "alert_id": "ALT-DEV-UMI-F3-03",
@@ -93,10 +166,17 @@
       "type": "device",
       "target_id": "UMI-F3-03",
       "target_name": "UMI-F3-03（华东 A 组）",
-      "title": "设备系统性故障：UMI-F3-03 视觉仓标定漂移（13.8 px）",
-      "reason": "跨 2 名熟手采集员（陈工, 林工）全部触发标定红灯，且精密插孔任务 100% 卡死；连带简单任务也存在系统性偏移。",
+      "title": "设备标定漂移：UMI-F3-03 视觉仓歪斜（13.8 px）",
+      "reason": "跨 2 名熟手采集员（陈工、林工）全部触发标定红灯；宽松水杯/水瓶任务侥幸回放通过，但分格托盘与 3 mm 插孔 100% 失败，属于典型硬件系统性偏差。",
       "action_label": "一键锁机停采并重标",
       "action_type": "lock_device",
+      "unlock_label": "重标复验通过 · 解锁恢复上线",
+      "sop_steps": [
+        "检查倒 Y 三目视觉仓与后置圆柱铰链底座的 4 颗锁紧螺丝是否松动",
+        "复拍 16 组多角度 8×6 棋盘格照片，重新解算相机与 SLAM 基准外参",
+        "确认重投影误差 ≤ 1.0 px（目标参考健康机 ≤ 0.4 px）",
+        "试跑 1 条圆销插孔（3 mm 间隙）回放验证通过后解锁恢复采集"
+      ],
       "affected_sample_ids": [
         "S-16",
         "S-17",
@@ -108,15 +188,50 @@
       "estimated_saved_yuan": 1600
     },
     {
+      "alert_id": "ALT-PIPE-UMI-F3-04",
+      "level": "pipeline",
+      "type": "pipeline",
+      "target_id": "UMI-F3-04",
+      "target_name": "UMI-F3-04（华南 B 组）",
+      "title": "链路与固件异常：UMI-F3-04 时钟漂移 (68 ms) + 磁编卡滞",
+      "reason": "入场棋盘格标定正常 (0.35 px)，排除视觉仓磕歪；但出现 3 条 RGB/编码器时间错位（68 ms 远超 15 ms 门槛）及 3 条铰链磁编冻结导致抓空，需隔离批次排查固件与线束。",
+      "action_label": "一键隔离批次并建工单",
+      "action_type": "isolate_device",
+      "unlock_label": "固件对齐复验 · 解锁恢复上线",
+      "sop_steps": [
+        "检查后置圆柱铰链内部磁编连接线束与磁环间距，排除机械卡阻",
+        "重新执行铰链闭合零位与最大 130° 开合行程标定（要求变化跨度 ≥ 8°）",
+        "重启板端 PTP/USB 时间戳同步并抓取 100 帧校验偏移 ≤ 15.0 ms",
+        "空载试采 2 条（抓放各 1 条）回放通过后解除隔离"
+      ],
+      "affected_sample_ids": [
+        "S-25",
+        "S-26",
+        "S-27",
+        "S-28",
+        "S-29",
+        "S-30"
+      ],
+      "estimated_saved_clips": 200,
+      "estimated_saved_yuan": 1600
+    },
+    {
       "alert_id": "ALT-OP-OP-B2",
       "level": "warning",
       "type": "operator",
       "target_id": "OP-B2",
       "target_name": "李工（OP-B2 · 新手）",
-      "title": "采集员操作异常：李工 出现 4 条人为失误",
-      "reason": "同一台健康设备在熟手同事手里全部通过，仅 李工 出现「提前松爪摔物 / 手抖急加速 / 遮挡顶部镜头」问题，属于偶发操作规范问题，无需停机。",
+      "title": "采集员操作异常：李工出现 4 条人为失误",
+      "reason": "同一台健康的 UMI-F3-02 在熟手周工手里 100% 全绿，仅新手李工出现「提前松爪摔物 / 手抖急加速 / 遮挡顶部镜头」，无需停机，针对性纠偏即可。",
       "action_label": "一键批量打回重采",
       "action_type": "reject_operator",
+      "unlock_label": "实操纠偏复训完成 · 结案",
+      "sop_steps": [
+        "核对魔术贴指套佩戴松紧，确保手指不遮挡顶部倒 Y 三目广角镜头视角",
+        "统一要求物体接触目标面停稳 ≥ 0.3 s 后再张开剪刀臂释放",
+        "搬运阶段控制平稳节奏，避免快速甩动（急动度保持 ≤ 60 m/s³）",
+        "回放 2 条重采合格样本后恢复独立采集排班"
+      ],
       "affected_sample_ids": [
         "S-21",
         "S-22",
@@ -146,14 +261,26 @@
       "replay_label_zh": "精准放进托盘",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -195,14 +322,26 @@
       "replay_label_zh": "稳稳放进收纳盒",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 10.4 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -244,14 +383,26 @@
       "replay_label_zh": "精准落入左格",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -293,14 +444,26 @@
       "replay_label_zh": "顺滑插入圆孔",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 2.3 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -342,14 +505,26 @@
       "replay_label_zh": "精准放进托盘",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -391,14 +566,26 @@
       "replay_label_zh": "稳稳放进收纳盒",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 10.4 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -440,14 +627,26 @@
       "replay_label_zh": "精准落入左格",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -489,14 +688,26 @@
       "replay_label_zh": "顺滑插入圆孔",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 2.3 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.31 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -538,14 +749,26 @@
       "replay_label_zh": "精准放进托盘",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -587,14 +810,26 @@
       "replay_label_zh": "稳稳放进收纳盒",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 10.4 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -636,14 +871,26 @@
       "replay_label_zh": "精准落入左格",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -685,14 +932,26 @@
       "replay_label_zh": "顺滑插入圆孔",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 2.3 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -734,14 +993,26 @@
       "replay_label_zh": "精准放进托盘",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -783,14 +1054,26 @@
       "replay_label_zh": "稳稳放进收纳盒",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 10.4 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -832,14 +1115,26 @@
       "replay_label_zh": "精准落入左格",
       "attribution": "none",
       "attribution_zh": "正常合格",
-      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "fault_summary_zh": "6 项全链路体检全绿（目标偏差 1.2 mm）",
       "initial_status": "auto_pass",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.2 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -884,11 +1179,23 @@
       "fault_summary_zh": "宽松任务侥幸放进，但入场标定已漂移 13.8 px（需锁机重标）",
       "initial_status": "pending_review",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": false,
           "label_zh": "入场标定",
           "value": "13.8 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "5.0 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -933,11 +1240,23 @@
       "fault_summary_zh": "宽松任务侥幸放进，但入场标定已漂移 13.8 px（需锁机重标）",
       "initial_status": "pending_review",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": false,
           "label_zh": "入场标定",
           "value": "13.8 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "5.0 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -982,11 +1301,23 @@
       "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，偏出分格托盘",
       "initial_status": "intercepted",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": false,
           "label_zh": "入场标定",
           "value": "13.8 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "5.0 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1031,11 +1362,23 @@
       "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，卡在孔边缘插不进去",
       "initial_status": "intercepted",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": false,
           "label_zh": "入场标定",
           "value": "13.8 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "5.0 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1080,11 +1423,23 @@
       "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，卡在孔边缘插不进去",
       "initial_status": "intercepted",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": false,
           "label_zh": "入场标定",
           "value": "13.8 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "5.0 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1129,11 +1484,23 @@
       "fault_summary_zh": "采集员未等降落即松爪，回放结果：放偏掉出托盘",
       "initial_status": "intercepted",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 24.1°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "6.1 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1178,11 +1545,23 @@
       "fault_summary_zh": "采集员未等降落即松爪，回放结果：偏出收纳盒边缘",
       "initial_status": "intercepted",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "6.1 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1227,11 +1606,23 @@
       "fault_summary_zh": "轨迹急动度峰值 915.5 m/s³ 超出平稳阈值 (60.0)",
       "initial_status": "pending_review",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "6.1 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": false,
@@ -1273,14 +1664,26 @@
       "replay_label_zh": "顺滑插入圆孔",
       "attribution": "operator",
       "attribution_zh": "视野遮挡异常",
-      "fault_summary_zh": "顶部广角 RGB 被遮挡 72.9%，关键帧无法用于训练",
+      "fault_summary_zh": "顶部广角 RGB 被遮挡 72.9%，关键帧不可用于训练",
       "initial_status": "pending_review",
       "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
         "calib": {
           "pass": true,
           "label_zh": "入场标定",
           "value": "0.38 px",
           "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "6.1 ms",
+          "threshold": "≤ 15.0 ms"
         },
         "smoothness": {
           "pass": true,
@@ -1303,6 +1706,372 @@
       },
       "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_cam_occluded_collect.mp4",
       "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_cam_occluded_replay.mp4"
+    },
+    {
+      "sample_id": "S-25",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "sync_drift",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 200.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "时钟同步漂移",
+      "fault_summary_zh": "RGB 与磁编时间偏移 68.0 ms（门槛 ≤ 15 ms），回放时开合动作滞后：夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": false,
+          "label_zh": "时间同步",
+          "value": "68.0 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_sync_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_sync_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-26",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "sync_drift",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 151.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "时钟同步漂移",
+      "fault_summary_zh": "RGB 与磁编时间偏移 68.0 ms（门槛 ≤ 15 ms），回放时开合动作滞后：夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 26.4°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": false,
+          "label_zh": "时间同步",
+          "value": "68.0 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_sync_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_sync_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-27",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "sync_drift",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 180.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "时钟同步漂移",
+      "fault_summary_zh": "RGB 与磁编时间偏移 68.0 ms（门槛 ≤ 15 ms），回放时开合动作滞后：夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": true,
+          "label_zh": "铰链行程",
+          "value": "跨度 27.5°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": false,
+          "label_zh": "时间同步",
+          "value": "68.0 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_sync_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_sync_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-28",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "stuck_encoder",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 200.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "铰链磁编卡滞",
+      "fault_summary_zh": "铰链编码器全程读数冻结（行程跨度仅 0.0°），导致夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": false,
+          "label_zh": "铰链行程",
+          "value": "跨度 0.0°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.8 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_stuck_encoder_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_stuck_encoder_replay.mp4"
+    },
+    {
+      "sample_id": "S-29",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "stuck_encoder",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 200.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "铰链磁编卡滞",
+      "fault_summary_zh": "铰链编码器全程读数冻结（行程跨度仅 0.0°），导致夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": false,
+          "label_zh": "铰链行程",
+          "value": "跨度 0.0°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.8 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_stuck_encoder_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_stuck_encoder_replay.mp4"
+    },
+    {
+      "sample_id": "S-30",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-04",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "stuck_encoder",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 151.0,
+      "replay_label_zh": "夹空未抓起",
+      "attribution": "pipeline",
+      "attribution_zh": "铰链磁编卡滞",
+      "fault_summary_zh": "铰链编码器全程读数冻结（行程跨度仅 0.0°），导致夹空未抓起",
+      "initial_status": "intercepted",
+      "checks": {
+        "encoder": {
+          "pass": false,
+          "label_zh": "铰链行程",
+          "value": "跨度 0.0°",
+          "threshold": "≥ 8.0° 无冻结"
+        },
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.35 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "sync": {
+          "pass": true,
+          "label_zh": "时间同步",
+          "value": "4.8 ms",
+          "threshold": "≤ 15.0 ms"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "夹空未抓起",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_stuck_encoder_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_stuck_encoder_replay.mp4"
     }
   ],
   "preview_png": "E:\\umi-gripper-lab\\outputs\\media\\pilot_tasks_preview.png"

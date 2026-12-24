@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UMI-Gripper-Lab · 手持数采质检与供应商验收工作台</title>
+  <title>UMI-Gripper-Lab · 3D 交互与全链路质检验收系统</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="nav">
     <a class="brand" href="#top" id="brandHome">UMI-Gripper-Lab</a>
     <nav class="nav-views" aria-label="主视图切换">
-      <button class="view-btn active" type="button" data-view="workbench">供应商验收工作台</button>
-      <button class="view-btn" type="button" data-view="lab">底层物理仿真沙盘</button>
+      <button class="view-btn active" type="button" data-view="workbench">全链路验收工作台</button>
+      <button class="view-btn" type="button" data-view="viewer3d">3D 交互夹爪沙盘</button>
+      <button class="view-btn" type="button" data-view="lab">标定与容错证据</button>
       <button class="view-btn" type="button" data-view="prd">一页纸 PRD</button>
       <button id="themeBtn" class="theme-btn" type="button" aria-label="切换明暗主题">
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -22,36 +23,42 @@
   </header>
 
   <main id="top" class="container">
-    <!-- ==================== VIEW 1: 供应商验收工作台（默认首页） ==================== -->
+    <!-- ==================== VIEW 1: 全链路验收工作台（默认首页） ==================== -->
     <div id="view-workbench" class="view-panel active">
       <section class="hero">
         <div class="hero-top">
           <div>
-            <h1>手持数采 · 质检与供应商验收工作台</h1>
+            <h1>手持数采 · 全链路质检与问题闭环系统</h1>
             <p class="lead">
-              帮数据运营和供应商管理在<strong>试采当天</strong>就分清：这批废片到底是<strong>设备标定歪了（必须锁机停采重标）</strong>，还是<strong>采集员操作失误（单条打回重采即可）</strong>。所有 24 条样本、4 个任务（含 3D 复用物体）和双视角视频均由 <strong>MuJoCo 真实物理引擎</strong>跑出。
+              覆盖<strong>「组装与机构自检 → 标定与时钟同步 → 现场试采 → 交叉归因 → 复核结算」</strong> 5 大环节、6 项自动门禁。帮运营在问题发生当天就分清是<strong>硬件标定歪了</strong>、<strong>固件时钟/编码器坏了</strong>，还是<strong>采集员操作失误</strong>，并直接派发可执行修复工单完成解锁闭环。
             </p>
           </div>
           <div class="hero-actions">
-            <button id="resetDemoBtn" class="btn-ghost" type="button">重置演示状态</button>
+            <button id="jump3dBtn" class="btn-primary-soft" type="button">打开 3D 交互夹爪 →</button>
+            <button id="exportCsvBtn" class="btn-ghost" type="button">导出结算表 CSV</button>
+            <button id="exportJsonBtn" class="btn-ghost" type="button">导出 JSON</button>
+            <button id="resetDemoBtn" class="btn-ghost" type="button">重置演示</button>
           </div>
         </div>
         <div class="stat-strip" id="wbStats"></div>
       </section>
 
       <section class="section">
-        <div class="sec-head">
-          <div>
-            <h2>异常归因警报中心</h2>
-            <p class="sec-desc">系统自动交叉比对「设备维度 vs 采集员维度」异常率，避免把硬件漂移误判成采集员水平差、或拿健康设备错停整组产线。</p>
-          </div>
-        </div>
+        <h2>全链路 5 环节问题定位与解决手册</h2>
+        <p class="sec-desc">点击任意环节卡片，展开该环节常见故障与标准解决方法，并自动筛选下方对应异常样本。</p>
+        <div class="stage-strip" id="stageStrip"></div>
+        <div class="stage-detail" id="stageDetail" hidden></div>
+      </section>
+
+      <section class="section">
+        <h2>根因归因警报与修复工单</h2>
+        <p class="sec-desc">系统自动按设备、链路固件、采集员三路交叉归因。既支持一键锁机/隔离/打回，也支持打开修复工单 SOP 逐项勾选复验后恢复上线。</p>
         <div class="alert-grid" id="alertCards"></div>
       </section>
 
       <section class="section">
         <h2>多维度健康度汇总</h2>
-        <p class="sec-desc">点击任意设备、供应商或采集员卡片，自动筛选下方试采样本列表。</p>
+        <p class="sec-desc">点击任意设备、供应商或采集员卡片，联动筛选下方 30 条试采样本。</p>
         <div class="tab-bar" id="groupTabs">
           <button class="tab-btn active" type="button" data-group="device">按设备看</button>
           <button class="tab-btn" type="button" data-group="supplier">按供应商组看</button>
@@ -64,7 +71,7 @@
         <div class="sec-head">
           <div>
             <h2>试采样本明细（点击任意行弹出复核抽屉）</h2>
-            <p class="sec-desc" id="filterHint">当前显示全部 24 条试采样本</p>
+            <p class="sec-desc" id="filterHint">当前显示全部 30 条试采样本</p>
           </div>
           <button id="clearFilterBtn" class="btn-ghost" type="button" style="display:none;">清除筛选</button>
         </div>
@@ -74,7 +81,7 @@
           <button class="tab-btn" type="button" data-status="auto_pass">自动放行</button>
           <button class="tab-btn" type="button" data-status="pending_review">待复核</button>
           <button class="tab-btn" type="button" data-status="intercepted">已拦截</button>
-          <button class="tab-btn" type="button" data-status="device_locked">已锁机待重标</button>
+          <button class="tab-btn" type="button" data-status="device_locked">已锁机/隔离</button>
           <button class="tab-btn" type="button" data-status="rejected">已打回重采</button>
           <button class="tab-btn" type="button" data-status="manual_pass">人工放行</button>
         </div>
@@ -86,7 +93,7 @@
                 <th>任务（难度）</th>
                 <th>供应商 / 设备</th>
                 <th>采集员</th>
-                <th>4 项自动体检</th>
+                <th>6 项全链路体检</th>
                 <th>系统归因</th>
                 <th>当前状态</th>
                 <th class="num">操作</th>
@@ -98,23 +105,91 @@
       </section>
     </div>
 
-    <!-- ==================== VIEW 2: 底层物理仿真沙盘（原有 4 步） ==================== -->
+    <!-- ==================== VIEW 2: 3D 交互夹爪沙盘 ==================== -->
+    <div id="view-viewer3d" class="view-panel">
+      <section class="hero">
+        <h1>3D 交互夹爪沙盘：亲手拖着看、掰开合、调装歪</h1>
+        <p class="lead">
+          直接加载 9 个蓝白 UMI-F3 水密 3D 零件网格。<strong>鼠标拖拽 360° 旋转 · 滚轮缩放 · 点击任意零件看组装排查点</strong>；拖动右侧滑块实时观察视觉仓装歪如何顺着 <code>126.5 mm</code> 杠杆臂把指尖甩偏。
+        </p>
+      </section>
+
+      <section class="section viewer3d-layout">
+        <div class="viewer3d-stage-wrap">
+          <div id="viewer3dMount" class="viewer3d-mount" aria-label="蓝白 UMI-F3 3D 交互画布"></div>
+          <div class="viewer3d-presets">
+            <button class="tab-btn active" type="button" data-preset="hero">3/4 主视角</button>
+            <button class="tab-btn" type="button" data-preset="side">侧面杠杆臂</button>
+            <button class="tab-btn" type="button" data-preset="top">俯视开合</button>
+            <button class="tab-btn" type="button" data-preset="front">正视三目</button>
+            <button class="tab-btn" type="button" id="toggleModeBtn">切换：机械臂法兰形态</button>
+          </div>
+          <div class="part-inspector" id="partInspector">
+            <div class="pi-tag">点击任意 3D 零件查看说明与排查建议</div>
+            <div class="pi-title">倒 Y 形三目视觉仓</div>
+            <div class="pi-desc">珍珠白多面切面仓体，内置顶部广角 RGB 与双路 SLAM 模组。</div>
+            <div class="pi-check">排查点：确认底座 4 颗锁紧螺丝无松动，磕碰后必须复拍 16 张棋盘格重标。</div>
+          </div>
+        </div>
+
+        <aside class="viewer3d-controls">
+          <div class="ctrl-card">
+            <div class="ctrl-card-head">
+              <span>1. 剪刀开合角（0° ~ 130°）</span>
+              <strong id="lblOpenDeg">28°</strong>
+            </div>
+            <input id="slOpenDeg" type="range" min="0" max="130" value="28" step="1" />
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="btnAutoOpen" class="btn-ghost" type="button">自动演示开合</button>
+              <button id="btnReset3d" class="btn-ghost" type="button">一键复位</button>
+            </div>
+          </div>
+
+          <div class="ctrl-card">
+            <div class="ctrl-card-head">
+              <span>2. 零件爆炸拆解（9 个水密件）</span>
+              <strong id="lblExplode">0%</strong>
+            </div>
+            <input id="slExplode" type="range" min="0" max="100" value="0" step="1" />
+            <p class="ctrl-tip">拉大后直接点任意蓝色/白色零件，查看它在全链路里的组装排查要点。</p>
+          </div>
+
+          <div class="ctrl-card">
+            <div class="ctrl-card-head">
+              <span>3. 模拟视觉仓装歪演练</span>
+              <span class="pill INFO" id="lblTipShift">甩尾 0.0 mm</span>
+            </div>
+            <div class="sub-slider">
+              <div class="ctrl-card-head"><span>平移偏移</span><strong id="lblErrTx">0.0 mm</strong></div>
+              <input id="slErrTx" type="range" min="0" max="12" value="0" step="0.5" />
+            </div>
+            <div class="sub-slider">
+              <div class="ctrl-card-head"><span>角度倾斜</span><strong id="lblErrTilt">0.0°</strong></div>
+              <input id="slErrTilt" type="range" min="-5" max="5" value="0" step="0.5" />
+            </div>
+            <p class="ctrl-tip">绿球 = 理想指尖，红球 = 视觉仓装歪后实际甩偏位置，黄线 = 126.5 mm 杠杆臂。</p>
+            <div class="live-pred-grid" id="livePredGrid"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: 标定与容错证据 ==================== -->
     <div id="view-lab" class="view-panel">
       <section class="hero">
-        <h1>底层物理仿真沙盘：规则不是拍脑袋写的</h1>
+        <h1>物理标定与容错证据</h1>
         <p class="lead">
-          这里完整保留了参考奥比 UMI F-3 蓝白铰链夹爪从 <strong>3D 建模 → 棋盘格标定 → 手指采集 → 6 档装歪回放</strong> 的真实物理验证过程，用来给工作台的每一条质检阈值提供硬证据。
+          工作台的每一条自动门禁阈值都来自 MuJoCo 真实物理仿真基线，而不是拍脑袋估算。
         </p>
         <div class="stat-strip" id="statStrip"></div>
       </section>
 
       <section id="step1" class="section">
-        <h2>第一步：蓝白配色 3D 重建 UMI-F3 铰链手持夹爪</h2>
-        <p class="sec-desc">取消笨重握把，改用后置圆柱铰链剪刀臂（最大开合 130°）+ 腕下魔术贴指套（左拇指 / 右食中指）。一共 9 个封闭水密零件，顶部视觉仓到指尖有 <strong>126.5 mm 杠杆臂</strong>——上面歪一点、下面偏很多。</p>
+        <h2>第一步：蓝白 UMI-F3 零件图与任务抽检</h2>
         <div class="tab-bar" id="cadTabs">
           <button class="tab-btn active" type="button" data-cad="assembled">装配多视角（含顶部 RGB 视野）</button>
           <button class="tab-btn" type="button" data-cad="exploded">9 零件爆炸拆解图</button>
-          <button class="tab-btn" type="button" data-cad="pilot_preview">新增 3D 物体与异常抽检图</button>
+          <button class="tab-btn" type="button" data-cad="pilot_preview">4 任务与异常关键帧抽检图</button>
         </div>
         <figure class="figure-frame">
           <img id="cadImg" src="assets/gripper_assembled.png" alt="UMI 手持夹爪 3D 装配图" />
@@ -124,7 +199,7 @@
             <thead>
               <tr>
                 <th>零件名称</th>
-                <th>干什么用的</th>
+                <th>作用说明</th>
                 <th class="num">尺寸 (mm)</th>
                 <th>是否水密</th>
               </tr>
@@ -135,8 +210,7 @@
       </section>
 
       <section id="step2" class="section">
-        <h2>第二步：真拍棋盘格，把“视觉仓装歪了多少”算出来</h2>
-        <p class="sec-desc">在模拟器里让夹爪绕着桌上的黑白棋盘格摆出 16 个不同姿势，用顶部广角 RGB 相机真拍照片，再交给 OpenCV 识别角点、算出相机和视觉仓 SLAM 基准之间的准确关系。</p>
+        <h2>第二步：真拍 16 张棋盘格，解算视觉仓装歪偏差</h2>
         <figure class="figure-frame">
           <img src="assets/calibration_compare.png" alt="标定前后棋盘格角点投影对比" />
         </figure>
@@ -150,8 +224,7 @@
       </section>
 
       <section id="step3" class="section">
-        <h2>第三步：模拟手指操控夹爪做采集</h2>
-        <p class="sec-desc">对比宽松任务（抓水杯放托盘）和高精密任务（圆销插孔，3 mm 间隙）。左画面是第三视角，右画面是顶部广角 RGB 相机真正录到的视角。</p>
+        <h2>第三步：手指操控双视角采集视频</h2>
         <div class="tab-bar" id="collectTabs">
           <button class="tab-btn active" type="button" data-task="cup_pick_place">抓水杯放托盘</button>
           <button class="tab-btn" type="button" data-task="peg_in_hole">圆销插孔（3 mm 间隙）</button>
@@ -160,8 +233,7 @@
       </section>
 
       <section id="step4" class="section">
-        <h2>第四步：挂机械臂回放——装歪多少会翻车？</h2>
-        <p class="sec-desc">把刚才录下的轨迹换到后置蓝白机械臂腕部法兰上回放，切换 6 档误差亲眼看“稳稳成功”是怎么变成“卡在孔边缘插不进去”的。</p>
+        <h2>第四步：机械臂回放与 6 档误差容错红绿尺</h2>
         <div class="control-row">
           <div class="control-group">
             <span class="ctrl-label">选择任务：</span>
@@ -176,9 +248,7 @@
           </div>
         </div>
         <div class="demo-stage" id="replayStage"></div>
-
-        <h3 style="margin:30px 0 10px;font-size:18px;">一眼看懂：两种任务的标定容错“红绿灯尺”</h3>
-        <figure class="figure-frame">
+        <figure class="figure-frame" style="margin-top:20px;">
           <img src="assets/tolerance_ruler.png" alt="两种任务的标定误差容错红绿灯图" />
         </figure>
         <div class="table-wrap">
@@ -197,67 +267,67 @@
       </section>
     </div>
 
-    <!-- ==================== VIEW 3: 一页纸 PRD ==================== -->
+    <!-- ==================== VIEW 4: 一页纸 PRD ==================== -->
     <div id="view-prd" class="view-panel">
       <section class="hero">
         <h1>一页纸产品需求摘要（PRD）</h1>
-        <p class="lead">完整版文档见仓库内的 <code>docs/PRD.md</code>，3 分钟演示讲稿与高频追问见 <code>docs/INTERVIEW_PITCH.md</code>。</p>
+        <p class="lead">完整文档见仓库内的 <code>docs/PRD.md</code>，3 分钟演示讲稿与追问见 <code>docs/INTERVIEW_PITCH.md</code>。</p>
       </section>
 
       <section class="section">
-        <h2>1. 核心痛点：为什么不能等训练翻车才查数采质量？</h2>
-        <div class="notes-grid">
-          <article class="note-item">
-            <h3>装歪 2° 会被“简单任务”掩盖</h3>
-            <p>顶部视觉仓到指尖有 126.5 mm 杠杆臂，装歪 2° 指尖甩偏 4.2 mm。在抓水杯这种宽松任务上照样“能放进”，但一上精密插孔就 100% 失败。</p>
-          </article>
-          <article class="note-item">
-            <h3>错把设备故障当采集员问题</h3>
-            <p>没有交叉归因时，运营容易只打回单个视频、甚至责备采集员，却放任歪掉的设备继续每天采 200 条废片，白白烧结算费。</p>
-          </article>
-          <article class="note-item">
-            <h3>人工全量看片根本盯不过来</h3>
-            <p>靠 4 项轻量自动门禁把正常样本直接放行，只把真正有风险的样本推入右侧抽屉给运营 30 秒复核。</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2>2. 异常归因规则矩阵（核心设计）</h2>
+        <h2>1. 全链路 6 项自动门禁（从硬件到结算）</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>触发条件</th>
+                <th>所属环节</th>
+                <th>门禁名称</th>
+                <th>通过门槛</th>
+                <th>拦住什么问题</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1. 组装机构</td><td><strong>铰链行程校验</strong></td><td>开合跨度 ≥ 8.0°</td><td>磁编卡滞、读数冻结导致夹空未抓起</td></tr>
+              <tr><td>2. 标定同步</td><td><strong>入场棋盘格标定</strong></td><td>重投影 ≤ 1.0 px</td><td>视觉仓磕歪引发 126.5 mm 杠杆甩尾</td></tr>
+              <tr><td>2. 标定同步</td><td><strong>多传感器时间同步</strong></td><td>偏移 ≤ 15.0 ms</td><td>RGB 与编码器时间戳错位导致动作滞后</td></tr>
+              <tr><td>3. 现场试采</td><td><strong>动作平滑度</strong></td><td>急动度 ≤ 60.0 m/s³</td><td>新手手抖急甩导致物体滑脱晃飞</td></tr>
+              <tr><td>3. 现场试采</td><td><strong>视野无遮挡</strong></td><td>遮挡率 &lt; 20%</td><td>手掌/袖口误遮顶部广角 RGB 关键帧</td></tr>
+              <tr><td>4. 回放验证</td><td><strong>机械臂物理回放</strong></td><td>回放任务成功</td><td>提前松爪、撞隔板、卡孔边缘等真实失败</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>2. 三路交叉归因与闭环工单</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
                 <th>归因类别</th>
-                <th>处置动作</th>
-                <th>为什么这么定</th>
+                <th>判定规则</th>
+                <th>系统处置</th>
+                <th>闭环恢复条件</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>入场棋盘格重投影误差 <strong>&gt; 1.0 px</strong>，或跨 ≥2 名熟手在同设备失败率 ≥50%</td>
-                <td><span class="pill FAIL">设备系统性故障</span></td>
-                <td><strong>一键锁机停采并重标</strong></td>
-                <td>系统性误差会污染该设备后续全部数据，止损优先级最高（单机单日可止损 200 条 ≈ ¥1,600）</td>
+                <td><span class="pill FAIL">设备标定故障</span></td>
+                <td>标定 &gt; 1.0 px 或跨 ≥2 熟手同机失败率 ≥50%</td>
+                <td>一键锁机停采 + 建重标工单</td>
+                <td>勾选 4 步 SOP 且复标 ≤1.0 px 后解锁</td>
               </tr>
               <tr>
-                <td>设备标定正常（≤ 1.0 px），单名采集员出现 ≥2 条急加速/提前松爪/遮挡</td>
+                <td><span class="pill PIPE">固件/链路异常</span></td>
+                <td>标定正常，但时钟偏移 &gt;15 ms 或磁编卡滞</td>
+                <td>一键隔离批次 + 建固件/线束工单</td>
+                <td>勾选 4 步 SOP 且磁编/同步复验通过后解锁</td>
+              </tr>
+              <tr>
                 <td><span class="pill WARN">采集员操作异常</span></td>
-                <td><strong>批量打回重采 + 培训</strong></td>
-                <td>同机熟手同事通过率高，证明硬件没坏，只需针对性纠偏新手操作，不能错停整组设备</td>
-              </tr>
-              <tr>
-                <td>单条样本仅 1 项弱告警（如偶尔轻微遮挡）</td>
-                <td><span class="pill INFO">待人工复核</span></td>
-                <td><strong>抽屉看双视角视频改判</strong></td>
-                <td>保留人工兜底权，避免规则误杀导致有效数据浪费和供应商结算纠纷</td>
-              </tr>
-              <tr>
-                <td>标定 ≤1.0 px、急动度 ≤60 m/s³、遮挡 &lt;20%、回放通过</td>
-                <td><span class="pill PASS">正常合格</span></td>
-                <td><strong>自动放行入库结算</strong></td>
-                <td>解放人力，让运营只盯住异常尾部</td>
+                <td>设备健康，仅单名采集员多次松爪/手抖/遮挡</td>
+                <td>批量打回重采 + 推纠偏清单</td>
+                <td>完成 4 步实操纠偏复训后结案</td>
               </tr>
             </tbody>
           </table>
@@ -265,16 +335,16 @@
       </section>
 
       <section class="section">
-        <h2>3. 人工复核状态机</h2>
+        <h2>3. 闭环状态机</h2>
         <div class="state-flow">
           <div class="state-box">试采上传</div>
           <span class="state-arrow">→</span>
-          <div class="state-box">4 项自动体检</div>
+          <div class="state-box">6 项自动门禁</div>
           <span class="state-arrow">→</span>
           <div class="state-branch">
-            <div><span class="pill PASS">自动放行</span> → 结算入库</div>
-            <div><span class="pill WARN">待复核</span> → 抽屉看片改判（放行 / 打回 / 标待修）</div>
-            <div><span class="pill FAIL">已拦截</span> → 设备锁机重标 / 单条打回重采</div>
+            <div><span class="pill PASS">自动放行</span> → 导出结算账单</div>
+            <div><span class="pill WARN">待复核</span> → 抽屉看双视角视频改判</div>
+            <div><span class="pill FAIL">已锁机 / 隔离</span> → 修复工单 SOP 勾选复验 → 解锁恢复上线</div>
           </div>
         </div>
       </section>
@@ -289,21 +359,40 @@
         <div class="drawer-id" id="drSampleId">S-01</div>
         <h3 id="drTitle">抓水杯放托盘</h3>
       </div>
-      <button id="drawerCloseBtn" class="btn-ghost" type="button" aria-label="关闭抽屉">关闭 ×</button>
+      <button id="drawerCloseBtn" class="btn-ghost" type="button">关闭 ×</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-foot">
       <button id="btnManualPass" class="act-btn pass" type="button">确认放行</button>
       <button id="btnManualReject" class="act-btn warn" type="button">打回重采</button>
-      <button id="btnManualLock" class="act-btn fail" type="button">标记设备待修</button>
+      <button id="btnManualLock" class="act-btn fail" type="button">锁机/标待修</button>
     </div>
   </aside>
 
+  <!-- 修复工单 SOP 弹窗 -->
+  <div id="sopBackdrop" class="drawer-backdrop" hidden></div>
+  <section id="sopModal" class="modal" aria-label="修复工单 SOP" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-id" id="sopAlertId">ALT-DEV-UMI-F3-03</div>
+        <h3 id="sopTitle">修复工单</h3>
+      </div>
+      <button id="sopCloseBtn" class="btn-ghost" type="button">关闭 ×</button>
+    </div>
+    <div class="modal-body" id="sopBody"></div>
+    <div class="drawer-foot">
+      <button id="sopUnlockBtn" class="act-btn pass" type="button" disabled>请先勾选全部排查步骤</button>
+    </div>
+  </section>
+
   <footer class="footer">
-    <span>UMI-Gripper-Lab · 手持数采质检与供应商验收工作台（trimesh + MuJoCo 4.2 + OpenCV）</span>
+    <span>UMI-Gripper-Lab · 3D 交互与全链路质检验收系统（Three.js + trimesh + MuJoCo 4.2 + OpenCV）</span>
   </footer>
 
+  <script src="vendor/three.min.js"></script>
+  <script src="gripper_3d.js"></script>
   <script src="data.js"></script>
+  <script src="viewer3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

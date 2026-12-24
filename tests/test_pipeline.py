@@ -68,22 +68,36 @@ def test_task_objects_and_pilot_batch_attribution() -> None:
         assert m.is_watertight, f"Task object not watertight: {fname}"
 
     pilot = json.loads((ROOT / "outputs" / "pilot_batch.json").read_text(encoding="utf-8"))
-    assert pilot["total_samples"] == 24
+    assert pilot["total_samples"] == 30
     samples = pilot["samples"]
     assert sum(1 for s in samples if s["initial_status"] == "auto_pass") == 15
+    assert len(pilot["pipeline_stages"]) == 5
 
-    # Attribution must cleanly isolate UMI-F3-03 as device fault and OP-B2 as operator fault
+    # All 6 checks must exist on every sample
+    for s in samples:
+        for k in ("encoder", "calib", "sync", "smoothness", "vision", "replay"):
+            assert k in s["checks"], f"Missing check {k} on {s['sample_id']}"
+
+    # Attribution must cleanly isolate UMI-F3-03 (device), UMI-F3-04 (pipeline), and OP-B2 (operator)
     alerts = pilot["alerts"]
     dev_alerts = [a for a in alerts if a["type"] == "device" and a["target_id"] == "UMI-F3-03"]
+    pipe_alerts = [a for a in alerts if a["type"] == "pipeline" and a["target_id"] == "UMI-F3-04"]
     op_alerts = [a for a in alerts if a["type"] == "operator" and a["target_id"] == "OP-B2"]
     assert len(dev_alerts) == 1
+    assert len(pipe_alerts) == 1
     assert len(op_alerts) == 1
-    assert len(alerts) == 2
+    assert len(alerts) == 3
+    for a in alerts:
+        assert len(a["sop_steps"]) == 4
 
-    # Check web pilot videos exist
+    # Check web pilot videos & 3D assets exist
     for s in samples:
         assert (ROOT / "web" / "assets" / "pilot" / Path(s["collect_mp4"]).name).exists()
         assert (ROOT / "web" / "assets" / "pilot" / Path(s["replay_mp4"]).name).exists()
+    assert (ROOT / "web" / "vendor" / "three.min.js").exists()
+    assert (ROOT / "web" / "gripper_3d.js").exists()
+    assert (ROOT / "web" / "viewer3d.js").exists()
+    assert (ROOT / ".github" / "workflows" / "pages.yml").exists()
 
     assert (ROOT / "docs" / "PRD.md").exists()
     assert (ROOT / "docs" / "INTERVIEW_PITCH.md").exists()
