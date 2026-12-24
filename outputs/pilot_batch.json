@@ -1,0 +1,1309 @@
+{
+  "batch_id": "PILOT-202612-01",
+  "batch_name_zh": "UMI-F3 蓝白夹爪供应商试采验收批",
+  "unit_price_yuan": 8.0,
+  "daily_device_quota": 200,
+  "total_samples": 24,
+  "unique_video_clips": 24,
+  "video_bundle_mb": 2.75,
+  "suppliers": {
+    "SUP-A": {
+      "name_zh": "华东 A 组",
+      "region_zh": "华东试采点"
+    },
+    "SUP-B": {
+      "name_zh": "华南 B 组",
+      "region_zh": "华南试采点"
+    }
+  },
+  "devices": {
+    "UMI-F3-01": {
+      "device_id": "UMI-F3-01",
+      "supplier_id": "SUP-A",
+      "calib_reproj_px": 0.31,
+      "tx_mm": 0.0,
+      "rot_y_deg": 0.0,
+      "calib_status_zh": "入场标定正常"
+    },
+    "UMI-F3-02": {
+      "device_id": "UMI-F3-02",
+      "supplier_id": "SUP-B",
+      "calib_reproj_px": 0.38,
+      "tx_mm": 0.0,
+      "rot_y_deg": 0.0,
+      "calib_status_zh": "入场标定正常"
+    },
+    "UMI-F3-03": {
+      "device_id": "UMI-F3-03",
+      "supplier_id": "SUP-A",
+      "calib_reproj_px": 13.8,
+      "tx_mm": 5.0,
+      "rot_y_deg": -2.0,
+      "calib_status_zh": "视觉仓磕歪 (+5mm / -2°)"
+    }
+  },
+  "operators": {
+    "OP-A1": {
+      "name_zh": "陈工",
+      "supplier_id": "SUP-A",
+      "level_zh": "熟手"
+    },
+    "OP-A2": {
+      "name_zh": "林工",
+      "supplier_id": "SUP-A",
+      "level_zh": "熟手"
+    },
+    "OP-B1": {
+      "name_zh": "周工",
+      "supplier_id": "SUP-B",
+      "level_zh": "熟手"
+    },
+    "OP-B2": {
+      "name_zh": "李工",
+      "supplier_id": "SUP-B",
+      "level_zh": "新手"
+    }
+  },
+  "tasks": {
+    "cup_pick_place": {
+      "name_zh": "抓水杯放托盘",
+      "level_zh": "宽松",
+      "clearance_zh": "宽裕 (>20 mm)"
+    },
+    "bottle_to_bin": {
+      "name_zh": "水瓶入收纳盒",
+      "level_zh": "中等",
+      "clearance_zh": "适中 (~15 mm)"
+    },
+    "block_to_tray": {
+      "name_zh": "物料块入分格",
+      "level_zh": "中偏严",
+      "clearance_zh": "含隔板 (~12 mm)"
+    },
+    "peg_in_hole": {
+      "name_zh": "圆销插孔",
+      "level_zh": "高精密",
+      "clearance_zh": "极窄 (3 mm)"
+    }
+  },
+  "alerts": [
+    {
+      "alert_id": "ALT-DEV-UMI-F3-03",
+      "level": "critical",
+      "type": "device",
+      "target_id": "UMI-F3-03",
+      "target_name": "UMI-F3-03（华东 A 组）",
+      "title": "设备系统性故障：UMI-F3-03 视觉仓标定漂移（13.8 px）",
+      "reason": "跨 2 名熟手采集员（陈工, 林工）全部触发标定红灯，且精密插孔任务 100% 卡死；连带简单任务也存在系统性偏移。",
+      "action_label": "一键锁机停采并重标",
+      "action_type": "lock_device",
+      "affected_sample_ids": [
+        "S-16",
+        "S-17",
+        "S-18",
+        "S-19",
+        "S-20"
+      ],
+      "estimated_saved_clips": 200,
+      "estimated_saved_yuan": 1600
+    },
+    {
+      "alert_id": "ALT-OP-OP-B2",
+      "level": "warning",
+      "type": "operator",
+      "target_id": "OP-B2",
+      "target_name": "李工（OP-B2 · 新手）",
+      "title": "采集员操作异常：李工 出现 4 条人为失误",
+      "reason": "同一台健康设备在熟手同事手里全部通过，仅 李工 出现「提前松爪摔物 / 手抖急加速 / 遮挡顶部镜头」问题，属于偶发操作规范问题，无需停机。",
+      "action_label": "一键批量打回重采",
+      "action_type": "reject_operator",
+      "affected_sample_ids": [
+        "S-21",
+        "S-22",
+        "S-23",
+        "S-24"
+      ],
+      "estimated_saved_clips": 4,
+      "estimated_saved_yuan": 32
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "S-01",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准放进托盘",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准放进托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-02",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 10.4,
+      "replay_label_zh": "稳稳放进收纳盒",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "稳稳放进收纳盒",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-03",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准落入左格",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准落入左格",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-04",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 2.3,
+      "replay_label_zh": "顺滑插入圆孔",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "顺滑插入圆孔",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-05",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准放进托盘",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准放进托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-06",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 10.4,
+      "replay_label_zh": "稳稳放进收纳盒",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "稳稳放进收纳盒",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-07",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准落入左格",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准落入左格",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-08",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-01",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 2.3,
+      "replay_label_zh": "顺滑插入圆孔",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.31 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "顺滑插入圆孔",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-09",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准放进托盘",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准放进托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-10",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 10.4,
+      "replay_label_zh": "稳稳放进收纳盒",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "稳稳放进收纳盒",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-11",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准落入左格",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准落入左格",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-12",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 2.3,
+      "replay_label_zh": "顺滑插入圆孔",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 2.3 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "顺滑插入圆孔",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-13",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "normal",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准放进托盘",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准放进托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-14",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "normal",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 10.4,
+      "replay_label_zh": "稳稳放进收纳盒",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 10.4 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "稳稳放进收纳盒",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-15",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B1",
+      "operator_zh": "周工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "normal",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 1.2,
+      "replay_label_zh": "精准落入左格",
+      "attribution": "none",
+      "attribution_zh": "正常合格",
+      "fault_summary_zh": "4 项自动体检全绿（目标偏差 1.2 mm）",
+      "initial_status": "auto_pass",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准落入左格",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_normal_replay.mp4"
+    },
+    {
+      "sample_id": "S-16",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-03",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "device_drift",
+      "duration_s": 4.64,
+      "effective_tip_shift_mm": 9.2,
+      "target_error_mm": 10.5,
+      "replay_label_zh": "精准放进托盘",
+      "attribution": "device",
+      "attribution_zh": "设备标定漂移",
+      "fault_summary_zh": "宽松任务侥幸放进，但入场标定已漂移 13.8 px（需锁机重标）",
+      "initial_status": "pending_review",
+      "checks": {
+        "calib": {
+          "pass": false,
+          "label_zh": "入场标定",
+          "value": "13.8 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "28.2 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "精准放进托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_device_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_device_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-17",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-03",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "device_drift",
+      "duration_s": 4.34,
+      "effective_tip_shift_mm": 9.2,
+      "target_error_mm": 12.8,
+      "replay_label_zh": "稳稳放进收纳盒",
+      "attribution": "device",
+      "attribution_zh": "设备标定漂移",
+      "fault_summary_zh": "宽松任务侥幸放进，但入场标定已漂移 13.8 px（需锁机重标）",
+      "initial_status": "pending_review",
+      "checks": {
+        "calib": {
+          "pass": false,
+          "label_zh": "入场标定",
+          "value": "13.8 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "32.4 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "稳稳放进收纳盒",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_device_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_device_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-18",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-03",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "device_drift",
+      "duration_s": 4.08,
+      "effective_tip_shift_mm": 9.2,
+      "target_error_mm": 16.1,
+      "replay_label_zh": "偏出分格托盘",
+      "attribution": "device",
+      "attribution_zh": "设备标定漂移",
+      "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，偏出分格托盘",
+      "initial_status": "intercepted",
+      "checks": {
+        "calib": {
+          "pass": false,
+          "label_zh": "入场标定",
+          "value": "13.8 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "38.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "偏出分格托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_device_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_device_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-19",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-03",
+      "operator_id": "OP-A1",
+      "operator_zh": "陈工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "device_drift",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 9.2,
+      "target_error_mm": 13.7,
+      "replay_label_zh": "卡在孔边缘插不进去",
+      "attribution": "device",
+      "attribution_zh": "设备标定漂移",
+      "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，卡在孔边缘插不进去",
+      "initial_status": "intercepted",
+      "checks": {
+        "calib": {
+          "pass": false,
+          "label_zh": "入场标定",
+          "value": "13.8 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "卡在孔边缘插不进去",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_device_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_device_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-20",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-A",
+      "supplier_zh": "华东 A 组",
+      "device_id": "UMI-F3-03",
+      "operator_id": "OP-A2",
+      "operator_zh": "林工",
+      "operator_level_zh": "熟手",
+      "fault_mode": "device_drift",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 9.2,
+      "target_error_mm": 13.7,
+      "replay_label_zh": "卡在孔边缘插不进去",
+      "attribution": "device",
+      "attribution_zh": "设备标定漂移",
+      "fault_summary_zh": "视觉仓歪 -2°/+5mm 导致指尖甩尾 9.2 mm，卡在孔边缘插不进去",
+      "initial_status": "intercepted",
+      "checks": {
+        "calib": {
+          "pass": false,
+          "label_zh": "入场标定",
+          "value": "13.8 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 3.8%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "卡在孔边缘插不进去",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_device_drift_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_device_drift_replay.mp4"
+    },
+    {
+      "sample_id": "S-21",
+      "task_id": "cup_pick_place",
+      "task_zh": "抓水杯放托盘",
+      "difficulty_zh": "宽松",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "early_release",
+      "duration_s": 4.14,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 112.7,
+      "replay_label_zh": "放偏掉出托盘",
+      "attribution": "operator",
+      "attribution_zh": "提前松爪/失误",
+      "fault_summary_zh": "采集员未等降落即松爪，回放结果：放偏掉出托盘",
+      "initial_status": "intercepted",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "46.8 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.7%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "放偏掉出托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_early_release_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\cup_pick_place_early_release_replay.mp4"
+    },
+    {
+      "sample_id": "S-22",
+      "task_id": "bottle_to_bin",
+      "task_zh": "水瓶入收纳盒",
+      "difficulty_zh": "中等",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "early_release",
+      "duration_s": 3.94,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 93.5,
+      "replay_label_zh": "偏出收纳盒边缘",
+      "attribution": "operator",
+      "attribution_zh": "提前松爪/失误",
+      "fault_summary_zh": "采集员未等降落即松爪，回放结果：偏出收纳盒边缘",
+      "initial_status": "intercepted",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "48.0 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "偏出收纳盒边缘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_early_release_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\bottle_to_bin_early_release_replay.mp4"
+    },
+    {
+      "sample_id": "S-23",
+      "task_id": "block_to_tray",
+      "task_zh": "物料块入分格",
+      "difficulty_zh": "中偏严",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "motion_jerk",
+      "duration_s": 3.22,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 19.3,
+      "replay_label_zh": "偏出分格托盘",
+      "attribution": "operator",
+      "attribution_zh": "手抖急加速",
+      "fault_summary_zh": "轨迹急动度峰值 915.5 m/s³ 超出平稳阈值 (60.0)",
+      "initial_status": "pending_review",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": false,
+          "label_zh": "动作平滑度",
+          "value": "915.5 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": true,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 2.3%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": false,
+          "label_zh": "机械臂回放",
+          "value": "偏出分格托盘",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_motion_jerk_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\block_to_tray_motion_jerk_replay.mp4"
+    },
+    {
+      "sample_id": "S-24",
+      "task_id": "peg_in_hole",
+      "task_zh": "圆销插孔",
+      "difficulty_zh": "高精密",
+      "supplier_id": "SUP-B",
+      "supplier_zh": "华南 B 组",
+      "device_id": "UMI-F3-02",
+      "operator_id": "OP-B2",
+      "operator_zh": "李工",
+      "operator_level_zh": "新手",
+      "fault_mode": "cam_occluded",
+      "duration_s": 5.38,
+      "effective_tip_shift_mm": 0.0,
+      "target_error_mm": 2.3,
+      "replay_label_zh": "顺滑插入圆孔",
+      "attribution": "operator",
+      "attribution_zh": "视野遮挡异常",
+      "fault_summary_zh": "顶部广角 RGB 被遮挡 72.9%，关键帧无法用于训练",
+      "initial_status": "pending_review",
+      "checks": {
+        "calib": {
+          "pass": true,
+          "label_zh": "入场标定",
+          "value": "0.38 px",
+          "threshold": "≤ 1.0 px"
+        },
+        "smoothness": {
+          "pass": true,
+          "label_zh": "动作平滑度",
+          "value": "24.6 m/s³",
+          "threshold": "≤ 60.0 m/s³"
+        },
+        "vision": {
+          "pass": false,
+          "label_zh": "视野无遮挡",
+          "value": "遮挡 72.9%",
+          "threshold": "< 20%"
+        },
+        "replay": {
+          "pass": true,
+          "label_zh": "机械臂回放",
+          "value": "顺滑插入圆孔",
+          "threshold": "回放成功"
+        }
+      },
+      "collect_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_cam_occluded_collect.mp4",
+      "replay_mp4": "E:\\umi-gripper-lab\\outputs\\media\\pilot\\peg_in_hole_cam_occluded_replay.mp4"
+    }
+  ],
+  "preview_png": "E:\\umi-gripper-lab\\outputs\\media\\pilot_tasks_preview.png"
+}

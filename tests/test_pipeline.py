@@ -54,5 +54,37 @@ def test_web_bundle_assets_exist() -> None:
         "calibration_compare.png",
         "calibration_poses_grid.png",
         "tolerance_ruler.png",
+        "pilot_tasks_preview.png",
     ):
         assert (web_dir / "assets" / img).exists(), f"Missing web asset: {img}"
+
+
+def test_task_objects_and_pilot_batch_attribution() -> None:
+    obj_dir = ROOT / "assets" / "task_objects"
+    for fname in ("sculta_bottle_cap.obj", "sculta_crate_bin.obj", "sculta_box.obj", "sculta_divided_tray.obj"):
+        p = obj_dir / fname
+        assert p.exists(), f"Missing reused task object: {p}"
+        m = trimesh.load(str(p), force="mesh", process=True)
+        assert m.is_watertight, f"Task object not watertight: {fname}"
+
+    pilot = json.loads((ROOT / "outputs" / "pilot_batch.json").read_text(encoding="utf-8"))
+    assert pilot["total_samples"] == 24
+    samples = pilot["samples"]
+    assert sum(1 for s in samples if s["initial_status"] == "auto_pass") == 15
+
+    # Attribution must cleanly isolate UMI-F3-03 as device fault and OP-B2 as operator fault
+    alerts = pilot["alerts"]
+    dev_alerts = [a for a in alerts if a["type"] == "device" and a["target_id"] == "UMI-F3-03"]
+    op_alerts = [a for a in alerts if a["type"] == "operator" and a["target_id"] == "OP-B2"]
+    assert len(dev_alerts) == 1
+    assert len(op_alerts) == 1
+    assert len(alerts) == 2
+
+    # Check web pilot videos exist
+    for s in samples:
+        assert (ROOT / "web" / "assets" / "pilot" / Path(s["collect_mp4"]).name).exists()
+        assert (ROOT / "web" / "assets" / "pilot" / Path(s["replay_mp4"]).name).exists()
+
+    assert (ROOT / "docs" / "PRD.md").exists()
+    assert (ROOT / "docs" / "INTERVIEW_PITCH.md").exists()
+

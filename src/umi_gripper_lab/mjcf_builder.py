@@ -15,6 +15,7 @@ from .cad_gripper import (
 )
 
 PARTS_DIR = ROOT / "assets" / "gripper_parts"
+TASK_OBJECTS_DIR = ROOT / "assets" / "task_objects"
 
 # Task physical constants shared across collect & replay
 CUP_START_XY = (-0.10, 0.0)
@@ -29,6 +30,18 @@ PEG_R = 0.010            # 20 mm OD
 PEG_HEIGHT = 0.078       # 78 mm tall
 SOCKET_INNER_R = 0.013   # 26 mm ID (3.0 mm radial clearance!)
 SOCKET_HEIGHT = 0.044    # 44 mm deep block
+
+BOTTLE_START_XY = (-0.10, 0.0)
+BIN_XY = (0.10, 0.0)
+BOTTLE_SCALE = 0.72      # 44.6 mm OD x 97.2 mm tall
+BOTTLE_R = 0.0223
+BOTTLE_HEIGHT = 0.0972
+
+BLOCK_START_XY = (-0.10, 0.0)
+DTRAY_XY = (0.10, 0.0)
+BLOCK_SCALE = 0.50       # 35 x 35 x 35 mm cube (fits cleanly inside 3-slot tray cell)
+BLOCK_HALF = 0.0175
+DTRAY_SLOT_XY = (0.051, 0.0)   # left cell center inside 3-compartment tray (world XY)
 
 
 def _xml_esc(p: str | Path) -> str:
@@ -77,7 +90,11 @@ def _gripper_assets_xml(parts_dir: Path, robot_mode: bool) -> str:
     return f"{materials}\n{meshes}"
 
 
-def _gripper_body_xml(robot_mode: bool, init_pos: tuple[float, float, float]) -> str:
+def _gripper_body_xml(
+    robot_mode: bool,
+    init_pos: tuple[float, float, float],
+    occlude_cam: bool = False,
+) -> str:
     cam_attr = camera_pos_xyaxes(
         np.array(GRIPPER_GEOM.cam_local),
         np.array(GRIPPER_GEOM.cam_lookat_local),
@@ -105,6 +122,12 @@ def _gripper_body_xml(robot_mode: bool, init_pos: tuple[float, float, float]) ->
     dimples_l = _dimple_xml(-1, "sim_")
     dimples_r = _dimple_xml(+1, "sim_")
     optics_xml = _optics_decor_xml("sim_")
+    occlude_xml = ""
+    if occlude_cam:
+        # Realistic gloved palm / sleeve blocking ~50% of the top fisheye RGB view
+        occlude_xml = """
+      <geom name="cam_occluder_main" type="box" pos="0.012 0.038 -0.056" euler="0.35 -0.10 0.25" size="0.040 0.030 0.004" rgba="0.10 0.12 0.16 1" contype="0" conaffinity="0"/>
+      <geom name="cam_occluder_side" type="sphere" pos="-0.004 0.046 -0.050" size="0.018" rgba="0.14 0.16 0.20 1" contype="0" conaffinity="0"/>"""
 
     # Hinge-local fingertip collision pad covers inner face at |x| = 0.0020 (z_rel = -0.092..-0.132)
     return f"""
@@ -118,6 +141,7 @@ def _gripper_body_xml(robot_mode: bool, init_pos: tuple[float, float, float]) ->
       <geom name="vis_optics" type="mesh" mesh="part_camera_optics" material="slate" contype="0" conaffinity="0"/>
       <geom name="vis_hub" type="mesh" mesh="part_hinge_hub" material="slate" contype="0" conaffinity="0"/>
 {optics_xml}
+{occlude_xml}
 {flange_xml}
       <site name="slam_site" pos="{sx:.5f} {sy:.5f} {sz:.5f}" size="0.004" rgba="0.10 0.88 0.45 0"/>
       <site name="tcp_site" pos="{tx:.5f} {ty:.5f} {tz:.5f}" size="0.004" rgba="0.95 0.24 0.24 0"/>
@@ -228,6 +252,48 @@ def _peg_in_hole_xml(pos_xy: tuple[float, float]) -> str:
     </body>"""
 
 
+def _bottle_to_bin_xml(pos_xy: tuple[float, float]) -> str:
+    px, py = pos_xy
+    bx, by = BIN_XY
+    return f"""
+    <body name="bottle_obj" pos="{px:.4f} {py:.4f} 0.0005">
+      <freejoint name="bottle_free"/>
+      <inertial pos="0 0 {BOTTLE_HEIGHT*0.48:.4f}" mass="0.11" diaginertia="0.00014 0.00014 0.00004"/>
+      <geom name="bottle_vis" type="mesh" mesh="obj_bottle" rgba="0.16 0.68 0.72 1" contype="0" conaffinity="0"/>
+      <geom name="bottle_col" type="cylinder" pos="0 0 {BOTTLE_HEIGHT*0.44:.4f}" size="{BOTTLE_R*0.86:.4f} {BOTTLE_HEIGHT*0.44:.4f}" rgba="0.16 0.68 0.72 0" friction="2.4 0.05 0.010" condim="6"/>
+    </body>
+    <body name="crate_bin" pos="{bx:.4f} {by:.4f} 0.0">
+      <geom name="bin_vis" type="mesh" mesh="obj_crate" rgba="0.86 0.56 0.24 1" contype="0" conaffinity="0"/>
+      <geom name="bin_floor" type="box" pos="0 0 0.004" size="0.072 0.052 0.004" rgba="0.86 0.56 0.24 0" friction="1.4 0.01 0.0005"/>
+      <geom name="bin_xp" type="box" pos="0.068 0 0.037" size="0.004 0.052 0.037" rgba="0.86 0.56 0.24 0"/>
+      <geom name="bin_xn" type="box" pos="-0.068 0 0.037" size="0.004 0.052 0.037" rgba="0.86 0.56 0.24 0"/>
+      <geom name="bin_yp" type="box" pos="0 0.048 0.037" size="0.072 0.004 0.037" rgba="0.86 0.56 0.24 0"/>
+      <geom name="bin_yn" type="box" pos="0 -0.048 0.037" size="0.072 0.004 0.037" rgba="0.86 0.56 0.24 0"/>
+    </body>"""
+
+
+def _block_to_tray_xml(pos_xy: tuple[float, float]) -> str:
+    px, py = pos_xy
+    tx, ty = DTRAY_XY
+    return f"""
+    <body name="block_obj" pos="{px:.4f} {py:.4f} 0.0005">
+      <freejoint name="block_free"/>
+      <inertial pos="0 0 {BLOCK_HALF:.4f}" mass="0.08" diaginertia="0.00005 0.00005 0.00005"/>
+      <geom name="block_vis" type="mesh" mesh="obj_block" rgba="0.92 0.42 0.36 1" contype="0" conaffinity="0"/>
+      <geom name="block_col" type="box" pos="0 0 {BLOCK_HALF:.4f}" size="{BLOCK_HALF:.4f} {BLOCK_HALF:.4f} {BLOCK_HALF:.4f}" rgba="0.92 0.42 0.36 0" friction="2.5 0.06 0.012" condim="6"/>
+    </body>
+    <body name="divided_tray" pos="{tx:.4f} {ty:.4f} 0.0">
+      <geom name="dtray_vis" type="mesh" mesh="obj_dtray" rgba="0.30 0.62 0.48 1" contype="0" conaffinity="0"/>
+      <geom name="dtray_floor" type="box" pos="0 0 0.003" size="0.078 0.054 0.003" rgba="0.30 0.62 0.48 0" friction="1.4 0.01 0.0005"/>
+      <geom name="dtray_xp" type="box" pos="0.074 0 0.017" size="0.004 0.054 0.017" rgba="0.30 0.62 0.48 0"/>
+      <geom name="dtray_xn" type="box" pos="-0.074 0 0.017" size="0.004 0.054 0.017" rgba="0.30 0.62 0.48 0"/>
+      <geom name="dtray_yp" type="box" pos="0 0.050 0.017" size="0.078 0.004 0.017" rgba="0.30 0.62 0.48 0"/>
+      <geom name="dtray_yn" type="box" pos="0 -0.050 0.017" size="0.078 0.004 0.017" rgba="0.30 0.62 0.48 0"/>
+      <geom name="dtray_div_l" type="box" pos="-0.0245 0 0.017" size="0.0025 0.050 0.017" rgba="0.30 0.62 0.48 0"/>
+      <geom name="dtray_div_r" type="box" pos="0.0245 0 0.017" size="0.0025 0.050 0.017" rgba="0.30 0.62 0.48 0"/>
+    </body>"""
+
+
 def build_calibration_scene_xml(
     chessboard_png: str | Path,
     parts_dir: str | Path = PARTS_DIR,
@@ -279,15 +345,31 @@ def build_task_scene_xml(
     robot_mode: bool = False,
     parts_dir: str | Path = PARTS_DIR,
     init_pos: tuple[float, float, float] = (0.0, 0.0, 0.24),
+    occlude_cam: bool = False,
 ) -> str:
-    """Build MuJoCo manipulation scene for cup_pick_place or peg_in_hole."""
+    """Build MuJoCo manipulation scene for cup, peg, bottle_to_bin, or block_to_tray."""
     pdir = Path(parts_dir)
+    extra_assets = ""
     if task_name == "cup_pick_place":
         task_xml = _hollow_cup_xml(CUP_START_XY)
         ext_cam = camera_pos_xyaxes(np.array([0.0, 0.44, 0.25]), np.array([0.0, 0.0, 0.08]), up=np.array([0.0, 0.0, 1.0]))
     elif task_name == "peg_in_hole":
         task_xml = _peg_in_hole_xml(PEG_START_XY)
         ext_cam = camera_pos_xyaxes(np.array([0.0, 0.39, 0.21]), np.array([0.0, 0.0, 0.06]), up=np.array([0.0, 0.0, 1.0]))
+    elif task_name == "bottle_to_bin":
+        extra_assets = (
+            f'    <mesh name="obj_bottle" file="{_xml_esc(TASK_OBJECTS_DIR / "sculta_bottle_cap.obj")}" scale="{BOTTLE_SCALE} {BOTTLE_SCALE} {BOTTLE_SCALE}"/>\n'
+            f'    <mesh name="obj_crate" file="{_xml_esc(TASK_OBJECTS_DIR / "sculta_crate_bin.obj")}"/>'
+        )
+        task_xml = _bottle_to_bin_xml(BOTTLE_START_XY)
+        ext_cam = camera_pos_xyaxes(np.array([0.0, 0.46, 0.26]), np.array([0.0, 0.0, 0.08]), up=np.array([0.0, 0.0, 1.0]))
+    elif task_name == "block_to_tray":
+        extra_assets = (
+            f'    <mesh name="obj_block" file="{_xml_esc(TASK_OBJECTS_DIR / "sculta_box.obj")}" scale="{BLOCK_SCALE} {BLOCK_SCALE} {BLOCK_SCALE}"/>\n'
+            f'    <mesh name="obj_dtray" file="{_xml_esc(TASK_OBJECTS_DIR / "sculta_divided_tray.obj")}"/>'
+        )
+        task_xml = _block_to_tray_xml(BLOCK_START_XY)
+        ext_cam = camera_pos_xyaxes(np.array([0.0, 0.44, 0.25]), np.array([0.0, 0.0, 0.06]), up=np.array([0.0, 0.0, 1.0]))
     else:
         raise ValueError(f"Unknown task: {task_name}")
 
@@ -303,13 +385,14 @@ def build_task_scene_xml(
     <texture name="table_grid" type="2d" builtin="checker" rgb1="0.54 0.60 0.69" rgb2="0.48 0.54 0.63" width="128" height="128"/>
     <material name="table_mat" texture="table_grid" texrepeat="12 12" roughness="0.88"/>
 {_gripper_assets_xml(pdir, robot_mode=robot_mode)}
+{extra_assets}
   </asset>
   <worldbody>
     <light pos="0.5 0.6 1.2" dir="-0.4 -0.5 -1.0" diffuse="0.55 0.55 0.57"/>
     <light pos="-0.5 -0.4 0.9" dir="0.4 0.4 -0.8" diffuse="0.26 0.28 0.32"/>
     <geom name="table" type="plane" size="2 2 0.01" material="table_mat" friction="1.2 0.01 0.0005"/>
     <camera name="ext_cam" {ext_cam} fovy="44"/>
-{_gripper_body_xml(robot_mode=robot_mode, init_pos=init_pos)}
+{_gripper_body_xml(robot_mode=robot_mode, init_pos=init_pos, occlude_cam=occlude_cam)}
 {task_xml}
   </worldbody>
   <equality>

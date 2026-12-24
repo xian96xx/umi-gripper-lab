@@ -12,8 +12,12 @@ from scipy.spatial.transform import Rotation as R
 
 from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
 from .mjcf_builder import (
+    BIN_XY,
+    BLOCK_START_XY,
+    BOTTLE_START_XY,
     CUP_START_XY,
     CUP_TRAY_XY,
+    DTRAY_SLOT_XY,
     PEG_START_XY,
     SOCKET_HEIGHT,
     SOCKET_XY,
@@ -66,6 +70,38 @@ def _task_waypoints(task_name: str) -> list[tuple[np.ndarray, float, float]]:
             (np.array([hx, hy, 0.064]), open_rad, 0.45),
             (np.array([hx, hy, 0.155]), open_rad, 0.55),
         ]
+    elif task_name == "bottle_to_bin":
+        sx, sy = BOTTLE_START_XY
+        bx, by = BIN_XY
+        grasp_z = 0.048
+        open_rad = 0.36
+        close_rad = 0.12    # squeezes firmly onto ~38 mm OD bottle collision cylinder
+        return [
+            (np.array([sx, sy, 0.175]), open_rad, 0.35),
+            (np.array([sx, sy, grasp_z]), open_rad, 0.65),
+            (np.array([sx, sy, grasp_z]), close_rad, 0.45),
+            (np.array([sx, sy, 0.175]), close_rad, 0.65),
+            (np.array([bx, by, 0.175]), close_rad, 0.80),
+            (np.array([bx, by, 0.072]), close_rad, 0.60),
+            (np.array([bx, by, 0.072]), open_rad, 0.40),
+            (np.array([bx, by, 0.175]), open_rad, 0.45),
+        ]
+    elif task_name == "block_to_tray":
+        sx, sy = BLOCK_START_XY
+        tx, ty = DTRAY_SLOT_XY
+        grasp_z = 0.022
+        open_rad = 0.34
+        close_rad = 0.11    # squeezes firmly onto 35 mm cube
+        return [
+            (np.array([sx, sy, 0.155]), open_rad, 0.35),
+            (np.array([sx, sy, grasp_z]), open_rad, 0.60),
+            (np.array([sx, sy, grasp_z]), close_rad, 0.45),
+            (np.array([sx, sy, 0.140]), close_rad, 0.55),
+            (np.array([tx, ty, 0.140]), close_rad, 0.75),
+            (np.array([tx, ty, 0.038]), close_rad, 0.55),
+            (np.array([tx, ty, 0.038]), open_rad, 0.40),
+            (np.array([tx, ty, 0.155]), open_rad, 0.45),
+        ]
     raise ValueError(f"Unknown task: {task_name}")
 
 
@@ -91,6 +127,61 @@ def _eval_task_outcome(task_name: str, model: mujoco.MjModel, data: mujoco.MjDat
             label = "夹空未抓起"
         else:
             label = "放偏掉出托盘"
+        return {
+            "success": success,
+            "label_zh": label,
+            "target_error_mm": round(dist_xy_mm, 1),
+            "obj_tilt_deg": round(tilt_deg, 1),
+            "obj_final_pos": [round(float(v), 4) for v in pos],
+        }
+    elif task_name == "bottle_to_bin":
+        bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "bottle_obj")
+        pos = data.xpos[bid].copy()
+        mat = data.xmat[bid].reshape(3, 3)
+        tilt_deg = float(np.degrees(np.arccos(np.clip(mat[2, 2], -1.0, 1.0))))
+        bx, by = BIN_XY
+        dist_xy_mm = float(np.hypot(pos[0] - bx, pos[1] - by) * 1000.0)
+        in_bin = (abs(pos[0] - bx) < 0.062) and (abs(pos[1] - by) < 0.044)
+        upright = tilt_deg < 28.0
+        sx, sy = BOTTLE_START_XY
+        moved_mm = float(np.hypot(pos[0] - sx, pos[1] - sy) * 1000.0)
+        success = bool(in_bin and upright and pos[2] < 0.04)
+        if success:
+            label = "稳稳放进收纳盒"
+        elif tilt_deg >= 35.0:
+            label = "瓶身摔倒歪斜"
+        elif moved_mm < 40.0:
+            label = "夹空未抓起"
+        else:
+            label = "偏出收纳盒边缘"
+        return {
+            "success": success,
+            "label_zh": label,
+            "target_error_mm": round(dist_xy_mm, 1),
+            "obj_tilt_deg": round(tilt_deg, 1),
+            "obj_final_pos": [round(float(v), 4) for v in pos],
+        }
+    elif task_name == "block_to_tray":
+        bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "block_obj")
+        pos = data.xpos[bid].copy()
+        mat = data.xmat[bid].reshape(3, 3)
+        tilt_deg = float(np.degrees(np.arccos(np.clip(mat[2, 2], -1.0, 1.0))))
+        tx, ty = DTRAY_SLOT_XY
+        dist_xy_mm = float(np.hypot(pos[0] - tx, pos[1] - ty) * 1000.0)
+        # Left compartment inside 3-cell divided tray spans x in [0.028, 0.074] -> center 0.051
+        in_slot = (0.026 < pos[0] < 0.076) and (abs(pos[1] - ty) < 0.044)
+        upright = tilt_deg < 22.0
+        sx, sy = BLOCK_START_XY
+        moved_mm = float(np.hypot(pos[0] - sx, pos[1] - sy) * 1000.0)
+        success = bool(in_slot and upright and pos[2] < 0.03)
+        if success:
+            label = "精准落入左格"
+        elif pos[0] >= 0.076 and abs(pos[1] - ty) < 0.055:
+            label = "撞到隔板掉错格"
+        elif moved_mm < 40.0:
+            label = "夹空未抓起"
+        else:
+            label = "偏出分格托盘"
         return {
             "success": success,
             "label_zh": label,
