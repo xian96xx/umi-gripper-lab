@@ -26,11 +26,11 @@
 
 ## V1.1 基础修复
 
-已完成，还没有合并到 `master`。内容见 [CHANGELOG](CHANGELOG.md)。
+已完成，2026-12-25 合并到 `master`。内容见 [CHANGELOG](CHANGELOG.md)。
 
 ## V2.0 采集方案设计
 
-已完成，在分支 `feat/v2.0-capture-designer`，还没有合并到 `master`。规则、实测结果和限制见 [模块说明](docs/modules/capture-designer.md)。
+已完成，2026-12-25 合并到 `master`。规则、实测结果和限制见 [模块说明](docs/modules/capture-designer.md)。
 
 做完之后还想补的，按价值排：
 
