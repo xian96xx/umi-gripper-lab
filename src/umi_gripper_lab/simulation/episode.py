@@ -237,10 +237,10 @@ def _scene(task: str, robot_mode: bool, init_pos, spec: EpisodeSpec):
 class _Contacts:
     """Reads pad / object / target contacts out of MuJoCo, debounced over 40 ms."""
 
-    def __init__(self, m: mujoco.MjModel, base_task: str) -> None:
+    def __init__(self, m: mujoco.MjModel, base_task: str, prefix: str = "") -> None:
         gid = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, n)  # noqa: E731
         bid = lambda n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, n)  # noqa: E731
-        self.pads = (gid("col_pl"), gid("col_pr"))
+        self.pads = (gid(f"{prefix}col_pl"), gid(f"{prefix}col_pr"))
         self.obj = bid(OBJECT_BODY[base_task])
         self.tgt = bid(TARGET_BODY[base_task])
         self.table = gid("table")

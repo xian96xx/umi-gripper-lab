@@ -43,6 +43,11 @@ def test_capture_designer_data_matches_its_sources():
     assert json.loads(raw[raw.index("{"): raw.rindex("}") + 1]) == json.loads((ROOT / "assets" / "human" / "human_model.json").read_text(encoding="utf-8")), "run: python scripts/build_human.py"
 
 
+def test_recording_rules_on_the_page_match_their_source():
+    data = json.loads((WEB / "library_data.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
+    assert data["recording_checks"] == json.loads((ROOT / "configs" / "recording_checks.json").read_text(encoding="utf-8"))
+
+
 def test_page_needs_no_network_and_carries_no_video():
     refs = re.findall(r'(?:src|href)="([^"#]+)"', HTML)
     assert not [r for r in refs if "//" in r]

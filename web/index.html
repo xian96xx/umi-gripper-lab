@@ -14,6 +14,7 @@
       <a href="#live" data-view="live">采集预览</a>
       <a href="#designer" data-view="designer">方案设计</a>
       <a href="#physics" data-view="physics">物理验证</a>
+      <a href="#viewer" data-view="viewer">数据回放</a>
       <a href="#quality" data-view="quality">质量中心</a>
       <a href="#assets" data-view="assets">3D 资产</a>
     </nav>
@@ -222,6 +223,55 @@
       </details>
     </section>
 
+    <section id="view-viewer" class="view cad rv" aria-label="数据回放" hidden>
+      <div class="cad-bar">
+        <button id="rvOpen" class="btn primary" type="button" title="也可以把文件或整个文件夹拖进来。文件只在本机读取，不上传">打开文件</button>
+        <button id="rvSample" class="btn" type="button" title="两只夹爪把水瓶放进收纳盒，中途掉过一次。由 MuJoCo 仿真生成">示例录制</button>
+        <input type="file" id="rvFiles" accept=".mp4,.mov,.m4v,.webm,.csv,.json" multiple hidden />
+        <b id="rvName"></b><span id="rvOrigin"></span><span id="rvStatus" class="dim" role="status"></span>
+        <span class="spacer"></span>
+        <button id="rvUndo" class="btn" type="button" title="Ctrl+Z" disabled>撤销</button>
+        <button id="rvRedo" class="btn" type="button" title="Ctrl+Y" disabled>重做</button>
+        <button id="rvAdd" class="btn primary" type="button" title="把这条录制和它的检查结果、标注加进数据集页面">加入数据集</button>
+        <details class="menu" id="rvExportMenu"><summary class="btn">导出</summary>
+          <div class="menu-list" id="rvExport">
+            <button type="button" data-x="html">质量报告（HTML，可打印）</button><button type="button" data-x="json">质量报告（JSON）</button><button type="button" data-x="csv">检查明细（CSV）</button>
+            <hr /><button type="button" data-x="ann">任务标注（JSON）</button><button type="button" data-x="aligned">对齐后的数据（CSV，30 Hz）</button>
+            <hr /><button type="button" data-x="reset">清除我的标注和校正</button>
+          </div></details>
+      </div>
+
+      <aside class="cad-left" id="rvStreams" aria-label="数据流"></aside>
+
+      <div class="cad-mid">
+        <div class="rv-stage">
+          <div class="rv-wall" id="rvWall" aria-label="同步播放的视频"></div>
+          <div class="rv-3d"><canvas id="rv3d" aria-label="三维轨迹。拖动旋转，按住 Shift 拖动平移，滚轮缩放"></canvas>
+            <div class="seg" id="rvCams" role="group" aria-label="视角"><button type="button" data-cam="front" aria-pressed="true">斜视</button><button type="button" data-cam="side" aria-pressed="false">侧视</button><button type="button" data-cam="top" aria-pressed="false">俯视</button></div>
+            <p class="rv-key"><b style="background:var(--hand-l)"></b>左手<b style="background:var(--hand-r)"></b>右手<b style="background:var(--bad)"></b>失败<b style="background:var(--ok)"></b>恢复</p></div>
+          <p class="rv-empty" id="rvEmpty" hidden>打开一条录制：视频、IMU、夹爪、位姿、标定和标注文件可以一起选。</p>
+          <div id="rvSay" class="cad-say" role="alert" hidden></div>
+        </div>
+      </div>
+
+      <aside class="cad-right" aria-label="检查和标注">
+        <div class="tabs" id="rvTabs" role="group" aria-label="右侧内容"><button type="button" data-tab="check" aria-pressed="true">检查</button><button type="button" data-tab="sync" aria-pressed="false">对时</button><button type="button" data-tab="label" aria-pressed="false">标注</button><button type="button" data-tab="info" aria-pressed="false">信息</button></div>
+        <div id="rvPanel"></div>
+      </aside>
+
+      <div class="cad-time" id="rvTime">
+        <div class="cad-play">
+          <button class="btn" id="rvBack" type="button" title="上一帧（左方向键，加 Shift 走 10 帧）" aria-label="上一帧">◀</button><button class="btn" id="rvPlay" type="button" title="空格键">播放</button><button class="btn" id="rvNext" type="button" title="下一帧（右方向键，加 Shift 走 10 帧）" aria-label="下一帧">▶</button>
+          <select id="rvSpeed" aria-label="播放速度"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          <span class="mono" id="rvClock"></span><b id="rvPhase"></b><span class="spacer"></span>
+          <label class="check" title="按相机位姿和标定，把记录到的手的位置画到每路画面上。对不上就说明时间或标定有问题"><input type="checkbox" id="rvOverlay" checked /> 画面上叠加轨迹</label>
+          <label class="field">曲线 <select id="rvCurveA" aria-label="第一条曲线"></select></label><select id="rvCurveB" aria-label="第二条曲线"></select>
+          <button class="btn" id="rvAll" type="button" title="滚轮缩放，Shift 加滚轮平移">显示全长</button>
+        </div>
+        <canvas id="rvTracks" aria-label="时间轴。点击跳转，拖动阶段两端调整时间，滚轮缩放"></canvas><div id="rvTip" class="cad-tip" hidden></div>
+      </div>
+    </section>
+
     <section id="view-quality" class="view" aria-label="质量中心" hidden></section>
 
     <section id="view-assets" class="view" aria-label="3D 资产" hidden>
@@ -259,6 +309,7 @@
   <script src="physics_data.js"></script>
   <script src="capture_config.js"></script>
   <script src="human_data.js"></script>
+  <script src="library_data.js"></script>
   <script src="js/core/format.js"></script>
   <script src="js/camera/clock_model.js"></script>
   <script src="js/quality/motion.js"></script>
@@ -281,6 +332,17 @@
   <script src="js/camera/analyser.js"></script>
   <script src="js/camera/report.js"></script>
   <script src="js/task/project.js"></script>
+  <script src="js/recording/table.js"></script>
+  <script src="js/recording/mp4.js"></script>
+  <script src="js/recording/align.js"></script>
+  <script src="js/recording/importer.js"></script>
+  <script src="js/recording/recording.js"></script>
+  <script src="js/recording/checks.js"></script>
+  <script src="js/recording/annotation.js"></script>
+  <script src="js/recording/report.js"></script>
+  <script src="js/recording/video_motion.js"></script>
+  <script src="js/dataset/model.js"></script>
+  <script src="js/dataset/library.js"></script>
   <script src="js/viewer/objects.js"></script>
   <script src="js/viewer/rig.js"></script>
   <script src="js/viewer/people.js"></script>
@@ -295,6 +357,9 @@
   <script src="js/viewer/designer_overlay.js"></script>
   <script src="js/viewer/room_view.js"></script>
   <script src="js/viewer/pixel_check.js"></script>
+  <script src="js/viewer/recording_scene.js"></script>
+  <script src="js/viewer/video_wall.js"></script>
+  <script src="js/viewer/tracks.js"></script>
   <script src="js/views/ui.js"></script>
   <script src="js/views/live_view.js"></script>
   <script src="js/views/physics_view.js"></script>
@@ -305,6 +370,8 @@
   <script src="js/views/designer_timeline.js"></script>
   <script src="js/views/designer_panels.js"></script>
   <script src="js/views/designer_view.js"></script>
+  <script src="js/views/viewer_panels.js"></script>
+  <script src="js/views/viewer_view.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

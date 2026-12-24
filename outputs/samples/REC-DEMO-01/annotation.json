@@ -1,0 +1,138 @@
+{
+ "schema": "edl-annotation/1",
+ "recording_id": "REC-DEMO-01",
+ "task_id": "HOM-007",
+ "annotator": "仿真程序",
+ "outcome": "recovered_success",
+ "behavior": "recovery",
+ "segments": [
+  {
+   "start_s": 0.0,
+   "end_s": 1.9,
+   "phase": "approach",
+   "hand": "left",
+   "note": ""
+  },
+  {
+   "start_s": 1.9,
+   "end_s": 2.35,
+   "phase": "grasp",
+   "hand": "left",
+   "note": ""
+  },
+  {
+   "start_s": 2.35,
+   "end_s": 9.0,
+   "phase": "hold",
+   "hand": "left",
+   "note": ""
+  },
+  {
+   "start_s": 9.0,
+   "end_s": 9.35,
+   "phase": "release",
+   "hand": "left",
+   "note": ""
+  },
+  {
+   "start_s": 9.35,
+   "end_s": 10.65,
+   "phase": "retreat",
+   "hand": "left",
+   "note": ""
+  },
+  {
+   "start_s": 0.0,
+   "end_s": 1.5,
+   "phase": "approach",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 1.5,
+   "end_s": 1.95,
+   "phase": "grasp",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 1.95,
+   "end_s": 2.6,
+   "phase": "lift",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 2.6,
+   "end_s": 3.5,
+   "phase": "retreat",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 3.5,
+   "end_s": 4.6,
+   "phase": "approach",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 4.6,
+   "end_s": 5.1,
+   "phase": "grasp",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 5.1,
+   "end_s": 5.85,
+   "phase": "lift",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 5.85,
+   "end_s": 7.15,
+   "phase": "move",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 7.15,
+   "end_s": 8.0,
+   "phase": "place",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 8.0,
+   "end_s": 8.4,
+   "phase": "release",
+   "hand": "right",
+   "note": ""
+  },
+  {
+   "start_s": 8.4,
+   "end_s": 10.65,
+   "phase": "retreat",
+   "hand": "right",
+   "note": ""
+  }
+ ],
+ "events": [
+  {
+   "t_s": 2.57,
+   "class": "failure",
+   "type": "drop",
+   "hand": "right",
+   "note": "瓶子离桌约 29 mm 时滑落"
+  },
+  {
+   "t_s": 4.97,
+   "class": "recovery",
+   "type": "regrasp",
+   "hand": "right",
+   "note": "重新对准后抓起"
+  }
+ ]
+}

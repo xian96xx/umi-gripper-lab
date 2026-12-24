@@ -1,0 +1,93 @@
+{
+ "note_zh": "生成时放进去的问题，只用来核对页面的检查结果，不参与导入。",
+ "offsets_ms": {
+  "right_wrist": 120.0,
+  "imu": -45.0
+ },
+ "exo_dropped_s": [6.0, 6.45],
+ "imu_right_lost_s": [7.6, 7.9],
+ "duration_s": 10.652,
+ "frames": {
+  "ego": 319,
+  "exo": 305,
+  "left_wrist": 319,
+  "right_wrist": 319
+ },
+ "events": [
+  {
+   "t": 1.83,
+   "event": "contact"
+  },
+  {
+   "t": 1.83,
+   "event": "grasp"
+  },
+  {
+   "t": 2.15,
+   "event": "lift"
+  },
+  {
+   "t": 2.52,
+   "event": "release"
+  },
+  {
+   "t": 2.57,
+   "event": "drop",
+   "fall_mm": 28.6
+  },
+  {
+   "t": 2.57,
+   "event": "stabilize"
+  },
+  {
+   "t": 4.95,
+   "event": "retry",
+   "n": 1
+  },
+  {
+   "t": 4.95,
+   "event": "contact"
+  },
+  {
+   "t": 4.97,
+   "event": "grasp"
+  },
+  {
+   "t": 5.25,
+   "event": "lift"
+  },
+  {
+   "t": 6.08,
+   "event": "move"
+  },
+  {
+   "t": 8.18,
+   "event": "release"
+  },
+  {
+   "t": 8.21,
+   "event": "stabilize"
+  },
+  {
+   "t": 8.6,
+   "event": "recovery",
+   "retries": 1
+  },
+  {
+   "t": 8.6,
+   "event": "success"
+  }
+ ],
+ "summary": {
+  "phase": "success",
+  "done": true,
+  "recovered": true,
+  "attempts": 2,
+  "misses": 0,
+  "drops": 1,
+  "slips": 0,
+  "collisions": 0,
+  "retries": 1,
+  "max_lift_mm": 138.2
+ }
+}

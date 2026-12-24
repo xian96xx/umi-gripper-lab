@@ -1,0 +1,67 @@
+{
+ "schema": "edl-recording/1",
+ "recording_id": "REC-DEMO-01",
+ "origin": "Synthetic",
+ "task_id": "HOM-007",
+ "task_zh": "双手把水瓶放进收纳盒",
+ "scene_id": "HOM-KITCHEN",
+ "location_id": "LOC-SIM",
+ "operator_id": "OP-SIM",
+ "device_id": "UMI-SIM-01",
+ "duration_s": 10.65,
+ "reference": "ee_pose",
+ "files": [
+  {
+   "file": "ego.mp4",
+   "kind": "video",
+   "role": "ego",
+   "clock": "cam-ego"
+  },
+  {
+   "file": "exo.mp4",
+   "kind": "video",
+   "role": "exo",
+   "clock": "cam-exo"
+  },
+  {
+   "file": "left_wrist.mp4",
+   "kind": "video",
+   "role": "left_wrist",
+   "clock": "cam-left_wrist"
+  },
+  {
+   "file": "right_wrist.mp4",
+   "kind": "video",
+   "role": "right_wrist",
+   "clock": "cam-right_wrist"
+  },
+  {
+   "file": "imu.csv",
+   "kind": "imu",
+   "clock": "imu"
+  },
+  {
+   "file": "gripper_state.csv",
+   "kind": "gripper",
+   "clock": "umi"
+  },
+  {
+   "file": "ee_pose.csv",
+   "kind": "ee_pose",
+   "clock": "umi"
+  },
+  {
+   "file": "camera_pose.csv",
+   "kind": "camera_pose",
+   "clock": "umi"
+  },
+  {
+   "file": "calibration.json",
+   "kind": "calibration"
+  },
+  {
+   "file": "annotation.json",
+   "kind": "annotation"
+  }
+ ]
+}
