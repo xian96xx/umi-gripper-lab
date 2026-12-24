@@ -30,7 +30,7 @@
       "label_zh": "倒 Y 形三目视觉仓",
       "role": "Pearl-white faceted pod (top RGB + dual SLAM)",
       "frame": "base",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_sensor_pod.obj",
+      "obj_path": "assets/gripper_parts/part_sensor_pod.obj",
       "rgba": [
         0.93,
         0.95,
@@ -50,7 +50,7 @@
       "label_zh": "三目阶梯镜头环",
       "role": "Stepped anodized bezels for 1 RGB + 2 SLAM",
       "frame": "base",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_camera_optics.obj",
+      "obj_path": "assets/gripper_parts/part_camera_optics.obj",
       "rgba": [
         0.22,
         0.27,
@@ -70,7 +70,7 @@
       "label_zh": "后置圆柱铰链轴座",
       "role": "Chamfered Ø28 mm pivot barrel (up to 130°)",
       "frame": "base",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_hinge_hub.obj",
+      "obj_path": "assets/gripper_parts/part_hinge_hub.obj",
       "rgba": [
         0.22,
         0.27,
@@ -90,7 +90,7 @@
       "label_zh": "左剪刀式夹爪臂",
       "role": "Chamfered pearl-white tapered arm (thumb side)",
       "frame": "left_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_jaw_left.obj",
+      "obj_path": "assets/gripper_parts/part_jaw_left.obj",
       "rgba": [
         0.93,
         0.95,
@@ -110,7 +110,7 @@
       "label_zh": "右剪刀式夹爪臂",
       "role": "Chamfered pearl-white tapered arm (index/mid)",
       "frame": "right_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_jaw_right.obj",
+      "obj_path": "assets/gripper_parts/part_jaw_right.obj",
       "rgba": [
         0.93,
         0.95,
@@ -130,7 +130,7 @@
       "label_zh": "左蓝色弧面触觉指垫",
       "role": "Cobalt-blue curved perforated contact pad",
       "frame": "left_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_left.obj",
+      "obj_path": "assets/gripper_parts/part_pad_left.obj",
       "rgba": [
         0.14,
         0.44,
@@ -150,7 +150,7 @@
       "label_zh": "右蓝色弧面触觉指垫",
       "role": "Cobalt-blue curved perforated contact pad",
       "frame": "right_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_pad_right.obj",
+      "obj_path": "assets/gripper_parts/part_pad_right.obj",
       "rgba": [
         0.14,
         0.44,
@@ -170,7 +170,7 @@
       "label_zh": "左拇指魔术贴指套",
       "role": "Under-arm bracket + compact navy thumb loop",
       "frame": "left_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_strap_left.obj",
+      "obj_path": "assets/gripper_parts/part_strap_left.obj",
       "rgba": [
         0.11,
         0.19,
@@ -190,7 +190,7 @@
       "label_zh": "右食中指魔术贴指套",
       "role": "Under-arm bracket + wide navy finger loop",
       "frame": "right_hinge",
-      "obj_path": "E:\\umi-gripper-lab\\assets\\gripper_parts\\part_strap_right.obj",
+      "obj_path": "assets/gripper_parts/part_strap_right.obj",
       "rgba": [
         0.11,
         0.19,

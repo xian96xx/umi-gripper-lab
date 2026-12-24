@@ -1,0 +1,39 @@
+# 许可证清单
+
+版本和许可证读自本机已安装的包，核对日期 2026-12-24。
+
+## 运行时用到的包
+
+| 包 | 核对的版本 | 许可证 | 用途 |
+|---|---|---|---|
+| mujoco | 4.2.0 | Apache-2.0 | 物理仿真和渲染 |
+| numpy | 2.4.6 | BSD-3-Clause，另含 0BSD、MIT、Zlib、CC0-1.0 部分 | 数值计算 |
+| scipy | 1.16.0 | BSD | 旋转、滤波、统计检验 |
+| opencv-python-headless | 4.11.0.86 | Apache-2.0 | 棋盘格检测和标定 |
+| trimesh | 5.2.6 | MIT | 生成和检查网格 |
+| pillow | 11.3.0 | MIT-CMU | 图片标注 |
+| imageio | 2.39.0 | BSD-2-Clause | 写视频 |
+| av | 16.0.1 | BSD-3-Clause | 视频编码 |
+| pytest（只用于测试） | 8.4.2 | MIT | 测试 |
+
+安装 `mujoco` 时还会带上四个包：mujoco-core（Apache-2.0）、glfw（MIT）、pyopengl（BSD-3-Clause）和 mujoco-studio。最后一个本机没有装，许可证没有核对。
+
+`av` 的安装包里带有 FFmpeg 和 x264 的二进制文件，它们的许可证没有核对。本仓库不分发这些文件，只在本机用来生成视频。
+
+## 随仓库分发的代码
+
+| 文件 | 来源 | 许可证 |
+|---|---|---|
+| `web/vendor/three.min.js` | three.js r146 | MIT，文件头保留了版权声明 |
+
+## 模型和图片
+
+| 文件 | 来源 | 状态 |
+|---|---|---|
+| `assets/gripper_parts/*.obj` | 由本仓库的 `cad_gripper.py` 生成 | 自有。外形参考了 Orbbec UMI F-3 的公开图片，不是官方模型 |
+| `assets/task_objects/sculta_*.obj`，12 个 | 文件头写着 `Exported by sculta-core 0.4` | **来源和许可证待确认** |
+| `outputs/media/` | 由本仓库的脚本渲染 | 自有，其中部分旧文件没有重新生成 |
+
+## 仓库自身
+
+仓库还没有 `LICENSE` 文件。没有许可证时，别人可以看，但不能合法地使用、修改或再分发。

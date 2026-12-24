@@ -3,10 +3,11 @@
   "n_samples": 270,
   "duration_s": 5.38,
   "video_frames": 135,
-  "demo_npz": "E:\\umi-gripper-lab\\outputs\\demos\\peg_in_hole_demo.npz",
-  "sync_mp4": "E:\\umi-gripper-lab\\outputs\\media\\peg_in_hole_collect_sync.mp4",
+  "demo_npz": "outputs/demos/peg_in_hole_demo.npz",
+  "sync_mp4": "outputs/media/peg_in_hole_collect_sync.mp4",
   "outcome": {
     "success": true,
+    "in_target_xy": true,
     "label_zh": "顺滑插入圆孔",
     "target_error_mm": 0.1,
     "obj_tilt_deg": 0.1,

@@ -1,0 +1,24 @@
+{
+  "config_id": "delivery-orders",
+  "version": "1.1.0",
+  "note_zh": "客户、价格和要求均为虚构，只用来演示同一条数据在不同订单下的去向。",
+  "origin": "Synthetic",
+  "default_order_id": "ORD-STD",
+  "orders": [
+    {
+      "order_id": "ORD-STD", "name_zh": "标准示范集", "customer_zh": "虚构客户 甲",
+      "use_zh": "训练抓放策略，只收一次做对的示范",
+      "technical": ["pass"], "outcomes": ["success"], "behaviors": ["standard_demo"], "unit_price_yuan": 8.0
+    },
+    {
+      "order_id": "ORD-REC", "name_zh": "恢复与纠正集", "customer_zh": "虚构客户 乙",
+      "use_zh": "训练失手后如何补救、走错后如何纠正",
+      "technical": ["pass"], "outcomes": ["recovered_success", "success"], "behaviors": ["recovery", "correction"], "unit_price_yuan": 14.0
+    },
+    {
+      "order_id": "ORD-FAIL", "name_zh": "失败案例集", "customer_zh": "虚构客户 丙",
+      "use_zh": "训练失败检测和奖励模型",
+      "technical": ["pass"], "outcomes": ["failure", "partial"], "behaviors": ["failure_case", "exploration"], "unit_price_yuan": 5.0
+    }
+  ]
+}

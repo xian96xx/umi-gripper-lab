@@ -8,9 +8,11 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import trimesh
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[2]
+from .media import load_font
+from .paths import ROOT, to_repo_path
+
 
 
 @dataclass(frozen=True)
@@ -583,21 +585,6 @@ def _build_finger_strap(side: int) -> trimesh.Trimesh:
     return _merge_parts([lug, loop, buckle])
 
 
-def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for cand in (
-        r"C:\Windows\Fonts\msyhbd.ttc",
-        r"C:\Windows\Fonts\msyh.ttc",
-        r"C:\Windows\Fonts\arialbd.ttf",
-        r"C:\Windows\Fonts\consola.ttf",
-    ):
-        if Path(cand).exists():
-            try:
-                return ImageFont.truetype(cand, size=size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
-
-
 def camera_pos_xyaxes(eye: np.ndarray, target: np.ndarray, up: np.ndarray | None = None) -> str:
     if up is None:
         up = np.array([0.0, 1.0, 0.0], dtype=np.float64)
@@ -657,7 +644,7 @@ def generate_gripper_parts(
             "label_zh": str(spec["label_zh"]),
             "role": str(spec["role"]),
             "frame": str(spec["frame"]),
-            "obj_path": str(obj_p),
+            "obj_path": to_repo_path(obj_p),
             "rgba": list(spec["rgba"]),  # type: ignore[arg-type]
             "watertight": bool(m_check.is_watertight),
             "faces": int(len(m_check.faces)),

@@ -1,0 +1,16 @@
+{
+  "config_id": "attribution-rules",
+  "version": "1.1.0",
+  "note_zh": "归因只用指标和分组统计。设备号、人员号只作为分组键，不参与判断。",
+  "alpha": 0.05,
+  "rules": {
+    "task":     {"min_n": 4, "min_fail": 3, "min_cover": {"operator_id": 2, "device_id": 2}},
+    "scene":    {"min_n": 3, "min_fail": 3, "min_cover": {"operator_id": 2}},
+    "device":   {"min_n": 4, "min_fail": 3, "min_cover": {"operator_id": 2}},
+    "operator": {"min_n": 5, "min_fail": 3, "min_control_n": 3}
+  },
+  "confidence": {
+    "weights": {"strength": 0.35, "consistency": 0.20, "contrast": 0.20, "samples": 0.15, "coverage": 0.10},
+    "levels": {"high": 0.75, "medium": 0.50}
+  }
+}

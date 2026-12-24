@@ -8,11 +8,11 @@ from PIL import Image
 
 from .cad_gripper import (
     GRIPPER_GEOM,
-    ROOT,
     _dimple_xml,
     _optics_decor_xml,
     camera_pos_xyaxes,
 )
+from .paths import ROOT
 
 PARTS_DIR = ROOT / "assets" / "gripper_parts"
 TASK_OBJECTS_DIR = ROOT / "assets" / "task_objects"
@@ -225,13 +225,13 @@ def _hollow_cup_xml(pos_xy: tuple[float, float]) -> str:
 {tray_xml}"""
 
 
-def _peg_in_hole_xml(pos_xy: tuple[float, float]) -> str:
+def _peg_in_hole_xml(pos_xy: tuple[float, float], inner_r: float = SOCKET_INNER_R) -> str:
     px, py = pos_xy
     sx, sy = SOCKET_XY
     n_seg = 16
     wall_t = 0.032
-    r_mid = SOCKET_INNER_R + wall_t * 0.5
-    seg_w = math.pi * SOCKET_INNER_R / n_seg * 1.15
+    r_mid = inner_r + wall_t * 0.5
+    seg_w = math.pi * inner_r / n_seg * 1.15
     geoms = [
         f'      <geom name="sock_floor" type="box" pos="0 0 0.002" size="0.045 0.045 0.002" rgba="0.18 0.22 0.28 1"/>'
     ]
@@ -247,8 +247,8 @@ def _peg_in_hole_xml(pos_xy: tuple[float, float]) -> str:
     ring_geoms = []
     for i in range(16):
         ang = 2.0 * math.pi * i / 16
-        rx = (SOCKET_INNER_R + 0.002) * math.cos(ang)
-        ry = (SOCKET_INNER_R + 0.002) * math.sin(ang)
+        rx = (inner_r + 0.002) * math.cos(ang)
+        ry = (inner_r + 0.002) * math.sin(ang)
         ring_geoms.append(
             f'      <geom type="box" pos="{rx:.5f} {ry:.5f} {SOCKET_HEIGHT+0.0006:.5f}" '
             f'euler="0 0 {ang:.5f}" size="0.0018 0.0032 0.0006" rgba="0.14 0.78 0.88 1" contype="0" conaffinity="0"/>'
@@ -484,6 +484,7 @@ def build_task_scene_xml(
     parts_dir: str | Path = PARTS_DIR,
     init_pos: tuple[float, float, float] = (0.0, 0.0, 0.24),
     occlude_cam: bool = False,
+    socket_inner_r: float = SOCKET_INNER_R,
 ) -> str:
     """Build MuJoCo manipulation scene for cup, peg, bottle_to_bin, or block_to_tray."""
     pdir = Path(parts_dir)
@@ -492,7 +493,7 @@ def build_task_scene_xml(
         task_xml = _hollow_cup_xml(CUP_START_XY)
         ext_cam = camera_pos_xyaxes(np.array([0.0, 0.44, 0.25]), np.array([0.0, 0.0, 0.08]), up=np.array([0.0, 0.0, 1.0]))
     elif task_name == "peg_in_hole":
-        task_xml = _peg_in_hole_xml(PEG_START_XY)
+        task_xml = _peg_in_hole_xml(PEG_START_XY, inner_r=socket_inner_r)
         ext_cam = camera_pos_xyaxes(np.array([0.0, 0.39, 0.21]), np.array([0.0, 0.0, 0.06]), up=np.array([0.0, 0.0, 1.0]))
     elif task_name == "bottle_to_bin":
         extra_assets = (

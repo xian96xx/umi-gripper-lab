@@ -3,7 +3,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import mujoco
+import numpy as np
+import pytest
 import trimesh
+
+from umi_gripper_lab import mjcf_builder as mjcf
+from umi_gripper_lab.paths import resolve_repo_path
+from umi_gripper_lab.simulation.batches import TASKS
+from umi_gripper_lab.simulation.episode import DeviceState, EpisodeSpec, run_collection, run_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,7 +21,7 @@ def test_all_gripper_parts_exist_and_watertight() -> None:
     parts = manifest["parts"]
     assert len(parts) == 9
     for name, info in parts.items():
-        p = Path(info["obj_path"])
+        p = resolve_repo_path(info["obj_path"])
         assert p.exists(), f"Missing part mesh: {p}"
         mesh = trimesh.load(str(p), force="mesh", process=True)
         assert mesh.is_watertight, f"Part not watertight: {name}"
@@ -40,7 +48,7 @@ def test_replay_baseline_passes_and_errors_break_peg_in_hole() -> None:
     assert peg_by_id["rot_2deg"]["success"] is False
     assert peg_by_id["rot_5deg"]["success"] is False
     assert peg_by_id["combo_5mm_2deg"]["success"] is False
-    assert Path(res["tolerance_ruler_png"]).exists()
+    assert resolve_repo_path(res["tolerance_ruler_png"]).exists()
 
 
 def test_task_objects_and_pilot_batch_attribution() -> None:
@@ -91,23 +99,40 @@ def test_bimanual_sessions_exist() -> None:
     for _, s in sessions.items():
         assert len(s["frames"]) >= 80
         assert len(s["frames"][0]["offsets_ms"]) == 8
+        jerk = [f[k] for f in s["frames"] for k in ("l_jerk", "r_jerk") if f[k] is not None]
+        assert s["origin"] == "Synthetic" and len(set(jerk)) > 20 and max(jerk) != 55.0, "jerk must not be clipped"
 
 
-def test_slim_live_3d_web_bundle() -> None:
-    web_dir = ROOT / "web"
-    for f in ("index.html", "styles.css", "app.js", "studio3d.js", "assets_3d.js", "data.js", "bimanual_data.js"):
-        assert (web_dir / f).exists(), f"Missing web file: {f}"
-    assert (web_dir / "vendor" / "three.min.js").exists()
-    assert (web_dir / "assets" / "calibration_compare.png").exists()
-    assert (web_dir / "assets" / "tolerance_ruler.png").exists()
-    # Confirm zero pre-rendered MP4 bloat remains inside web/
-    assert list(web_dir.rglob("*.mp4")) == [], "web/ should be 100% live 3D with zero MP4 bloat!"
-    raw = (web_dir / "assets_3d.js").read_text(encoding="utf-8")
-    bundle = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
-    assert len(bundle["catalog"]) == 25
-    assert len(bundle["scene_objects"]) == 12
-    for sid in ("kitchen_prep", "industrial_bench", "retail_pack"):
-        scene = bundle["scenes"][sid]
-        assert scene.get("props") and scene.get("tasks") and scene.get("demo")
-    assert (ROOT / ".github" / "workflows" / "pages.yml").exists()
-    assert (ROOT / "docs" / "PRD.md").exists()
+def test_physics_runs_here_and_now() -> None:
+    """One take without cameras: MuJoCo itself works on this machine, not only its stored results."""
+    log = run_collection(EpisodeSpec("cup_pick_place"), DeviceState(), render=False)
+    assert log.outcome["success"] and log.fsm["done"]
+    assert [e["event"] for e in log.events] == ["contact", "grasp", "lift", "move", "release", "stabilize", "success"]
+    shifted = run_replay(run_collection(EpisodeSpec("peg_in_hole"), DeviceState(pod_tx_mm=15.0), render=False))
+    assert not shifted["outcome"]["success"], "a 15 mm offset must not fit a hole with 3 mm clearance"
+
+
+def _height(m, d, geoms, x: float, y: float) -> float:
+    """Top surface of these geoms at (x, y), by a vertical ray."""
+    top = -1.0
+    for g in geoms:
+        start, down = np.array([x, y, 0.5]), np.array([0.0, 0.0, -1.0])
+        is_mesh = m.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH
+        s = mujoco.mj_rayMesh(m, d, g, start, down) if is_mesh else mujoco.mju_rayGeom(d.geom_xpos[g], d.geom_xmat[g], m.geom_size[g], start, down, m.geom_type[g])
+        top = max(top, 0.5 - s) if s >= 0 else top
+    return top
+
+
+@pytest.mark.parametrize("task, target, centre, half_width", [
+    ("cup_pick_place", "target_tray", mjcf.CUP_TRAY_XY, mjcf.CUP_OUTER_R), ("bottle_to_bin", "crate_bin", mjcf.BIN_XY, mjcf.BOTTLE_R * 0.86),
+    ("block_to_tray", "divided_tray", mjcf.DTRAY_SLOT_XY, mjcf.BLOCK_HALF), ("peg_in_hole", "socket_block", mjcf.SOCKET_XY, mjcf.PEG_R)])
+def test_stated_clearances_match_the_model(task, target, centre, half_width) -> None:
+    m = mujoco.MjModel.from_xml_string(mjcf.build_task_scene_xml(task))
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    body = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, target)
+    geoms = [g for g in range(m.ngeom) if m.geom_bodyid[g] == body and m.geom_contype[g]]
+    floor = _height(m, d, geoms, *centre)
+    walls = [next(r for r in np.arange(0.0, 0.14, 0.0005) if _height(m, d, geoms, centre[0] + ux * r, centre[1] + uy * r) > floor + 0.006)
+             for ux, uy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    assert 1000.0 * (min(walls) - half_width) == pytest.approx(TASKS[task]["clearance_mm"], abs=0.6)

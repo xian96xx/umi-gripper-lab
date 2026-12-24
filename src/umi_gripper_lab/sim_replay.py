@@ -3,14 +3,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import imageio.v3 as iio
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation as R
 
-from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
+from .cad_gripper import GRIPPER_GEOM
+from .media import load_font, write_mp4
 from .mjcf_builder import build_task_scene_xml
+from .paths import ROOT, to_repo_path
 from .sim_collect import _eval_task_outcome
 
 # 6 standard calibration-error conditions replayed with real H.264 MP4 export
@@ -136,7 +137,7 @@ def run_single_replay(
                 dr.rectangle([(0, 356), (640, 400)], fill=banner_col)
                 dr.text((16, 367), status_txt, fill=(255, 255, 255), font=f_badge)
                 frames[fi] = np.asarray(im)
-            iio.imwrite(str(out_mp4), np.stack(frames, axis=0), fps=video_fps, codec="libx264")
+            write_mp4(out_mp4, frames, fps=video_fps)
     finally:
         if renderer is not None:
             renderer.close()
@@ -150,7 +151,7 @@ def run_single_replay(
         "rot_y_deg": cond["rot_y_deg"],
         "lever_arm_mm": lever_mm,
         "effective_tip_shift_mm": round(eff_tcp_shift_mm, 1),
-        "video_mp4": str(out_mp4) if out_mp4 else None,
+        "video_mp4": to_repo_path(out_mp4) if out_mp4 else None,
         **outcome,
     }
 
@@ -262,7 +263,7 @@ def run_all_replays(
         "conditions": ERROR_CONDITIONS,
         "replays": replays,
         "sweep": sweep,
-        "tolerance_ruler_png": str(ruler_path),
+        "tolerance_ruler_png": to_repo_path(ruler_path),
     }
     Path(out_json).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Saved {out_json} and {ruler_path}", flush=True)

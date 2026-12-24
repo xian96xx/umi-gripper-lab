@@ -1,0 +1,93 @@
+{
+  "config_id": "work-orders",
+  "version": "1.1.0",
+  "min_trials": 3,
+  "economics": {
+    "origin": "Estimated",
+    "daily_quota": 200,
+    "unit_price_yuan": 8.0,
+    "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元",
+    "note_zh": "条数和单价都是假设值，只用来比较先处理哪张工单，不代表真实节省。"
+  },
+  "common_steps": [
+    "试采 3 条，逐条查看各项指标",
+    "把复验数据录入工单，由另一个人复核"
+  ],
+  "categories": {
+    "device_calibration": {
+      "type": "device", "priority": 1, "action_type": "lock_device", "action_label": "停用这台设备", "unlock_label": "恢复使用",
+      "required": ["calib", "tcp", "replay", "replay_dev"],
+      "steps": [
+        "检查相机舱和铰链底座之间的 4 颗锁紧螺丝，拧紧后画线做标记",
+        "拍 16 张不同角度的棋盘格，重新计算相机和定位模块之间的外参",
+        "指尖从 8 个方向顶住同一个固定点，重新计算定位模块到指尖的偏移",
+        "试采 3 条，至少包含 1 条圆销插孔，逐条回放"
+      ]
+    },
+    "encoder": {
+      "type": "pipeline", "priority": 1, "action_type": "isolate_device", "action_label": "隔离这台设备", "unlock_label": "恢复使用",
+      "required": ["encoder", "sync", "replay"],
+      "steps": [
+        "检查铰链里编码器的线束和磁环间距，排除松脱和卡滞",
+        "重新标定夹爪零位和最大张角，确认行程读数正常"
+      ]
+    },
+    "firmware_sync": {
+      "type": "pipeline", "priority": 1, "action_type": "isolate_device", "action_label": "隔离这台设备", "unlock_label": "恢复使用",
+      "required": ["sync"],
+      "steps": [
+        "重启板端时间同步服务，核对固件版本",
+        "夹爪连续开合 10 次，用画面里的张角核对时差是否在 ±15 ms 以内"
+      ]
+    },
+    "data_processing": {
+      "type": "pipeline", "priority": 1, "action_type": "rollback_processing", "action_label": "停用这个处理版本", "unlock_label": "启用修复后的版本",
+      "required": ["processing", "replay", "replay_dev"],
+      "steps": [
+        "停用这个处理版本，已经处理过的文件标记为待重跑",
+        "找到丢帧或时间戳错误的原因，修复后升版本号",
+        "用新版本重跑受影响样本的原始录制，不需要重采",
+        "核对丢帧率和回放结果"
+      ]
+    },
+    "scene_environment": {
+      "type": "scene", "priority": 2, "action_type": "pause_scene", "action_label": "暂停这个场景", "unlock_label": "恢复采集",
+      "required": ["light"],
+      "steps": [
+        "暂停在这个场景采集，拍照记录现场灯光",
+        "补光或调整曝光，避免镜头正对窗户",
+        "用两台设备各试采，确认画面亮度达标",
+        "已经采到的样本由人判断是否还能用"
+      ]
+    },
+    "task_design": {
+      "type": "task", "priority": 2, "action_type": "pause_task", "action_label": "暂停派发这个任务", "unlock_label": "恢复派发",
+      "required": ["trial"],
+      "steps": [
+        "暂停派发这个任务，相关失败不计入采集员绩效",
+        "核对物体和目标之间的间隙是否大于人手和设备的误差",
+        "修改任务：放宽间隙、加导向倒角，或调整成功标准",
+        "3 名采集员在不同设备上各试采 2 条，成功率达到 80% 再恢复"
+      ]
+    },
+    "operator": {
+      "type": "operator", "priority": 3, "action_type": "pause_operator", "action_label": "暂停排班并安排复训", "unlock_label": "恢复排班",
+      "required": ["trial"],
+      "symptom_steps": {
+        "outcome": "物体碰到目标面并停稳 0.3 s 之后再张开夹爪",
+        "smoothness": "搬运时放慢速度，手肘贴近身体以减少抖动",
+        "vision": "重新戴好指套和袖口，确认手和袖子不会进入镜头画面"
+      },
+      "steps": ["重采 3 条，全部达标后恢复排班"]
+    },
+    "insufficient_evidence": {
+      "type": "review", "priority": 4, "action_type": "manual_review", "action_label": "开始人工复核", "unlock_label": "填写结论并结案",
+      "required": [],
+      "steps": [
+        "逐条回看样本，记录看到的情况",
+        "补采完成后重新运行归因",
+        "由人填写结论；结论出来之前不计入采集员绩效"
+      ]
+    }
+  }
+}

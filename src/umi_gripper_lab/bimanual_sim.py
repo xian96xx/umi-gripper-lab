@@ -5,15 +5,24 @@ import math
 from pathlib import Path
 
 import cv2
-import imageio.v3 as iio
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation as R
 
-from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
+from .cad_gripper import GRIPPER_GEOM
+from .media import load_font, write_mp4
 from .mjcf_builder import build_bimanual_scene_xml
+from .paths import ROOT, to_repo_path
+from .provenance import SYNTHETIC
+from .quality.metrics import jerk_series
 from .sim_collect import _smoothstep
+
+# Synthetic sensor clocks: (fixed offset, jitter sigma) in ms, same values as web/js/camera/clock_model.js.
+CLOCKS_MS = {
+    "L_rgb_cam": (0.0, 0.6), "L_slam_l_cam": (0.4, 0.4), "L_slam_r_cam": (0.5, 0.4), "L_enc": (1.8, 0.7),
+    "R_rgb_cam": (0.7, 0.6), "R_slam_l_cam": (1.0, 0.4), "R_slam_r_cam": (1.1, 0.4), "R_enc": (2.6, 0.7),
+}
 
 
 def _interp_wps(wps: list[tuple[np.ndarray, float, float]], t: float) -> tuple[np.ndarray, float]:
@@ -214,17 +223,7 @@ def run_bimanual_scenario(
             if step_idx % rec_every == 0:
                 mujoco.mj_forward(model, data)
                 t_ms = round(t_now * 1000.0, 1)
-                # Realistic sub-5ms hardware-synced timestamp offsets across all 8 sensor channels
-                offsets_ms = {
-                    "L_rgb_cam": round(float(rng.uniform(-2.1, 2.1)), 1),
-                    "L_slam_l_cam": round(float(rng.uniform(-1.5, 1.5)), 1),
-                    "L_slam_r_cam": round(float(rng.uniform(-1.5, 1.5)), 1),
-                    "L_enc": round(float(rng.uniform(-0.8, 0.8)), 1),
-                    "R_rgb_cam": round(float(rng.uniform(-2.4, 2.4)), 1),
-                    "R_slam_l_cam": round(float(rng.uniform(-1.6, 1.6)), 1),
-                    "R_slam_r_cam": round(float(rng.uniform(-1.6, 1.6)), 1),
-                    "R_enc": round(float(rng.uniform(-0.8, 0.8)), 1),
-                }
+                offsets_ms = {k: round(off + float(rng.normal(0.0, jit)), 1) for k, (off, jit) in CLOCKS_MS.items()}
                 cam_imgs = {}
                 for ck in cam_keys:
                     ren.update_scene(data, camera=ck)
@@ -276,25 +275,22 @@ def run_bimanual_scenario(
     ts = np.array([r["t"] for r in records], dtype=np.float64)
     for prefix in ("l", "r"):
         arr = np.array([r[f"{prefix}_pos"] for r in records], dtype=np.float64)
-        vel = np.gradient(arr, ts, axis=0)
-        acc = np.gradient(vel, ts, axis=0)
-        jerk = np.gradient(acc, ts, axis=0)
-        jmag = np.linalg.norm(jerk, axis=1)
-        for i, r in enumerate(records):
-            r[f"{prefix}_jerk"] = round(float(min(jmag[i], 55.0)), 1)
+        for r, j in zip(records, jerk_series(ts, arr)):
+            r[f"{prefix}_jerk"] = None if np.isnan(j) else round(float(j), 1)
 
     mp4_path = out_media_dir / f"{scenario_name}_6cam_sync.mp4"
-    iio.imwrite(str(mp4_path), np.stack(frames_6cam, axis=0), fps=rec_hz, codec="libx264")
+    write_mp4(mp4_path, frames_6cam, fps=rec_hz)
     sz_mb = round(mp4_path.stat().st_size / (1024 * 1024), 2)
     print(f"[BIMANUAL] {scenario_name:22s} | frames={len(records)} | dur={dur}s | video={sz_mb} MB", flush=True)
 
     return {
         "scenario_id": scenario_name,
+        "origin": SYNTHETIC,
         "name_zh": spec["name_zh"],
         "desc_zh": spec["desc_zh"],
         "duration_s": dur,
         "fps": rec_hz,
-        "video_mp4": str(mp4_path),
+        "video_mp4": to_repo_path(mp4_path),
         "video_mb": sz_mb,
         "static_objs": spec["static_objs"],
         "dynamic_objs": spec["dynamic_objs"],
@@ -332,7 +328,7 @@ def generate_bimanual_sessions(
     Path(preview_png).parent.mkdir(parents=True, exist_ok=True)
     sheet.save(str(preview_png))
 
-    payload = {"sessions": sessions, "preview_png": str(preview_png)}
+    payload = {"sessions": sessions, "preview_png": to_repo_path(preview_png)}
     Path(out_json).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Saved {out_json} and {preview_png}", flush=True)
     return payload

@@ -1,0 +1,88 @@
+{
+  "config_id": "quality-gates",
+  "version": "1.1.0",
+  "updated": "2026-12-24",
+  "limit_origin": "Estimated",
+  "note_zh": "门槛由本项目的仿真实验推出，接入真机后要用真实数据重定。改动任何门槛都必须升版本号，旧版本下的复验记录会自动失效。",
+  "gates": [
+    {
+      "key": "processing", "metric": "frame_loss_pct", "label_zh": "处理丢帧率", "unit": "%", "op": "<=", "limit": 2.0, "digits": 1,
+      "severity": "block", "scope": "episode", "subsystem": "data_processing",
+      "formula_zh": "1 − 处理后文件的帧数 ÷ 原始录制帧数，换算成百分比",
+      "business_zh": "处理程序丢帧会让动作突然跳变。原始数据是好的，重新处理就能救回，不需要重采。",
+      "basis_zh": "正常处理不丢帧，允许首尾裁掉不超过 2%。"
+    },
+    {
+      "key": "encoder", "metric": "encoder_span_deg", "label_zh": "夹爪开合行程", "unit": "°", "op": ">=", "limit": 8.0, "digits": 1,
+      "severity": "block", "scope": "episode", "subsystem": "encoder",
+      "formula_zh": "编码器读数的 P99.5 − P0.5，换算成左右两指的总张角",
+      "business_zh": "行程接近 0 说明编码器没有在读数。这条数据缺少夹爪动作标签，不能用于训练。",
+      "basis_zh": "仿真正常抓放 24–28°，编码器冻结时为 0。"
+    },
+    {
+      "key": "sync", "metric": "sync_offset_ms", "label_zh": "夹爪与相机时差", "unit": "ms", "op": "abs<=", "limit": 15.0, "digits": 1,
+      "severity": "block", "scope": "episode", "subsystem": "firmware_sync",
+      "formula_zh": "编码器张角与相机看到的张角做互相关，取相关性最高时的时间差",
+      "business_zh": "超过半帧，图像和夹爪动作就会对到不同时刻。慢速抓放看不出来，抛接这类快动作会受影响。",
+      "basis_zh": "30 fps 的半帧是 16.7 ms，取 15 ms。估算本身有约 6 ms 误差。慢速抓放在 68 ms 时回放仍能成功，所以这项不能靠回放结果发现。"
+    },
+    {
+      "key": "calib", "metric": "calib_reproj_px", "label_zh": "棋盘格误差", "unit": "px", "op": "<=", "limit": 1.0, "digits": 2,
+      "severity": "block", "scope": "device", "subsystem": "device_calibration",
+      "formula_zh": "按已存的相机外参预测棋盘格角点位置，与图像里实际检测到的位置之差，8 个视角取平均",
+      "business_zh": "检查相机和定位模块之间有没有松动。整个相机舱一起被撞歪时，这项查不出来。",
+      "basis_zh": "仿真健康设备 0.3–0.5 px，相机松动 1 mm、1° 时约 4 px。"
+    },
+    {
+      "key": "tcp", "metric": "tcp_touch_mm", "label_zh": "指尖对点误差", "unit": "mm", "op": "<=", "limit": 2.0, "digits": 1,
+      "severity": "block", "scope": "device", "subsystem": "device_calibration",
+      "formula_zh": "指尖从 8 个方向顶住同一个固定点，由定位数据推算出的指尖位置与该点的平均距离",
+      "business_zh": "检查相机舱相对夹爪有没有移位，直接对应机械臂回放时指尖会偏多少。",
+      "basis_zh": "仿真健康设备 0.3–0.4 mm。插孔任务的回放在偏差 3–8 mm 之间开始失败，随偏的方向和录制而变；取 2 mm，在影响任务之前发现。"
+    },
+    {
+      "key": "light", "metric": "scene_luma", "label_zh": "画面亮度", "unit": "", "op": ">=", "limit": 60.0, "digits": 0,
+      "severity": "review", "scope": "episode", "subsystem": "scene_environment",
+      "formula_zh": "只看没有被固定遮挡的像素，取每帧灰度的 P75，再对各帧取中位数（0–255）",
+      "business_zh": "画面太暗时物体边缘看不清，定位也容易丢。这是场景问题，换人重采没有用。",
+      "basis_zh": "仿真正常光照约 200，光照降到四分之一时约 50。"
+    },
+    {
+      "key": "vision", "metric": "occlusion_pct", "label_zh": "镜头遮挡", "unit": "%", "op": "<", "limit": 20.0, "digits": 1,
+      "severity": "review", "scope": "episode", "subsystem": "capture",
+      "formula_zh": "手在移动而画面里始终不变的像素占比，扣除夹爪自身结构占的部分；手的水平移动范围不到 60 mm 时不计算",
+      "business_zh": "手掌、袖口或胶带挡住镜头时，模型看不到物体。",
+      "basis_zh": "仿真正常样本在 6% 以内，挡住镜头时约 70%。按“不变”判断，深色和肤色遮挡都能识别。"
+    },
+    {
+      "key": "smoothness", "metric": "jerk_p98_mps3", "label_zh": "动作抖动", "unit": "m/s³", "op": "<=", "limit": 45.0, "digits": 1,
+      "severity": "review", "scope": "episode", "subsystem": "capture",
+      "formula_zh": "定位轨迹先做 0.3 s 平滑拟合，再求三阶导数的模，取 P98",
+      "business_zh": "抖动过大的示范，机械臂跟不上，模型也会学到多余的动作。",
+      "basis_zh": "仿真正常 10–18，快速搬运 22–38，手抖 10 mm 时 55 以上，取 45。手抖 4 mm 只有 26–30，这项查不出。"
+    },
+    {
+      "key": "replay", "metric": "replay_same_outcome", "label_zh": "回放结果", "unit": "", "op": "is_true", "limit": null, "digits": 0,
+      "severity": "block", "scope": "episode", "subsystem": "replay",
+      "formula_zh": "把录下的动作交给仿真机械臂重放，结果是否与采集时相同",
+      "business_zh": "检查录下的动作能不能复现当时发生的事。采集失败、回放也失败同样算一致：失败数据照样可以是合格数据。",
+      "basis_zh": "是或否，不设数值门槛。"
+    },
+    {
+      "key": "replay_dev", "metric": "replay_dev_mm", "label_zh": "回放落点偏差", "unit": "mm", "op": "<=", "limit": 15.0, "digits": 1,
+      "severity": "block", "scope": "episode", "subsystem": "replay",
+      "formula_zh": "回放结束时物体位置与采集结束时物体位置的距离；只对完成任务的样本计算",
+      "business_zh": "结果一致但落点差很多，说明录下的动作有误差，只是任务宽松没暴露出来。",
+      "basis_zh": "仿真健康设备在 3 mm 以内。"
+    }
+  ],
+  "trial_gates": [
+    {
+      "key": "trial", "metric": "trial_success_pct", "label_zh": "试采成功率", "unit": "%", "op": ">=", "limit": 80.0, "digits": 0,
+      "severity": "block", "scope": "trial", "subsystem": "trial", "min_trials": 3,
+      "formula_zh": "复验试采中任务成功的条数 ÷ 试采总条数 × 100",
+      "business_zh": "只在复验时使用，用来确认重新培训或修改任务之后确实变好了。",
+      "basis_zh": "3 条试采时等于要求全部成功，6 条时允许失败 1 条。"
+    }
+  ]
+}

@@ -4,13 +4,13 @@ import json
 import math
 from pathlib import Path
 
-import imageio.v3 as iio
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation as R
 
-from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
+from .cad_gripper import GRIPPER_GEOM
+from .media import load_font, write_mp4
 from .mjcf_builder import (
     BIN_XY,
     BLOCK_START_XY,
@@ -23,6 +23,7 @@ from .mjcf_builder import (
     SOCKET_XY,
     build_task_scene_xml,
 )
+from .paths import ROOT, to_repo_path
 
 
 def _rot_to_mj_quat(rot: R) -> np.ndarray:
@@ -129,6 +130,7 @@ def _eval_task_outcome(task_name: str, model: mujoco.MjModel, data: mujoco.MjDat
             label = "放偏掉出托盘"
         return {
             "success": success,
+            "in_target_xy": bool(in_tray),
             "label_zh": label,
             "target_error_mm": round(dist_xy_mm, 1),
             "obj_tilt_deg": round(tilt_deg, 1),
@@ -156,6 +158,7 @@ def _eval_task_outcome(task_name: str, model: mujoco.MjModel, data: mujoco.MjDat
             label = "偏出收纳盒边缘"
         return {
             "success": success,
+            "in_target_xy": bool(in_bin),
             "label_zh": label,
             "target_error_mm": round(dist_xy_mm, 1),
             "obj_tilt_deg": round(tilt_deg, 1),
@@ -184,6 +187,7 @@ def _eval_task_outcome(task_name: str, model: mujoco.MjModel, data: mujoco.MjDat
             label = "偏出分格托盘"
         return {
             "success": success,
+            "in_target_xy": bool(in_slot),
             "label_zh": label,
             "target_error_mm": round(dist_xy_mm, 1),
             "obj_tilt_deg": round(tilt_deg, 1),
@@ -210,6 +214,7 @@ def _eval_task_outcome(task_name: str, model: mujoco.MjModel, data: mujoco.MjDat
             label = "卡在孔边缘插不进去"
         return {
             "success": bool(inside_hole),
+            "in_target_xy": bool(dist_xy_mm < 25.0),
             "label_zh": label,
             "target_error_mm": round(dist_xy_mm, 1),
             "obj_tilt_deg": round(tilt_deg, 1),
@@ -346,15 +351,15 @@ def collect_handheld_demo(
     )
 
     mp4_path = mdir / f"{task_name}_collect_sync.mp4"
-    iio.imwrite(str(mp4_path), np.stack(frames, axis=0), fps=video_fps, codec="libx264")
+    write_mp4(mp4_path, frames, fps=video_fps)
 
     summary = {
         "task": task_name,
         "n_samples": len(timestamps),
         "duration_s": round(float(timestamps[-1]), 2),
         "video_frames": len(frames),
-        "demo_npz": str(npz_path),
-        "sync_mp4": str(mp4_path),
+        "demo_npz": to_repo_path(npz_path),
+        "sync_mp4": to_repo_path(mp4_path),
         "outcome": outcome,
     }
     (ddir / f"{task_name}_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")

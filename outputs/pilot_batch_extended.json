@@ -1,0 +1,8997 @@
+{
+ "schema": "embodied-data-lab/quality-batch@1.1",
+ "origin": "Synthetic",
+ "batch_id": "PILOT-202612-03",
+ "batch_name_zh": "任务、场景与行为扩展批",
+ "summary_zh": "3 台设备（含已修好的 UMI-F3-03）、4 名采集员。混入间隙过小的任务、过暗的场景、会丢帧的处理版本，以及失手重试、中途纠正等行为。",
+ "gates_version": "1.1.0+fa36fa6d",
+ "rules_version": "1.1.0",
+ "orders_version": "1.1.0",
+ "total_samples": 38,
+ "samples": [
+  {
+   "sample_id": "M-01",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.4,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.26,
+    "sync_offset_ms": 4.9,
+    "scene_luma": 200.9,
+    "occlusion_pct": 0.8,
+    "jerk_p98_mps3": 12.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.1,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.26,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.9,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.9 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.9,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.8,
+     "label_zh": "镜头遮挡",
+     "value": "0.8%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.4,
+     "label_zh": "动作抖动",
+     "value": "12.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.1,
+     "label_zh": "回放落点偏差",
+     "value": "0.1 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.0
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.7,
+     "event": "lift"
+    },
+    {
+     "t": 2.43,
+     "event": "move"
+    },
+    {
+     "t": 4.0,
+     "event": "release"
+    },
+    {
+     "t": 4.01,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.36,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 2.3,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-02",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.15,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.69,
+    "sync_offset_ms": 3.2,
+    "scene_luma": 197.0,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 14.2,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.5,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.69,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.2,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.2 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 197.0,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 14.2,
+     "label_zh": "动作抖动",
+     "value": "14.2 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.5,
+     "label_zh": "回放落点偏差",
+     "value": "0.5 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.31,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.59,
+     "event": "lift"
+    },
+    {
+     "t": 2.35,
+     "event": "move"
+    },
+    {
+     "t": 3.79,
+     "event": "release"
+    },
+    {
+     "t": 3.82,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.21,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 1.8,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-03",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.86,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.58,
+    "sync_offset_ms": 7.3,
+    "scene_luma": 200.6,
+    "occlusion_pct": 0.4,
+    "jerk_p98_mps3": 16.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.1,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.58,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 7.3,
+     "label_zh": "夹爪与相机时差",
+     "value": "7.3 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.6,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "镜头遮挡",
+     "value": "0.4%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.4,
+     "label_zh": "动作抖动",
+     "value": "16.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.1,
+     "label_zh": "回放落点偏差",
+     "value": "0.1 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.12,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 0,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.2,
+     "event": "move"
+    },
+    {
+     "t": 3.27,
+     "event": "collision"
+    },
+    {
+     "t": 3.63,
+     "event": "release"
+    },
+    {
+     "t": 3.65,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.03,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 0.3,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-04",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.16,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.7,
+    "sync_offset_ms": 4.4,
+    "scene_luma": 201.3,
+    "occlusion_pct": 1.3,
+    "jerk_p98_mps3": 9.9,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.7,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.4,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.4 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.3,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.3,
+     "label_zh": "镜头遮挡",
+     "value": "1.3%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.9,
+     "label_zh": "动作抖动",
+     "value": "9.9 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.17,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.38,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.65,
+     "event": "lift"
+    },
+    {
+     "t": 2.41,
+     "event": "move"
+    },
+    {
+     "t": 4.64,
+     "event": "release"
+    },
+    {
+     "t": 4.65,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.02,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 1.7,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-05",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.39,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.26,
+    "sync_offset_ms": 8.6,
+    "scene_luma": 200.9,
+    "occlusion_pct": 1.2,
+    "jerk_p98_mps3": 12.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.26,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 8.6,
+     "label_zh": "夹爪与相机时差",
+     "value": "8.6 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.9,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.2,
+     "label_zh": "镜头遮挡",
+     "value": "1.2%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.4,
+     "label_zh": "动作抖动",
+     "value": "12.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.1
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.36,
+     "event": "grasp"
+    },
+    {
+     "t": 1.69,
+     "event": "lift"
+    },
+    {
+     "t": 2.43,
+     "event": "move"
+    },
+    {
+     "t": 3.99,
+     "event": "release"
+    },
+    {
+     "t": 4.0,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.34,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 1.0,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-06",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.09,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.71,
+    "sync_offset_ms": 8.0,
+    "scene_luma": 196.6,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 14.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.7,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.71,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 8.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "8.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 196.6,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 14.8,
+     "label_zh": "动作抖动",
+     "value": "14.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.7,
+     "label_zh": "回放落点偏差",
+     "value": "0.7 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.07,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.59,
+     "event": "lift"
+    },
+    {
+     "t": 2.32,
+     "event": "move"
+    },
+    {
+     "t": 3.74,
+     "event": "release"
+    },
+    {
+     "t": 3.76,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.15,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 0.2,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-07",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.86,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.58,
+    "sync_offset_ms": 5.9,
+    "scene_luma": 200.6,
+    "occlusion_pct": 0.5,
+    "jerk_p98_mps3": 16.6,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.3,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.58,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 5.9,
+     "label_zh": "夹爪与相机时差",
+     "value": "5.9 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.6,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.5,
+     "label_zh": "镜头遮挡",
+     "value": "0.5%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.6,
+     "label_zh": "动作抖动",
+     "value": "16.6 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.3,
+     "label_zh": "回放落点偏差",
+     "value": "0.3 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.12,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 0,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.34,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.19,
+     "event": "move"
+    },
+    {
+     "t": 3.27,
+     "event": "collision"
+    },
+    {
+     "t": 3.63,
+     "event": "release"
+    },
+    {
+     "t": 3.64,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.02,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 1.9,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-08",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.21,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.72,
+    "sync_offset_ms": 2.8,
+    "scene_luma": 201.7,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 9.6,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.72,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.8,
+     "label_zh": "夹爪与相机时差",
+     "value": "2.8 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.7,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.6,
+     "label_zh": "动作抖动",
+     "value": "9.6 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.17,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.44,
+     "event": "move"
+    },
+    {
+     "t": 4.68,
+     "event": "release"
+    },
+    {
+     "t": 4.69,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.08,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 2.1,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-09",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.36,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.27,
+    "sync_offset_ms": 4.7,
+    "scene_luma": 200.9,
+    "occlusion_pct": 1.2,
+    "jerk_p98_mps3": 12.2,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.27,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.7,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.7 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.9,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.2,
+     "label_zh": "镜头遮挡",
+     "value": "1.2%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.2,
+     "label_zh": "动作抖动",
+     "value": "12.2 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.1,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.1
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.36,
+     "event": "grasp"
+    },
+    {
+     "t": 1.69,
+     "event": "lift"
+    },
+    {
+     "t": 2.4,
+     "event": "move"
+    },
+    {
+     "t": 3.96,
+     "event": "release"
+    },
+    {
+     "t": 3.97,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.31,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 0.3,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-10",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.14,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 9.7,
+    "scene_luma": 197.0,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 14.5,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 2.2,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.7,
+     "label_zh": "夹爪与相机时差",
+     "value": "9.7 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 197.0,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 14.5,
+     "label_zh": "动作抖动",
+     "value": "14.5 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.2,
+     "label_zh": "回放落点偏差",
+     "value": "2.2 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.59,
+     "event": "lift"
+    },
+    {
+     "t": 2.34,
+     "event": "move"
+    },
+    {
+     "t": 3.79,
+     "event": "release"
+    },
+    {
+     "t": 3.81,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.2,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 2.7,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-11",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.04,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 3.4,
+    "scene_luma": 201.4,
+    "occlusion_pct": 1.6,
+    "jerk_p98_mps3": 10.3,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.6,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.4,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.4 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.4,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.6,
+     "label_zh": "镜头遮挡",
+     "value": "1.6%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 10.3,
+     "label_zh": "动作抖动",
+     "value": "10.3 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.6,
+     "label_zh": "回放落点偏差",
+     "value": "0.6 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.64,
+     "event": "lift"
+    },
+    {
+     "t": 2.34,
+     "event": "move"
+    },
+    {
+     "t": 4.52,
+     "event": "release"
+    },
+    {
+     "t": 4.53,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.9,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 2.3,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-12",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.22,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.71,
+    "sync_offset_ms": 8.2,
+    "scene_luma": 201.4,
+    "occlusion_pct": 1.3,
+    "jerk_p98_mps3": 9.5,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.7,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.71,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 8.2,
+     "label_zh": "夹爪与相机时差",
+     "value": "8.2 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.4,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.3,
+     "label_zh": "镜头遮挡",
+     "value": "1.3%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.5,
+     "label_zh": "动作抖动",
+     "value": "9.5 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.7,
+     "label_zh": "回放落点偏差",
+     "value": "0.7 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.17,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.44,
+     "event": "move"
+    },
+    {
+     "t": 4.7,
+     "event": "release"
+    },
+    {
+     "t": 4.71,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.09,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 1.9,
+   "initial_status": "auto_pass",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，标准示范"
+  },
+  {
+   "sample_id": "M-13",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.19,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.74,
+    "sync_offset_ms": 4.8,
+    "scene_luma": 201.8,
+    "occlusion_pct": 1.2,
+    "jerk_p98_mps3": 9.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.74,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.8,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.8 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.8,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.2,
+     "label_zh": "镜头遮挡",
+     "value": "1.2%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.8,
+     "label_zh": "动作抖动",
+     "value": "9.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.37,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.65,
+     "event": "lift"
+    },
+    {
+     "t": 2.43,
+     "event": "move"
+    },
+    {
+     "t": 4.04,
+     "event": "slip",
+     "shift_mm": 8.4
+    },
+    {
+     "t": 4.18,
+     "event": "slip",
+     "shift_mm": 8.6
+    },
+    {
+     "t": 4.33,
+     "event": "slip",
+     "shift_mm": 8.0
+    },
+    {
+     "t": 4.67,
+     "event": "release"
+    },
+    {
+     "t": 4.68,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.99,
+     "event": "misplaced"
+    }
+   ],
+   "collect_label_zh": "卡在孔边缘插不进去",
+   "replay_label_zh": "卡在孔边缘插不进去",
+   "target_error_mm": 3.1,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "数据合格，任务部分成功"
+  },
+  {
+   "sample_id": "M-14",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.22,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.72,
+    "sync_offset_ms": 10.1,
+    "scene_luma": 201.5,
+    "occlusion_pct": 1.2,
+    "jerk_p98_mps3": 9.6,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.72,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 10.1,
+     "label_zh": "夹爪与相机时差",
+     "value": "10.1 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.5,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.2,
+     "label_zh": "镜头遮挡",
+     "value": "1.2%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.6,
+     "label_zh": "动作抖动",
+     "value": "9.6 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.44,
+     "event": "move"
+    },
+    {
+     "t": 4.07,
+     "event": "slip",
+     "shift_mm": 8.4
+    },
+    {
+     "t": 4.21,
+     "event": "slip",
+     "shift_mm": 8.6
+    },
+    {
+     "t": 4.36,
+     "event": "slip",
+     "shift_mm": 8.1
+    },
+    {
+     "t": 4.7,
+     "event": "release"
+    },
+    {
+     "t": 4.71,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.02,
+     "event": "misplaced"
+    }
+   ],
+   "collect_label_zh": "卡在孔边缘插不进去",
+   "replay_label_zh": "卡在孔边缘插不进去",
+   "target_error_mm": 3.6,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "数据合格，任务部分成功"
+  },
+  {
+   "sample_id": "M-15",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.19,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.72,
+    "sync_offset_ms": 5.9,
+    "scene_luma": 201.3,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 9.8,
+    "replay_same_outcome": false,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.72,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 5.9,
+     "label_zh": "夹爪与相机时差",
+     "value": "5.9 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.3,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.8,
+     "label_zh": "动作抖动",
+     "value": "9.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "fail",
+     "pass": false,
+     "raw": false,
+     "label_zh": "回放结果",
+     "value": "不一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "replay"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "回放结果不达标"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.65,
+     "event": "lift"
+    },
+    {
+     "t": 2.42,
+     "event": "move"
+    },
+    {
+     "t": 4.04,
+     "event": "slip",
+     "shift_mm": 8.2
+    },
+    {
+     "t": 4.18,
+     "event": "slip",
+     "shift_mm": 8.5
+    },
+    {
+     "t": 4.33,
+     "event": "slip",
+     "shift_mm": 8.0
+    },
+    {
+     "t": 4.65,
+     "event": "release"
+    },
+    {
+     "t": 4.66,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.97,
+     "event": "misplaced"
+    }
+   ],
+   "collect_label_zh": "卡在孔边缘插不进去",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 0.1,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "回放结果不达标"
+  },
+  {
+   "sample_id": "M-16",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.21,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 4.0,
+    "scene_luma": 202.3,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 9.6,
+    "replay_same_outcome": false,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.3,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.6,
+     "label_zh": "动作抖动",
+     "value": "9.6 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "fail",
+     "pass": false,
+     "raw": false,
+     "label_zh": "回放结果",
+     "value": "不一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "replay"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "回放结果不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.38,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.44,
+     "event": "move"
+    },
+    {
+     "t": 4.07,
+     "event": "slip",
+     "shift_mm": 8.4
+    },
+    {
+     "t": 4.21,
+     "event": "slip",
+     "shift_mm": 8.3
+    },
+    {
+     "t": 4.39,
+     "event": "slip",
+     "shift_mm": 8.2
+    },
+    {
+     "t": 4.69,
+     "event": "release"
+    },
+    {
+     "t": 4.73,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.22,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "卡在孔边缘插不进去",
+   "target_error_mm": 2.0,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "回放结果不达标"
+  },
+  {
+   "sample_id": "M-17",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.17,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 6.7,
+    "scene_luma": 201.7,
+    "occlusion_pct": 1.0,
+    "jerk_p98_mps3": 9.9,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.7,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.7 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.7,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.0,
+     "label_zh": "镜头遮挡",
+     "value": "1.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.9,
+     "label_zh": "动作抖动",
+     "value": "9.9 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.15,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.38,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.65,
+     "event": "lift"
+    },
+    {
+     "t": 2.41,
+     "event": "move"
+    },
+    {
+     "t": 4.02,
+     "event": "slip",
+     "shift_mm": 8.5
+    },
+    {
+     "t": 4.16,
+     "event": "slip",
+     "shift_mm": 8.6
+    },
+    {
+     "t": 4.31,
+     "event": "slip",
+     "shift_mm": 8.0
+    },
+    {
+     "t": 4.65,
+     "event": "release"
+    },
+    {
+     "t": 4.66,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.97,
+     "event": "misplaced"
+    }
+   ],
+   "collect_label_zh": "卡在孔边缘插不进去",
+   "replay_label_zh": "卡在孔边缘插不进去",
+   "target_error_mm": 3.2,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "数据合格，任务部分成功"
+  },
+  {
+   "sample_id": "M-18",
+   "origin": "Synthetic",
+   "task_id": "peg_tight",
+   "task_zh": "圆销插孔（紧配合）",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.21,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.74,
+    "sync_offset_ms": 6.0,
+    "scene_luma": 201.7,
+    "occlusion_pct": 1.3,
+    "jerk_p98_mps3": 10.1,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.74,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.7,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.3,
+     "label_zh": "镜头遮挡",
+     "value": "1.3%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 10.1,
+     "label_zh": "动作抖动",
+     "value": "10.1 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.14,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 3,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.37,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.44,
+     "event": "move"
+    },
+    {
+     "t": 4.06,
+     "event": "slip",
+     "shift_mm": 8.3
+    },
+    {
+     "t": 4.2,
+     "event": "slip",
+     "shift_mm": 8.6
+    },
+    {
+     "t": 4.35,
+     "event": "slip",
+     "shift_mm": 8.1
+    },
+    {
+     "t": 4.69,
+     "event": "release"
+    },
+    {
+     "t": 4.7,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.01,
+     "event": "misplaced"
+    }
+   ],
+   "collect_label_zh": "卡在孔边缘插不进去",
+   "replay_label_zh": "卡在孔边缘插不进去",
+   "target_error_mm": 3.3,
+   "initial_status": "intercepted",
+   "injected_cause": "task_design",
+   "attribution": [
+    "task_design"
+   ],
+   "attribution_zh": "任务设计异常",
+   "summary_zh": "数据合格，任务部分成功"
+  },
+  {
+   "sample_id": "M-19",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-CORNER",
+   "scene_zh": "仓库角落",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.47,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.3,
+    "sync_offset_ms": 2.0,
+    "scene_luma": 26.4,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 11.7,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.7,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.3,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "2.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "fail",
+     "pass": false,
+     "raw": 26.4,
+     "label_zh": "画面亮度",
+     "value": "26",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 11.7,
+     "label_zh": "动作抖动",
+     "value": "11.7 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.7,
+     "label_zh": "回放落点偏差",
+     "value": "0.7 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [
+      "light"
+     ],
+     "not_evaluable": [],
+     "reason_zh": "画面亮度超限，需要人看"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.1,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.0
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.7,
+     "event": "lift"
+    },
+    {
+     "t": 2.47,
+     "event": "move"
+    },
+    {
+     "t": 4.07,
+     "event": "release"
+    },
+    {
+     "t": 4.08,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.42,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 0.4,
+   "initial_status": "pending_review",
+   "injected_cause": "scene_environment",
+   "attribution": [
+    "scene_environment"
+   ],
+   "attribution_zh": "场景环境异常",
+   "summary_zh": "画面亮度超限，需要人看"
+  },
+  {
+   "sample_id": "M-20",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-CORNER",
+   "scene_zh": "仓库角落",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.98,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.74,
+    "sync_offset_ms": 4.5,
+    "scene_luma": 25.5,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 15.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 1.4,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.74,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.5,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.5 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "fail",
+     "pass": false,
+     "raw": 25.5,
+     "label_zh": "画面亮度",
+     "value": "26",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 15.8,
+     "label_zh": "动作抖动",
+     "value": "15.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.4,
+     "label_zh": "回放落点偏差",
+     "value": "1.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [
+      "light"
+     ],
+     "not_evaluable": [],
+     "reason_zh": "画面亮度超限，需要人看"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.58,
+     "event": "lift"
+    },
+    {
+     "t": 2.25,
+     "event": "move"
+    },
+    {
+     "t": 3.62,
+     "event": "release"
+    },
+    {
+     "t": 3.65,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.04,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 0.7,
+   "initial_status": "pending_review",
+   "injected_cause": "scene_environment",
+   "attribution": [
+    "scene_environment"
+   ],
+   "attribution_zh": "场景环境异常",
+   "summary_zh": "画面亮度超限，需要人看"
+  },
+  {
+   "sample_id": "M-21",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-CORNER",
+   "scene_zh": "仓库角落",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.76,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.56,
+    "sync_offset_ms": 6.2,
+    "scene_luma": 25.8,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 16.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.9,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.56,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.2,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.2 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "fail",
+     "pass": false,
+     "raw": 25.8,
+     "label_zh": "画面亮度",
+     "value": "26",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.4,
+     "label_zh": "动作抖动",
+     "value": "16.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.9,
+     "label_zh": "回放落点偏差",
+     "value": "0.9 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [
+      "light"
+     ],
+     "not_evaluable": [],
+     "reason_zh": "画面亮度超限，需要人看"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.12,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 0,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.34,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.14,
+     "event": "move"
+    },
+    {
+     "t": 3.17,
+     "event": "collision"
+    },
+    {
+     "t": 3.71,
+     "event": "release"
+    },
+    {
+     "t": 3.74,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.11,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 1.3,
+   "initial_status": "pending_review",
+   "injected_cause": "scene_environment",
+   "attribution": [
+    "scene_environment"
+   ],
+   "attribution_zh": "场景环境异常",
+   "summary_zh": "画面亮度超限，需要人看"
+  },
+  {
+   "sample_id": "M-22",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-CORNER",
+   "scene_zh": "仓库角落",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.44,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.26,
+    "sync_offset_ms": 5.6,
+    "scene_luma": 26.4,
+    "occlusion_pct": 1.2,
+    "jerk_p98_mps3": 11.9,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.26,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 5.6,
+     "label_zh": "夹爪与相机时差",
+     "value": "5.6 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "fail",
+     "pass": false,
+     "raw": 26.4,
+     "label_zh": "画面亮度",
+     "value": "26",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.2,
+     "label_zh": "镜头遮挡",
+     "value": "1.2%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 11.9,
+     "label_zh": "动作抖动",
+     "value": "11.9 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [
+      "light"
+     ],
+     "not_evaluable": [],
+     "reason_zh": "画面亮度超限，需要人看"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.0
+   },
+   "events": [
+    {
+     "t": 1.35,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.7,
+     "event": "lift"
+    },
+    {
+     "t": 2.45,
+     "event": "move"
+    },
+    {
+     "t": 4.04,
+     "event": "release"
+    },
+    {
+     "t": 4.05,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.4,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 1.0,
+   "initial_status": "pending_review",
+   "injected_cause": "scene_environment",
+   "attribution": [
+    "scene_environment"
+   ],
+   "attribution_zh": "场景环境异常",
+   "summary_zh": "画面亮度超限，需要人看"
+  },
+  {
+   "sample_id": "M-23",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-CORNER",
+   "scene_zh": "仓库角落",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 5.04,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.71,
+    "sync_offset_ms": 1.1,
+    "scene_luma": 25.5,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 15.1,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.5,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.71,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "夹爪与相机时差",
+     "value": "1.1 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "fail",
+     "pass": false,
+     "raw": 25.5,
+     "label_zh": "画面亮度",
+     "value": "26",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 15.1,
+     "label_zh": "动作抖动",
+     "value": "15.1 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.5,
+     "label_zh": "回放落点偏差",
+     "value": "0.5 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [
+      "light"
+     ],
+     "not_evaluable": [],
+     "reason_zh": "画面亮度超限，需要人看"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.8
+   },
+   "events": [
+    {
+     "t": 1.29,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.58,
+     "event": "lift"
+    },
+    {
+     "t": 2.28,
+     "event": "move"
+    },
+    {
+     "t": 3.68,
+     "event": "release"
+    },
+    {
+     "t": 3.71,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.09,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 2.4,
+   "initial_status": "pending_review",
+   "injected_cause": "scene_environment",
+   "attribution": [
+    "scene_environment"
+   ],
+   "attribution_zh": "场景环境异常",
+   "summary_zh": "画面亮度超限，需要人看"
+  },
+  {
+   "sample_id": "M-24",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.2.0",
+   "intent": "standard",
+   "duration_s": 5.43,
+   "metrics": {
+    "frame_loss_pct": 12.3,
+    "encoder_span_deg": 24.29,
+    "sync_offset_ms": -0.4,
+    "scene_luma": 201.0,
+    "occlusion_pct": 0.9,
+    "jerk_p98_mps3": 12.0,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 7.1,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "fail",
+     "pass": false,
+     "raw": 12.3,
+     "label_zh": "处理丢帧率",
+     "value": "12.3%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.29,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": -0.4,
+     "label_zh": "夹爪与相机时差",
+     "value": "-0.4 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.0,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.9,
+     "label_zh": "镜头遮挡",
+     "value": "0.9%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.0,
+     "label_zh": "动作抖动",
+     "value": "12.0 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 7.1,
+     "label_zh": "回放落点偏差",
+     "value": "7.1 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "processing"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "处理丢帧率不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.1,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.0
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.7,
+     "event": "lift"
+    },
+    {
+     "t": 2.45,
+     "event": "move"
+    },
+    {
+     "t": 4.03,
+     "event": "release"
+    },
+    {
+     "t": 4.04,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.39,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 2.4,
+   "initial_status": "intercepted",
+   "injected_cause": "data_processing",
+   "attribution": [
+    "data_processing"
+   ],
+   "attribution_zh": "数据处理异常",
+   "summary_zh": "处理丢帧率不达标"
+  },
+  {
+   "sample_id": "M-25",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.2.0",
+   "intent": "standard",
+   "duration_s": 5.12,
+   "metrics": {
+    "frame_loss_pct": 13.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 6.9,
+    "scene_luma": 197.1,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 14.2,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 2.7,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "fail",
+     "pass": false,
+     "raw": 13.0,
+     "label_zh": "处理丢帧率",
+     "value": "13.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.9,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.9 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 197.1,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 14.2,
+     "label_zh": "动作抖动",
+     "value": "14.2 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.7,
+     "label_zh": "回放落点偏差",
+     "value": "2.7 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "processing"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "处理丢帧率不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.59,
+     "event": "lift"
+    },
+    {
+     "t": 2.33,
+     "event": "move"
+    },
+    {
+     "t": 3.77,
+     "event": "release"
+    },
+    {
+     "t": 3.79,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.18,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 2.4,
+   "initial_status": "intercepted",
+   "injected_cause": "data_processing",
+   "attribution": [
+    "data_processing"
+   ],
+   "attribution_zh": "数据处理异常",
+   "summary_zh": "处理丢帧率不达标"
+  },
+  {
+   "sample_id": "M-26",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.2.0",
+   "intent": "standard",
+   "duration_s": 4.81,
+   "metrics": {
+    "frame_loss_pct": 11.0,
+    "encoder_span_deg": 26.59,
+    "sync_offset_ms": 3.1,
+    "scene_luma": 200.6,
+    "occlusion_pct": 0.4,
+    "jerk_p98_mps3": 16.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 2.0,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "fail",
+     "pass": false,
+     "raw": 11.0,
+     "label_zh": "处理丢帧率",
+     "value": "11.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.59,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.1,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.1 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.6,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "镜头遮挡",
+     "value": "0.4%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.4,
+     "label_zh": "动作抖动",
+     "value": "16.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.0,
+     "label_zh": "回放落点偏差",
+     "value": "2.0 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "processing"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "处理丢帧率不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.1,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 0,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.16,
+     "event": "move"
+    },
+    {
+     "t": 3.21,
+     "event": "collision"
+    },
+    {
+     "t": 3.57,
+     "event": "release"
+    },
+    {
+     "t": 3.58,
+     "event": "stabilize"
+    },
+    {
+     "t": 3.96,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 3.4,
+   "initial_status": "intercepted",
+   "injected_cause": "data_processing",
+   "attribution": [
+    "data_processing"
+   ],
+   "attribution_zh": "数据处理异常",
+   "summary_zh": "处理丢帧率不达标"
+  },
+  {
+   "sample_id": "M-27",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.2.0",
+   "intent": "standard",
+   "duration_s": 6.23,
+   "metrics": {
+    "frame_loss_pct": 12.8,
+    "encoder_span_deg": 27.71,
+    "sync_offset_ms": 1.4,
+    "scene_luma": 202.1,
+    "occlusion_pct": 1.3,
+    "jerk_p98_mps3": 9.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 2.1,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "fail",
+     "pass": false,
+     "raw": 12.8,
+     "label_zh": "处理丢帧率",
+     "value": "12.8%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.71,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.4,
+     "label_zh": "夹爪与相机时差",
+     "value": "1.4 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.1,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.3,
+     "label_zh": "镜头遮挡",
+     "value": "1.3%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 9.8,
+     "label_zh": "动作抖动",
+     "value": "9.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.1,
+     "label_zh": "回放落点偏差",
+     "value": "2.1 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "processing"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "处理丢帧率不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.17,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.39,
+     "event": "contact"
+    },
+    {
+     "t": 1.4,
+     "event": "grasp"
+    },
+    {
+     "t": 1.66,
+     "event": "lift"
+    },
+    {
+     "t": 2.45,
+     "event": "move"
+    },
+    {
+     "t": 4.7,
+     "event": "release"
+    },
+    {
+     "t": 4.71,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.1,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 2.7,
+   "initial_status": "intercepted",
+   "injected_cause": "data_processing",
+   "attribution": [
+    "data_processing"
+   ],
+   "attribution_zh": "数据处理异常",
+   "summary_zh": "处理丢帧率不达标"
+  },
+  {
+   "sample_id": "M-28",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.2.0",
+   "intent": "standard",
+   "duration_s": 5.4,
+   "metrics": {
+    "frame_loss_pct": 12.3,
+    "encoder_span_deg": 24.28,
+    "sync_offset_ms": 6.5,
+    "scene_luma": 201.4,
+    "occlusion_pct": 0.8,
+    "jerk_p98_mps3": 12.3,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 7.1,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "fail",
+     "pass": false,
+     "raw": 12.3,
+     "label_zh": "处理丢帧率",
+     "value": "12.3%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.28,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.5,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.5 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.4,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.8,
+     "label_zh": "镜头遮挡",
+     "value": "0.8%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.3,
+     "label_zh": "动作抖动",
+     "value": "12.3 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 7.1,
+     "label_zh": "回放落点偏差",
+     "value": "7.1 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "fail",
+     "status_zh": "不合格",
+     "blocking": [
+      "processing"
+     ],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "处理丢帧率不达标"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "standard_demo",
+     "status_zh": "标准示范"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "行为类型为标准示范，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "数据技术质量不合格",
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为标准示范，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.09,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.0
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.7,
+     "event": "lift"
+    },
+    {
+     "t": 2.43,
+     "event": "move"
+    },
+    {
+     "t": 4.0,
+     "event": "release"
+    },
+    {
+     "t": 4.01,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.36,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 5.5,
+   "initial_status": "intercepted",
+   "injected_cause": "data_processing",
+   "attribution": [
+    "data_processing"
+   ],
+   "attribution_zh": "数据处理异常",
+   "summary_zh": "处理丢帧率不达标"
+  },
+  {
+   "sample_id": "M-29",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B3",
+   "operator_zh": "吴工",
+   "operator_level_zh": "新手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.34,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.28,
+    "sync_offset_ms": 3.8,
+    "scene_luma": 202.2,
+    "occlusion_pct": 1.8,
+    "jerk_p98_mps3": 13.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.28,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.8,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.8 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.2,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.8,
+     "label_zh": "镜头遮挡",
+     "value": "1.8%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 13.8,
+     "label_zh": "动作抖动",
+     "value": "13.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "failure",
+     "status_zh": "失败"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "failure",
+   "detour_ratio": 1.07,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 1,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.1
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.69,
+     "event": "lift"
+    },
+    {
+     "t": 2.36,
+     "event": "move"
+    },
+    {
+     "t": 2.94,
+     "event": "release"
+    },
+    {
+     "t": 3.05,
+     "event": "drop",
+     "fall_mm": 93.6
+    },
+    {
+     "t": 3.05,
+     "event": "stabilize"
+    }
+   ],
+   "collect_label_zh": "放偏掉出托盘",
+   "replay_label_zh": "抓偏撞翻水杯",
+   "target_error_mm": 100.7,
+   "initial_status": "intercepted",
+   "injected_cause": "insufficient_evidence",
+   "attribution": [
+    "insufficient_evidence"
+   ],
+   "attribution_zh": "证据不足，待人工复核",
+   "summary_zh": "数据合格，任务失败"
+  },
+  {
+   "sample_id": "M-30",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B3",
+   "operator_zh": "吴工",
+   "operator_level_zh": "新手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 4.24,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.72,
+    "sync_offset_ms": 3.7,
+    "scene_luma": 197.3,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 14.1,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.72,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.7,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.7 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 197.3,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 14.1,
+     "label_zh": "动作抖动",
+     "value": "14.1 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "failure",
+     "status_zh": "失败"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "failure",
+   "detour_ratio": 1.07,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 1,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.31,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.58,
+     "event": "lift"
+    },
+    {
+     "t": 2.26,
+     "event": "move"
+    },
+    {
+     "t": 2.8,
+     "event": "release"
+    },
+    {
+     "t": 2.85,
+     "event": "drop",
+     "fall_mm": 28.3
+    },
+    {
+     "t": 2.85,
+     "event": "stabilize"
+    }
+   ],
+   "collect_label_zh": "偏出收纳盒边缘",
+   "replay_label_zh": "偏出收纳盒边缘",
+   "target_error_mm": 70.4,
+   "initial_status": "intercepted",
+   "injected_cause": "insufficient_evidence",
+   "attribution": [
+    "insufficient_evidence"
+   ],
+   "attribution_zh": "证据不足，待人工复核",
+   "summary_zh": "数据合格，任务失败"
+  },
+  {
+   "sample_id": "M-31",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 7.49,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.27,
+    "sync_offset_ms": 4.6,
+    "scene_luma": 202.1,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 12.3,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.3,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.27,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.6,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.6 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.1,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 12.3,
+     "label_zh": "动作抖动",
+     "value": "12.3 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.3,
+     "label_zh": "回放落点偏差",
+     "value": "0.3 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "recovered_success",
+     "status_zh": "恢复后成功"
+    },
+    "behavior": {
+     "status": "recovery",
+     "status_zh": "恢复行为"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收成功",
+       "行为类型为恢复行为，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收失败、部分成功",
+       "行为类型为恢复行为，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "recovered_success",
+   "detour_ratio": 1.1,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": true,
+    "attempts": 2,
+    "misses": 1,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 1,
+    "max_lift_mm": 115.1
+   },
+   "events": [
+    {
+     "t": 1.46,
+     "event": "miss"
+    },
+    {
+     "t": 3.44,
+     "event": "retry",
+     "n": 1
+    },
+    {
+     "t": 3.44,
+     "event": "contact"
+    },
+    {
+     "t": 3.45,
+     "event": "grasp"
+    },
+    {
+     "t": 3.79,
+     "event": "lift"
+    },
+    {
+     "t": 4.52,
+     "event": "move"
+    },
+    {
+     "t": 6.08,
+     "event": "release"
+    },
+    {
+     "t": 6.09,
+     "event": "stabilize"
+    },
+    {
+     "t": 6.44,
+     "event": "recovery",
+     "retries": 1
+    },
+    {
+     "t": 6.44,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 1.7,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，恢复行为"
+  },
+  {
+   "sample_id": "M-32",
+   "origin": "Synthetic",
+   "task_id": "peg_in_hole",
+   "task_zh": "圆销插孔",
+   "difficulty_zh": "精密",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 8.33,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.72,
+    "sync_offset_ms": 5.2,
+    "scene_luma": 201.3,
+    "occlusion_pct": 1.3,
+    "jerk_p98_mps3": 10.8,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.2,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.72,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 5.2,
+     "label_zh": "夹爪与相机时差",
+     "value": "5.2 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 201.3,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.3,
+     "label_zh": "镜头遮挡",
+     "value": "1.3%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 10.8,
+     "label_zh": "动作抖动",
+     "value": "10.8 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.2,
+     "label_zh": "回放落点偏差",
+     "value": "0.2 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "recovered_success",
+     "status_zh": "恢复后成功"
+    },
+    "behavior": {
+     "status": "recovery",
+     "status_zh": "恢复行为"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收成功",
+       "行为类型为恢复行为，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收失败、部分成功",
+       "行为类型为恢复行为，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "recovered_success",
+   "detour_ratio": 1.16,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": true,
+    "attempts": 2,
+    "misses": 1,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 1,
+    "max_lift_mm": 104.6
+   },
+   "events": [
+    {
+     "t": 1.46,
+     "event": "miss"
+    },
+    {
+     "t": 3.5,
+     "event": "retry",
+     "n": 1
+    },
+    {
+     "t": 3.5,
+     "event": "contact"
+    },
+    {
+     "t": 3.5,
+     "event": "grasp"
+    },
+    {
+     "t": 3.76,
+     "event": "lift"
+    },
+    {
+     "t": 4.55,
+     "event": "move"
+    },
+    {
+     "t": 6.8,
+     "event": "release"
+    },
+    {
+     "t": 6.81,
+     "event": "stabilize"
+    },
+    {
+     "t": 7.19,
+     "event": "recovery",
+     "retries": 1
+    },
+    {
+     "t": 7.19,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "顺滑插入圆孔",
+   "replay_label_zh": "顺滑插入圆孔",
+   "target_error_mm": 1.0,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，恢复行为"
+  },
+  {
+   "sample_id": "M-33",
+   "origin": "Synthetic",
+   "task_id": "bottle_to_bin",
+   "task_zh": "水瓶放进收纳盒",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 8.0,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 27.73,
+    "sync_offset_ms": 5.8,
+    "scene_luma": 196.9,
+    "occlusion_pct": 0.0,
+    "jerk_p98_mps3": 13.9,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 2.7,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 27.73,
+     "label_zh": "夹爪开合行程",
+     "value": "27.7°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 5.8,
+     "label_zh": "夹爪与相机时差",
+     "value": "5.8 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 196.9,
+     "label_zh": "画面亮度",
+     "value": "197",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "镜头遮挡",
+     "value": "0.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 13.9,
+     "label_zh": "动作抖动",
+     "value": "13.9 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 2.7,
+     "label_zh": "回放落点偏差",
+     "value": "2.7 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "recovered_success",
+     "status_zh": "恢复后成功"
+    },
+    "behavior": {
+     "status": "recovery",
+     "status_zh": "恢复行为"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收成功",
+       "行为类型为恢复行为，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收失败、部分成功",
+       "行为类型为恢复行为，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "recovered_success",
+   "detour_ratio": 1.28,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": true,
+    "attempts": 2,
+    "misses": 0,
+    "drops": 1,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 1,
+    "max_lift_mm": 126.7
+   },
+   "events": [
+    {
+     "t": 1.31,
+     "event": "contact"
+    },
+    {
+     "t": 1.33,
+     "event": "grasp"
+    },
+    {
+     "t": 1.64,
+     "event": "lift"
+    },
+    {
+     "t": 1.97,
+     "event": "release"
+    },
+    {
+     "t": 2.02,
+     "event": "drop",
+     "fall_mm": 26.0
+    },
+    {
+     "t": 2.02,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.18,
+     "event": "retry",
+     "n": 1
+    },
+    {
+     "t": 4.18,
+     "event": "contact"
+    },
+    {
+     "t": 4.2,
+     "event": "grasp"
+    },
+    {
+     "t": 4.46,
+     "event": "lift"
+    },
+    {
+     "t": 5.21,
+     "event": "move"
+    },
+    {
+     "t": 6.65,
+     "event": "release"
+    },
+    {
+     "t": 6.67,
+     "event": "stabilize"
+    },
+    {
+     "t": 7.07,
+     "event": "recovery",
+     "retries": 1
+    },
+    {
+     "t": 7.07,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "稳稳放进收纳盒",
+   "replay_label_zh": "稳稳放进收纳盒",
+   "target_error_mm": 3.4,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，恢复行为"
+  },
+  {
+   "sample_id": "M-34",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 7.57,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.55,
+    "sync_offset_ms": 4.3,
+    "scene_luma": 200.8,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 16.2,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.2,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.55,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 4.3,
+     "label_zh": "夹爪与相机时差",
+     "value": "4.3 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.8,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.2,
+     "label_zh": "动作抖动",
+     "value": "16.2 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.2,
+     "label_zh": "回放落点偏差",
+     "value": "0.2 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "recovered_success",
+     "status_zh": "恢复后成功"
+    },
+    "behavior": {
+     "status": "recovery",
+     "status_zh": "恢复行为"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收成功",
+       "行为类型为恢复行为，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为恢复后成功，该订单只收失败、部分成功",
+       "行为类型为恢复行为，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "recovered_success",
+   "detour_ratio": 1.37,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": true,
+    "attempts": 2,
+    "misses": 0,
+    "drops": 1,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 1,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.34,
+     "event": "grasp"
+    },
+    {
+     "t": 1.59,
+     "event": "lift"
+    },
+    {
+     "t": 1.89,
+     "event": "release"
+    },
+    {
+     "t": 1.94,
+     "event": "drop",
+     "fall_mm": 26.2
+    },
+    {
+     "t": 1.94,
+     "event": "stabilize"
+    },
+    {
+     "t": 4.15,
+     "event": "retry",
+     "n": 1
+    },
+    {
+     "t": 4.15,
+     "event": "contact"
+    },
+    {
+     "t": 4.16,
+     "event": "grasp"
+    },
+    {
+     "t": 4.33,
+     "event": "lift"
+    },
+    {
+     "t": 4.94,
+     "event": "move"
+    },
+    {
+     "t": 5.97,
+     "event": "collision"
+    },
+    {
+     "t": 6.34,
+     "event": "release"
+    },
+    {
+     "t": 6.35,
+     "event": "stabilize"
+    },
+    {
+     "t": 6.73,
+     "event": "recovery",
+     "retries": 1
+    },
+    {
+     "t": 6.73,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 1.2,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，恢复行为"
+  },
+  {
+   "sample_id": "M-35",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-03",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 7.14,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 24.28,
+    "sync_offset_ms": 3.0,
+    "scene_luma": 202.3,
+    "occlusion_pct": 0.8,
+    "jerk_p98_mps3": 11.4,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.6,
+    "calib_reproj_px": 0.38,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 24.28,
+     "label_zh": "夹爪开合行程",
+     "value": "24.3°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.38,
+     "label_zh": "棋盘格误差",
+     "value": "0.38 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.3,
+     "label_zh": "画面亮度",
+     "value": "202",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.8,
+     "label_zh": "镜头遮挡",
+     "value": "0.8%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 11.4,
+     "label_zh": "动作抖动",
+     "value": "11.4 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.6,
+     "label_zh": "回放落点偏差",
+     "value": "0.6 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "correction",
+     "status_zh": "异常纠正"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为异常纠正，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为异常纠正，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.55,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 115.1
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.69,
+     "event": "lift"
+    },
+    {
+     "t": 2.39,
+     "event": "move"
+    },
+    {
+     "t": 5.73,
+     "event": "release"
+    },
+    {
+     "t": 5.74,
+     "event": "stabilize"
+    },
+    {
+     "t": 6.05,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准放进托盘",
+   "replay_label_zh": "精准放进托盘",
+   "target_error_mm": 2.0,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，异常纠正"
+  },
+  {
+   "sample_id": "M-36",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A1",
+   "operator_zh": "陈工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "standard",
+   "duration_s": 6.57,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.59,
+    "sync_offset_ms": 3.6,
+    "scene_luma": 200.8,
+    "occlusion_pct": 1.1,
+    "jerk_p98_mps3": 16.0,
+    "replay_same_outcome": true,
+    "replay_dev_mm": 0.4,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.59,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 3.6,
+     "label_zh": "夹爪与相机时差",
+     "value": "3.6 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 200.8,
+     "label_zh": "画面亮度",
+     "value": "201",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 1.1,
+     "label_zh": "镜头遮挡",
+     "value": "1.1%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 16.0,
+     "label_zh": "动作抖动",
+     "value": "16.0 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "回放落点偏差",
+     "value": "0.4 mm",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "success",
+     "status_zh": "成功"
+    },
+    "behavior": {
+     "status": "correction",
+     "status_zh": "异常纠正"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "行为类型为异常纠正，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为成功，该订单只收失败、部分成功",
+       "行为类型为异常纠正，该订单只收失败案例、探索行为"
+      ]
+     }
+    }
+   },
+   "outcome": "success",
+   "detour_ratio": 1.75,
+   "fsm": {
+    "phase": "success",
+    "done": true,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 1,
+    "retries": 0,
+    "max_lift_mm": 117.7
+   },
+   "events": [
+    {
+     "t": 1.32,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.17,
+     "event": "move"
+    },
+    {
+     "t": 4.98,
+     "event": "collision"
+    },
+    {
+     "t": 5.33,
+     "event": "release"
+    },
+    {
+     "t": 5.34,
+     "event": "stabilize"
+    },
+    {
+     "t": 5.72,
+     "event": "success"
+    }
+   ],
+   "collect_label_zh": "精准落入左格",
+   "replay_label_zh": "精准落入左格",
+   "target_error_mm": 0.4,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "无异常",
+   "summary_zh": "数据合格，异常纠正"
+  },
+  {
+   "sample_id": "M-37",
+   "origin": "Synthetic",
+   "task_id": "cup_pick_place",
+   "task_zh": "水杯放进托盘",
+   "difficulty_zh": "宽松",
+   "supplier_id": "SUP-A",
+   "supplier_zh": "虚构供应商 A",
+   "device_id": "UMI-F3-01",
+   "operator_id": "OP-B1",
+   "operator_zh": "周工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-EAST",
+   "scene_zh": "A 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "exploration",
+   "duration_s": 3.84,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 23.89,
+    "sync_offset_ms": 6.0,
+    "scene_luma": 202.7,
+    "occlusion_pct": null,
+    "jerk_p98_mps3": 15.3,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.31,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 23.89,
+     "label_zh": "夹爪开合行程",
+     "value": "23.9°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.31,
+     "label_zh": "棋盘格误差",
+     "value": "0.31 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 202.7,
+     "label_zh": "画面亮度",
+     "value": "203",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "not_evaluable",
+     "pass": false,
+     "raw": null,
+     "label_zh": "镜头遮挡",
+     "value": "手移动范围太小，算不出",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 15.3,
+     "label_zh": "动作抖动",
+     "value": "15.3 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "review",
+     "status_zh": "待复核",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [
+      "vision"
+     ],
+     "reason_zh": "镜头遮挡无法计算"
+    },
+    "outcome": {
+     "status": "failure",
+     "status_zh": "失败"
+    },
+    "behavior": {
+     "status": "exploration",
+     "status_zh": "探索行为"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收成功",
+       "行为类型为探索行为，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为失败，该订单只收恢复后成功、成功",
+       "行为类型为探索行为，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "review",
+      "status_zh": "待复核",
+      "reasons": [
+       "数据技术质量待人工复核"
+      ]
+     }
+    }
+   },
+   "outcome": "failure",
+   "detour_ratio": null,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 2,
+    "misses": 0,
+    "drops": 0,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 0.0
+   },
+   "events": [
+    {
+     "t": 1.34,
+     "event": "contact"
+    },
+    {
+     "t": 1.35,
+     "event": "grasp"
+    },
+    {
+     "t": 2.12,
+     "event": "contact"
+    },
+    {
+     "t": 2.13,
+     "event": "grasp"
+    }
+   ],
+   "collect_label_zh": "夹空未抓起",
+   "replay_label_zh": "夹空未抓起",
+   "target_error_mm": 199.7,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "按计划录的失败，不归因",
+   "summary_zh": "镜头遮挡无法计算"
+  },
+  {
+   "sample_id": "M-38",
+   "origin": "Synthetic",
+   "task_id": "block_to_tray",
+   "task_zh": "物料块放进分格",
+   "difficulty_zh": "较严",
+   "supplier_id": "SUP-B",
+   "supplier_zh": "虚构供应商 B",
+   "device_id": "UMI-F3-02",
+   "operator_id": "OP-A2",
+   "operator_zh": "林工",
+   "operator_level_zh": "熟手",
+   "scene_id": "SC-SOUTH",
+   "scene_zh": "B 点标准工位",
+   "processing_version": "proc-1.1.0",
+   "intent": "failure_case",
+   "duration_s": 4.09,
+   "metrics": {
+    "frame_loss_pct": 0.0,
+    "encoder_span_deg": 26.57,
+    "sync_offset_ms": 6.0,
+    "scene_luma": 198.6,
+    "occlusion_pct": 6.0,
+    "jerk_p98_mps3": 15.9,
+    "replay_same_outcome": true,
+    "replay_dev_mm": null,
+    "calib_reproj_px": 0.48,
+    "tcp_touch_mm": 0.4
+   },
+   "checks": {
+    "processing": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.0,
+     "label_zh": "处理丢帧率",
+     "value": "0.0%",
+     "threshold": "≤ 2%"
+    },
+    "encoder": {
+     "status": "pass",
+     "pass": true,
+     "raw": 26.57,
+     "label_zh": "夹爪开合行程",
+     "value": "26.6°",
+     "threshold": "≥ 8°"
+    },
+    "sync": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.0,
+     "label_zh": "夹爪与相机时差",
+     "value": "6.0 ms",
+     "threshold": "±15 ms"
+    },
+    "calib": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.48,
+     "label_zh": "棋盘格误差",
+     "value": "0.48 px",
+     "threshold": "≤ 1 px"
+    },
+    "tcp": {
+     "status": "pass",
+     "pass": true,
+     "raw": 0.4,
+     "label_zh": "指尖对点误差",
+     "value": "0.4 mm",
+     "threshold": "≤ 2 mm"
+    },
+    "light": {
+     "status": "pass",
+     "pass": true,
+     "raw": 198.6,
+     "label_zh": "画面亮度",
+     "value": "199",
+     "threshold": "≥ 60"
+    },
+    "vision": {
+     "status": "pass",
+     "pass": true,
+     "raw": 6.0,
+     "label_zh": "镜头遮挡",
+     "value": "6.0%",
+     "threshold": "< 20%"
+    },
+    "smoothness": {
+     "status": "pass",
+     "pass": true,
+     "raw": 15.9,
+     "label_zh": "动作抖动",
+     "value": "15.9 m/s³",
+     "threshold": "≤ 45 m/s³"
+    },
+    "replay": {
+     "status": "pass",
+     "pass": true,
+     "raw": true,
+     "label_zh": "回放结果",
+     "value": "一致",
+     "threshold": "一致"
+    },
+    "replay_dev": {
+     "status": "not_applicable",
+     "pass": true,
+     "raw": null,
+     "label_zh": "回放落点偏差",
+     "value": "任务未完成，不比较",
+     "threshold": "≤ 15 mm"
+    }
+   },
+   "verdict": {
+    "technical": {
+     "status": "pass",
+     "status_zh": "合格",
+     "blocking": [],
+     "soft": [],
+     "not_evaluable": [],
+     "reason_zh": "各项指标都在门槛内"
+    },
+    "outcome": {
+     "status": "partial",
+     "status_zh": "部分成功"
+    },
+    "behavior": {
+     "status": "failure_case",
+     "status_zh": "失败案例"
+    },
+    "delivery": {
+     "ORD-STD": {
+      "order_id": "ORD-STD",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收成功",
+       "行为类型为失败案例，该订单只收标准示范"
+      ]
+     },
+     "ORD-REC": {
+      "order_id": "ORD-REC",
+      "status": "rejected",
+      "status_zh": "不符合",
+      "reasons": [
+       "任务结果为部分成功，该订单只收恢复后成功、成功",
+       "行为类型为失败案例，该订单只收恢复行为、异常纠正"
+      ]
+     },
+     "ORD-FAIL": {
+      "order_id": "ORD-FAIL",
+      "status": "eligible",
+      "status_zh": "可交付",
+      "reasons": []
+     }
+    }
+   },
+   "outcome": "partial",
+   "detour_ratio": 1.04,
+   "fsm": {
+    "phase": "approach",
+    "done": false,
+    "recovered": false,
+    "attempts": 1,
+    "misses": 0,
+    "drops": 1,
+    "slips": 0,
+    "collisions": 0,
+    "retries": 0,
+    "max_lift_mm": 132.5
+   },
+   "events": [
+    {
+     "t": 1.33,
+     "event": "contact"
+    },
+    {
+     "t": 1.34,
+     "event": "grasp"
+    },
+    {
+     "t": 1.52,
+     "event": "lift"
+    },
+    {
+     "t": 2.11,
+     "event": "move"
+    },
+    {
+     "t": 2.61,
+     "event": "release"
+    },
+    {
+     "t": 2.72,
+     "event": "drop",
+     "fall_mm": 97.3
+    },
+    {
+     "t": 2.72,
+     "event": "stabilize"
+    }
+   ],
+   "collect_label_zh": "偏出分格托盘",
+   "replay_label_zh": "偏出分格托盘",
+   "target_error_mm": 20.0,
+   "initial_status": "intercepted",
+   "injected_cause": "none",
+   "attribution": [],
+   "attribution_zh": "按计划录的失败，不归因",
+   "summary_zh": "数据合格，失败案例"
+  }
+ ],
+ "alerts": [
+  {
+   "alert_id": "WO-PRO-proc-1.2.0",
+   "type": "pipeline",
+   "level": "critical",
+   "target_kind": "processing",
+   "target_id": "proc-1.2.0",
+   "target_name": "proc-1.2.0",
+   "title": "proc-1.2.0：数据处理异常",
+   "reason": "处理丢帧率实测 11.0% ～ 13.0%，门槛 ≤ 2%",
+   "findings": [
+    {
+     "category": "data_processing",
+     "category_zh": "数据处理异常",
+     "target_kind": "processing",
+     "target_id": "proc-1.2.0",
+     "symptoms": [
+      "processing"
+     ],
+     "sample_ids": [
+      "M-24",
+      "M-25",
+      "M-26",
+      "M-27",
+      "M-28"
+     ],
+     "evidence": [
+      {
+       "kind": "measurement",
+       "gate": "processing",
+       "text_zh": "处理丢帧率实测 11.0% ～ 13.0%，门槛 ≤ 2%"
+      },
+      {
+       "kind": "coverage",
+       "text_zh": "该处理版本能算出该指标的 5 条里有 5 条超限，涉及 3 名采集员、4 个任务、3 台设备"
+      },
+      {
+       "kind": "contrast",
+       "text_zh": "其他处理版本的 33 条里有 0 条超限"
+      }
+     ],
+     "p_value": null,
+     "confidence": {
+      "score": 0.96,
+      "level": "high",
+      "level_zh": "高",
+      "parts": {
+       "strength": 1.0,
+       "consistency": 1.0,
+       "contrast": 1.0,
+       "samples": 0.71,
+       "coverage": 1.0
+      },
+      "origin": "Estimated"
+     }
+    }
+   ],
+   "confidence": {
+    "score": 0.96,
+    "level": "high",
+    "level_zh": "高",
+    "parts": {
+     "strength": 1.0,
+     "consistency": 1.0,
+     "contrast": 1.0,
+     "samples": 0.71,
+     "coverage": 1.0
+    },
+    "origin": "Estimated"
+   },
+   "action_type": "rollback_processing",
+   "action_label": "停用这个处理版本",
+   "unlock_label": "启用修复后的版本",
+   "sop_steps": [
+    "停用这个处理版本，已经处理过的文件标记为待重跑",
+    "找到丢帧或时间戳错误的原因，修复后升版本号",
+    "用新版本重跑受影响样本的原始录制，不需要重采",
+    "核对丢帧率和回放结果"
+   ],
+   "required_gates": [
+    "processing",
+    "replay",
+    "replay_dev"
+   ],
+   "min_trials": 3,
+   "affected_sample_ids": [
+    "M-24",
+    "M-25",
+    "M-26",
+    "M-27",
+    "M-28"
+   ],
+   "group_size": 5,
+   "estimate": {
+    "origin": "Estimated",
+    "bad_rate": 1.0,
+    "daily_bad_clips": null,
+    "daily_loss_yuan": null,
+    "batch_loss_yuan": 40,
+    "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元"
+   },
+   "opened_config_version": "1.1.0+fa36fa6d",
+   "device_config": null,
+   "trials": [
+    {
+     "level": "none",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 13.0,
+      "encoder": 24.29,
+      "sync": 3.7,
+      "calib": null,
+      "tcp": null,
+      "light": 200.6,
+      "vision": 0.9,
+      "smoothness": 17.6,
+      "replay": true,
+      "replay_dev": 6.5,
+      "trial": 100.0
+     },
+     "simulated_field_state": "用 proc-1.2.0 重新处理"
+    },
+    {
+     "level": "partial",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 3.3,
+      "encoder": 24.29,
+      "sync": 3.7,
+      "calib": null,
+      "tcp": null,
+      "light": 200.6,
+      "vision": 0.9,
+      "smoothness": 17.6,
+      "replay": true,
+      "replay_dev": 2.5,
+      "trial": 100.0
+     },
+     "simulated_field_state": "用 proc-1.2.1 重新处理"
+    },
+    {
+     "level": "full",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 0.0,
+      "encoder": 24.29,
+      "sync": 3.7,
+      "calib": null,
+      "tcp": null,
+      "light": 200.6,
+      "vision": 0.9,
+      "smoothness": 17.6,
+      "replay": true,
+      "replay_dev": 1.9,
+      "trial": 100.0
+     },
+     "simulated_field_state": "用 proc-1.2.2 重新处理"
+    }
+   ]
+  },
+  {
+   "alert_id": "WO-SCE-SC-CORNER",
+   "type": "scene",
+   "level": "warning",
+   "target_kind": "scene",
+   "target_id": "SC-CORNER",
+   "target_name": "仓库角落",
+   "title": "仓库角落：场景环境异常",
+   "reason": "画面亮度实测 26，门槛 ≥ 60",
+   "findings": [
+    {
+     "category": "scene_environment",
+     "category_zh": "场景环境异常",
+     "target_kind": "scene",
+     "target_id": "SC-CORNER",
+     "symptoms": [
+      "light"
+     ],
+     "sample_ids": [
+      "M-19",
+      "M-20",
+      "M-21",
+      "M-22",
+      "M-23"
+     ],
+     "evidence": [
+      {
+       "kind": "measurement",
+       "gate": "light",
+       "text_zh": "画面亮度实测 26，门槛 ≥ 60"
+      },
+      {
+       "kind": "coverage",
+       "text_zh": "该场景能算出该指标的 5 条里有 5 条超限，涉及 3 名采集员、3 个任务、3 台设备"
+      },
+      {
+       "kind": "contrast",
+       "text_zh": "其他场景的 33 条里有 0 条超限"
+      }
+     ],
+     "p_value": null,
+     "confidence": {
+      "score": 0.82,
+      "level": "high",
+      "level_zh": "高",
+      "parts": {
+       "strength": 0.61,
+       "consistency": 1.0,
+       "contrast": 1.0,
+       "samples": 0.71,
+       "coverage": 1.0
+      },
+      "origin": "Estimated"
+     }
+    }
+   ],
+   "confidence": {
+    "score": 0.82,
+    "level": "high",
+    "level_zh": "高",
+    "parts": {
+     "strength": 0.61,
+     "consistency": 1.0,
+     "contrast": 1.0,
+     "samples": 0.71,
+     "coverage": 1.0
+    },
+    "origin": "Estimated"
+   },
+   "action_type": "pause_scene",
+   "action_label": "暂停这个场景",
+   "unlock_label": "恢复采集",
+   "sop_steps": [
+    "暂停在这个场景采集，拍照记录现场灯光",
+    "补光或调整曝光，避免镜头正对窗户",
+    "用两台设备各试采，确认画面亮度达标",
+    "已经采到的样本由人判断是否还能用"
+   ],
+   "required_gates": [
+    "light"
+   ],
+   "min_trials": 3,
+   "affected_sample_ids": [
+    "M-19",
+    "M-20",
+    "M-21",
+    "M-22",
+    "M-23"
+   ],
+   "group_size": 5,
+   "estimate": {
+    "origin": "Estimated",
+    "bad_rate": 1.0,
+    "daily_bad_clips": null,
+    "daily_loss_yuan": null,
+    "batch_loss_yuan": 40,
+    "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元"
+   },
+   "opened_config_version": "1.1.0+fa36fa6d",
+   "device_config": null,
+   "trials": [
+    {
+     "level": "none",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 0.0,
+      "encoder": 24.29,
+      "sync": 6.8,
+      "calib": null,
+      "tcp": null,
+      "light": 25.5,
+      "vision": 1.5,
+      "smoothness": 16.5,
+      "replay": true,
+      "replay_dev": 1.0,
+      "trial": 100.0
+     },
+     "simulated_field_state": "现场光照为标准工位的 12%"
+    },
+    {
+     "level": "partial",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 0.0,
+      "encoder": 24.29,
+      "sync": 5.4,
+      "calib": null,
+      "tcp": null,
+      "light": 44.7,
+      "vision": 0.2,
+      "smoothness": 16.3,
+      "replay": true,
+      "replay_dev": 1.7,
+      "trial": 100.0
+     },
+     "simulated_field_state": "现场光照为标准工位的 22%"
+    },
+    {
+     "level": "full",
+     "origin": "Synthetic",
+     "episodes": 3,
+     "successes": 3,
+     "values": {
+      "processing": 0.0,
+      "encoder": 24.29,
+      "sync": 6.4,
+      "calib": null,
+      "tcp": null,
+      "light": 196.9,
+      "vision": 0.9,
+      "smoothness": 17.3,
+      "replay": true,
+      "replay_dev": 0.7,
+      "trial": 100.0
+     },
+     "simulated_field_state": "现场光照为标准工位的 100%"
+    }
+   ]
+  },
+  {
+   "alert_id": "WO-TAS-peg_tight",
+   "type": "task",
+   "level": "warning",
+   "target_kind": "task",
+   "target_id": "peg_tight",
+   "target_name": "圆销插孔（紧配合）",
+   "title": "圆销插孔（紧配合）：任务设计异常",
+   "reason": "6 条里 6 条异常：任务失败 5 条、回放不一致 2 条",
+   "findings": [
+    {
+     "category": "task_design",
+     "category_zh": "任务设计异常",
+     "target_kind": "task",
+     "target_id": "peg_tight",
+     "symptoms": [
+      "outcome",
+      "replay"
+     ],
+     "sample_ids": [
+      "M-13",
+      "M-14",
+      "M-15",
+      "M-16",
+      "M-17",
+      "M-18"
+     ],
+     "evidence": [
+      {
+       "kind": "measurement",
+       "text_zh": "6 条里 6 条异常：任务失败 5 条、回放不一致 2 条"
+      },
+      {
+       "kind": "coverage",
+       "text_zh": "异常分布在 3 名采集员、3 台设备、1 个任务上"
+      },
+      {
+       "kind": "contrast",
+       "text_zh": "其他任务 32 条里 2 条异常"
+      },
+      {
+       "kind": "statistics",
+       "text_zh": "精确检验 总体 p<0.001，按场景分层 p<0.001，按设备分层 p<0.001，按采集员分层 p<0.001，全部 ≤ 0.05"
+      }
+     ],
+     "p_value": 0.0,
+     "confidence": {
+      "score": 0.95,
+      "level": "high",
+      "level_zh": "高",
+      "parts": {
+       "strength": 1.0,
+       "consistency": 1.0,
+       "contrast": 0.94,
+       "samples": 0.75,
+       "coverage": 1.0
+      },
+      "origin": "Estimated"
+     }
+    }
+   ],
+   "confidence": {
+    "score": 0.95,
+    "level": "high",
+    "level_zh": "高",
+    "parts": {
+     "strength": 1.0,
+     "consistency": 1.0,
+     "contrast": 0.94,
+     "samples": 0.75,
+     "coverage": 1.0
+    },
+    "origin": "Estimated"
+   },
+   "action_type": "pause_task",
+   "action_label": "暂停派发这个任务",
+   "unlock_label": "恢复派发",
+   "sop_steps": [
+    "暂停派发这个任务，相关失败不计入采集员绩效",
+    "核对物体和目标之间的间隙是否大于人手和设备的误差",
+    "修改任务：放宽间隙、加导向倒角，或调整成功标准",
+    "3 名采集员在不同设备上各试采 2 条，成功率达到 80% 再恢复"
+   ],
+   "required_gates": [
+    "trial"
+   ],
+   "min_trials": 3,
+   "affected_sample_ids": [
+    "M-13",
+    "M-14",
+    "M-15",
+    "M-16",
+    "M-17",
+    "M-18"
+   ],
+   "group_size": 6,
+   "estimate": {
+    "origin": "Estimated",
+    "bad_rate": 1.0,
+    "daily_bad_clips": null,
+    "daily_loss_yuan": null,
+    "batch_loss_yuan": 48,
+    "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元"
+   },
+   "opened_config_version": "1.1.0+fa36fa6d",
+   "device_config": null,
+   "trials": [
+    {
+     "level": "none",
+     "origin": "Synthetic",
+     "episodes": 6,
+     "successes": 3,
+     "values": {
+      "processing": 0.0,
+      "encoder": 27.7,
+      "sync": 8.1,
+      "calib": null,
+      "tcp": null,
+      "light": 201.2,
+      "vision": 1.7,
+      "smoothness": 10.5,
+      "replay": false,
+      "replay_dev": 0.2,
+      "trial": 50.0
+     },
+     "simulated_field_state": "单边间隙 0.5 mm"
+    },
+    {
+     "level": "partial",
+     "origin": "Synthetic",
+     "episodes": 6,
+     "successes": 4,
+     "values": {
+      "processing": 0.0,
+      "encoder": 27.7,
+      "sync": 8.1,
+      "calib": null,
+      "tcp": null,
+      "light": 201.2,
+      "vision": 1.8,
+      "smoothness": 10.5,
+      "replay": true,
+      "replay_dev": 2.0,
+      "trial": 66.7
+     },
+     "simulated_field_state": "单边间隙 1.0 mm"
+    },
+    {
+     "level": "full",
+     "origin": "Synthetic",
+     "episodes": 6,
+     "successes": 6,
+     "values": {
+      "processing": 0.0,
+      "encoder": 27.7,
+      "sync": 8.1,
+      "calib": null,
+      "tcp": null,
+      "light": 201.0,
+      "vision": 1.8,
+      "smoothness": 10.5,
+      "replay": true,
+      "replay_dev": 1.1,
+      "trial": 100.0
+     },
+     "simulated_field_state": "单边间隙 3.0 mm"
+    }
+   ]
+  },
+  {
+   "alert_id": "WO-BAT-UNRESOLVED",
+   "type": "review",
+   "level": "info",
+   "target_kind": "batch",
+   "target_id": "UNRESOLVED",
+   "target_name": "UNRESOLVED",
+   "title": "2 条样本原因不明，待人工复核",
+   "reason": "现有数据分不清是人、设备还是任务的问题",
+   "findings": [
+    {
+     "category": "insufficient_evidence",
+     "category_zh": "证据不足，待人工复核",
+     "target_kind": "batch",
+     "target_id": "UNRESOLVED",
+     "symptoms": [
+      "outcome"
+     ],
+     "sample_ids": [
+      "M-29",
+      "M-30"
+     ],
+     "evidence": [
+      {
+       "kind": "missing",
+       "sample_id": "M-29",
+       "text_zh": "M-29 任务失败。看采集员：只有 2 条样本，至少要 5 条才能下结论；看任务：异常只有 1 条，至少要 3 条"
+      },
+      {
+       "kind": "missing",
+       "sample_id": "M-30",
+       "text_zh": "M-30 任务失败。看采集员：只有 2 条样本，至少要 5 条才能下结论；看任务：异常只有 1 条，至少要 3 条"
+      }
+     ],
+     "suggestions": [
+      "让 OP-B3 在 UMI-F3-02 上再采 3 条"
+     ],
+     "p_value": null,
+     "confidence": {
+      "score": null,
+      "level": "insufficient",
+      "level_zh": "不足",
+      "parts": {},
+      "origin": "Estimated"
+     }
+    }
+   ],
+   "confidence": {
+    "score": null,
+    "level": "insufficient",
+    "level_zh": "不足",
+    "parts": {},
+    "origin": "Estimated"
+   },
+   "action_type": "manual_review",
+   "action_label": "开始人工复核",
+   "unlock_label": "填写结论并结案",
+   "sop_steps": [
+    "逐条回看样本，记录看到的情况",
+    "让 OP-B3 在 UMI-F3-02 上再采 3 条",
+    "补采完成后重新运行归因",
+    "由人填写结论；结论出来之前不计入采集员绩效"
+   ],
+   "required_gates": [],
+   "min_trials": 3,
+   "affected_sample_ids": [
+    "M-29",
+    "M-30"
+   ],
+   "group_size": 2,
+   "estimate": {
+    "origin": "Estimated",
+    "bad_rate": 1.0,
+    "daily_bad_clips": null,
+    "daily_loss_yuan": null,
+    "batch_loss_yuan": 16,
+    "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元"
+   },
+   "opened_config_version": "1.1.0+fa36fa6d",
+   "device_config": null,
+   "trials": []
+  }
+ ],
+ "devices": {
+  "UMI-F3-01": {
+   "supplier_id": "SUP-A",
+   "firmware": "fw-2.3.1",
+   "calib_id": "CAL-1201-01",
+   "calib_reproj_px": 0.31,
+   "tcp_touch_mm": 0.4
+  },
+  "UMI-F3-02": {
+   "supplier_id": "SUP-B",
+   "firmware": "fw-2.3.1",
+   "calib_id": "CAL-1201-02",
+   "calib_reproj_px": 0.48,
+   "tcp_touch_mm": 0.4
+  },
+  "UMI-F3-03": {
+   "supplier_id": "SUP-A",
+   "firmware": "fw-2.3.1",
+   "calib_id": "CAL-1220-03",
+   "calib_reproj_px": 0.38,
+   "tcp_touch_mm": 0.4
+  }
+ },
+ "suppliers": {
+  "SUP-A": {
+   "name_zh": "虚构供应商 A"
+  },
+  "SUP-B": {
+   "name_zh": "虚构供应商 B"
+  }
+ },
+ "operators": {
+  "OP-A1": {
+   "name_zh": "陈工",
+   "supplier_id": "SUP-A",
+   "level_zh": "熟手"
+  },
+  "OP-A2": {
+   "name_zh": "林工",
+   "supplier_id": "SUP-A",
+   "level_zh": "熟手"
+  },
+  "OP-B1": {
+   "name_zh": "周工",
+   "supplier_id": "SUP-B",
+   "level_zh": "熟手"
+  },
+  "OP-B3": {
+   "name_zh": "吴工",
+   "supplier_id": "SUP-B",
+   "level_zh": "新手"
+  }
+ },
+ "tasks": {
+  "cup_pick_place": {
+   "name_zh": "水杯放进托盘",
+   "level_zh": "宽松",
+   "clearance_mm": 24.0
+  },
+  "bottle_to_bin": {
+   "name_zh": "水瓶放进收纳盒",
+   "level_zh": "宽松",
+   "clearance_mm": 25.0
+  },
+  "block_to_tray": {
+   "name_zh": "物料块放进分格",
+   "level_zh": "较严",
+   "clearance_mm": 4.0
+  },
+  "peg_in_hole": {
+   "name_zh": "圆销插孔",
+   "level_zh": "精密",
+   "clearance_mm": 3.0
+  },
+  "peg_tight": {
+   "name_zh": "圆销插孔（紧配合）",
+   "level_zh": "精密",
+   "clearance_mm": 0.5
+  }
+ },
+ "scenes": {
+  "SC-EAST": {
+   "name_zh": "A 点标准工位",
+   "light_scale": 1.0
+  },
+  "SC-SOUTH": {
+   "name_zh": "B 点标准工位",
+   "light_scale": 1.0
+  },
+  "SC-CORNER": {
+   "name_zh": "仓库角落",
+   "light_scale": 0.12
+  }
+ },
+ "pipeline_stages": [
+  {
+   "stage_id": "assembly",
+   "step": "1",
+   "name_zh": "组装自检",
+   "gate_zh": "夹爪开合行程",
+   "gate_keys": [
+    "encoder"
+   ],
+   "common_faults_zh": "编码器线束松脱、零位漂移、指套装反",
+   "solution_zh": "开机空载开合 3 次，行程不足就不让开始采集",
+   "ok_count": 38,
+   "bad_count": 0,
+   "bad_sample_ids": []
+  },
+  {
+   "stage_id": "calib_sync",
+   "step": "2",
+   "name_zh": "标定与同步",
+   "gate_zh": "棋盘格、指尖对点、时差",
+   "gate_keys": [
+    "calib",
+    "tcp",
+    "sync"
+   ],
+   "common_faults_zh": "相机舱被撞歪、相机松动、时钟不同步",
+   "solution_zh": "每天开工前拍棋盘格、做指尖对点、开合夹爪核对时差",
+   "ok_count": 38,
+   "bad_count": 0,
+   "bad_sample_ids": []
+  },
+  {
+   "stage_id": "capture",
+   "step": "3",
+   "name_zh": "现场采集",
+   "gate_zh": "亮度、遮挡、抖动",
+   "gate_keys": [
+    "light",
+    "vision",
+    "smoothness"
+   ],
+   "common_faults_zh": "光线太暗、手或袖口挡住镜头、动作过急",
+   "solution_zh": "采集时实时提示，当场重录，不留到事后返工",
+   "ok_count": 32,
+   "bad_count": 6,
+   "bad_sample_ids": [
+    "M-19",
+    "M-20",
+    "M-21",
+    "M-22",
+    "M-23",
+    "M-37"
+   ]
+  },
+  {
+   "stage_id": "processing",
+   "step": "4",
+   "name_zh": "处理与回放",
+   "gate_zh": "丢帧率、回放一致性",
+   "gate_keys": [
+    "processing",
+    "replay",
+    "replay_dev"
+   ],
+   "common_faults_zh": "处理程序丢帧、录下的动作复现不了",
+   "solution_zh": "处理版本上线前先用固定样本回归，抽样交给机械臂回放",
+   "ok_count": 31,
+   "bad_count": 7,
+   "bad_sample_ids": [
+    "M-15",
+    "M-16",
+    "M-24",
+    "M-25",
+    "M-26",
+    "M-27",
+    "M-28"
+   ]
+  },
+  {
+   "stage_id": "settlement",
+   "step": "5",
+   "name_zh": "订单验收",
+   "gate_zh": "四项判定都符合订单",
+   "gate_keys": [],
+   "common_faults_zh": "把任务失败当成坏数据丢掉、规则误判引起供应商争议",
+   "solution_zh": "同一条数据对每个订单分别判断；人工改判要写理由并留痕",
+   "ok_count": 12,
+   "bad_count": 26,
+   "bad_sample_ids": [
+    "M-13",
+    "M-14",
+    "M-15",
+    "M-16",
+    "M-17",
+    "M-18",
+    "M-19",
+    "M-20",
+    "M-21",
+    "M-22",
+    "M-23",
+    "M-24",
+    "M-25",
+    "M-26",
+    "M-27",
+    "M-28",
+    "M-29",
+    "M-30",
+    "M-31",
+    "M-32",
+    "M-33",
+    "M-34",
+    "M-35",
+    "M-36",
+    "M-37",
+    "M-38"
+   ]
+  }
+ ],
+ "self_check": {
+  "note_zh": "只说明规则能找回自己注入的故障，不代表在真实现场的准确率。",
+  "faulty": 18,
+  "matched": 18,
+  "clean": 20,
+  "false_alarms": 0
+ }
+}

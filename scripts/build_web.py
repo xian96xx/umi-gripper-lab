@@ -5,6 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,7 +13,11 @@ SRC_DIR = ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from umi_gripper_lab import mjcf_builder as mjcf  # noqa: E402
 from umi_gripper_lab.cad_gripper import GRIPPER_GEOM, PART_SPECS, get_pad_dimple_points  # noqa: E402
+from umi_gripper_lab.pilot_batch import OUT_FILES  # noqa: E402
+from umi_gripper_lab.quality.gates import load_gates  # noqa: E402
+from umi_gripper_lab.simulation.episode import SOCKET_INNER_R_BY_TASK  # noqa: E402
 
 PART_INFO_ZH: dict[str, dict[str, str]] = {
     "part_sensor_pod": {
@@ -195,7 +200,7 @@ THEMED_SCENES = {
     "industrial_bench": {
         "scene_id": "industrial_bench",
         "name_zh": "工业装配台",
-        "desc_zh": "防静电蓝灰工位垫 + 金属背板。左手把物料块入 3 格托盘左格，右手把金色圆销插入 3 mm 精密圆孔。",
+        "desc_zh": "防静电蓝灰工位垫 + 金属背板。左手把物料块入 3 格托盘左格，右手把金色圆销插入单边间隙 3 mm 的圆孔。",
         "theme": {
             "table_color": "#4f5b6b",
             "mat_color": "#1e3a5f",
@@ -283,6 +288,42 @@ THEMED_SCENES = {
         },
     },
 }
+
+
+def _height_map(verts: np.ndarray, faces: np.ndarray, step: float = 0.004) -> dict:
+    """Top surface of a container on a regular grid (z-buffer over its triangles), in mm.
+    The preview uses it to decide where an object comes to rest."""
+    lo, hi = verts[:, :2].min(0), verts[:, :2].max(0)
+    nx, ny = (np.ceil((hi - lo) / step).astype(int)).tolist()
+    gx, gy = np.meshgrid(lo[0] + (np.arange(nx) + 0.5) * step, lo[1] + (np.arange(ny) + 0.5) * step)
+    z = np.zeros((ny, nx))
+    for a, b, c in verts[faces]:
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(d) < 1e-12:
+            continue
+        u = ((b[1] - c[1]) * (gx - c[0]) + (c[0] - b[0]) * (gy - c[1])) / d
+        v = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / d
+        m = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        if m.any():
+            z[m] = np.maximum(z[m], (u * a[2] + v * b[2] + (1 - u - v) * c[2])[m])
+    return {"kind": "grid", "step": step, "nx": nx, "ny": ny, "x0": round(float(lo[0]), 4), "y0": round(float(lo[1]), 4), "mm": np.round(z * 1000).astype(int).ravel().tolist()}
+
+
+def _kinematic_specs(scene_objects: dict) -> dict:
+    """Numbers the Kinematic Preview needs per asset."""
+    out = {}
+    for k, s in scene_objects.items():
+        x, y, h = s["extents_mm"]
+        v = np.asarray(s["vertices"]).reshape(-1, 3)
+        spec = {"width_mm": min(x, y), "height_m": round(h / 1000, 4), "footprint_r": round(min(x, y) / 2000, 4)}
+        if s["category"] == "container":
+            spec["heightmap"] = _height_map(v, np.asarray(s["faces"]).reshape(-1, 3))
+        out[k] = spec
+    out["cup_obj"] = {"width_mm": 64.0, "height_m": 0.080, "footprint_r": 0.030}
+    out["peg_obj"] = {"width_mm": 20.0, "height_m": 0.078, "footprint_r": 0.010}
+    out["socket_block"] = {"width_mm": 84.0, "height_m": 0.044, "footprint_r": 0.042,
+                           "heightmap": {"kind": "socket", "inner_r": 0.013, "outer_r": 0.042, "floor": 0.004, "top": 0.044}}
+    return out
 
 
 def _export_assets_3d_js(out_js: Path) -> float:
@@ -396,12 +437,31 @@ def _export_assets_3d_js(out_js: Path) -> float:
         "dimples_right": [[round(v, 4) for v in pt] for pt in get_pad_dimple_points(+1)],
         "parts": parts_data,
         "scene_objects": scene_objects,
+        "kinematic_specs": _kinematic_specs(scene_objects),
         "catalog": catalog,
         "scenes": THEMED_SCENES,
     }
     text = "window.UMI_ASSETS_3D = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    out_js.write_text(text, encoding="utf-8")
+    out_js.write_text(text, encoding="utf-8", newline="\n")
     return round(out_js.stat().st_size / 1024.0, 1)
+
+
+def _write_js(path: Path, name: str, data: dict) -> None:
+    path.write_text(f"window.{name} = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8", newline="\n")
+
+
+def _physics_scenes() -> dict:
+    """What stands on the table in each MuJoCo task, from the same constants the simulation uses."""
+    tray = [[0, 0, 0.003, 0.062, 0.062, 0.003], [0.059, 0, 0.009, 0.003, 0.062, 0.006], [-0.059, 0, 0.009, 0.003, 0.062, 0.006],
+            [0, 0.059, 0.009, 0.062, 0.003, 0.006], [0, -0.059, 0.009, 0.062, 0.003, 0.006]]
+    out = {
+        "cup_pick_place": {"object": "cup_obj", "target": list(mjcf.CUP_TRAY_XY), "container": {"kind": "boxes", "color": 0x38946F, "boxes": tray}},
+        "bottle_to_bin": {"object": "bottle_obj", "target": list(mjcf.BIN_XY), "container": {"kind": "asset", "asset": "crate_bin"}},
+        "block_to_tray": {"object": "block_obj", "target": list(mjcf.DTRAY_XY), "container": {"kind": "asset", "asset": "divided_tray"}},
+    }
+    for task, r in SOCKET_INNER_R_BY_TASK.items():
+        out[task] = {"object": "peg_obj", "target": list(mjcf.SOCKET_XY), "container": {"kind": "socket", "inner_r": round(r, 5)}}
+    return out
 
 
 def main() -> int:
@@ -419,7 +479,7 @@ def main() -> int:
         p = assets_dir / stale_png
         if p.exists():
             p.unlink()
-    for stale_js in ("viewer3d.js", "bimanual3d.js", "gripper_3d.js"):
+    for stale_js in ("viewer3d.js", "bimanual3d.js", "gripper_3d.js", "studio3d.js"):
         p = web_dir / stale_js
         if p.exists():
             p.unlink()
@@ -429,26 +489,16 @@ def main() -> int:
         if src.exists():
             shutil.copy2(src, assets_dir / name)
 
-    gripper_manifest = json.loads((ROOT / "assets" / "gripper_parts" / "gripper_manifest.json").read_text(encoding="utf-8"))
-    cal_result = json.loads((ROOT / "outputs" / "calibration" / "calibration_result.json").read_text(encoding="utf-8"))
-    replay_result = json.loads((ROOT / "outputs" / "replay_results.json").read_text(encoding="utf-8"))
-    pilot_path = ROOT / "outputs" / "pilot_batch.json"
-    pilot_result = json.loads(pilot_path.read_text(encoding="utf-8")) if pilot_path.exists() else {}
-
-    for s in pilot_result.get("samples", []):
-        for k in ("collect_mp4", "replay_mp4", "collect_rel", "replay_rel"):
-            s.pop(k, None)
-    for _, items in replay_result.get("replays", {}).items():
-        for r in items:
-            r.pop("video_mp4", None)
-            r.pop("video_rel", None)
-
-    (web_dir / "data.js").write_text(
-        "window.UMI_LAB = "
-        + json.dumps({"gripper": gripper_manifest, "calibration": cal_result, "replay": replay_result, "pilot": pilot_result}, ensure_ascii=False)
-        + ";\n",
-        encoding="utf-8",
-    )
+    # The page needs the batches plus the exact configs they were judged with.
+    load = lambda *parts: json.loads(ROOT.joinpath(*parts).read_text(encoding="utf-8"))  # noqa: E731
+    batches = [load("outputs", f) for f in OUT_FILES.values()]
+    gates = load("configs", "quality_gates.json")
+    for b in batches:
+        if b["gates_version"] != load_gates().version:
+            raise SystemExit(f"{b['batch_id']} was judged with gates {b['gates_version']}, configs are now {load_gates().version}. Run: python -m umi_gripper_lab.pilot_batch")
+    _write_js(web_dir / "data.js", "UMI_LAB", {"batches": batches, "gates": gates, "orders": load("configs", "delivery_orders.json"),
+                                        "product_metrics": load("configs", "product_metrics.json")["metrics"]})
+    _write_js(web_dir / "physics_data.js", "UMI_PHYSICS", {**load("outputs", "physics_trajectories.json"), "scenes": _physics_scenes()})
 
     bi_path = ROOT / "outputs" / "bimanual_sessions.json"
     if bi_path.exists():
@@ -459,11 +509,12 @@ def main() -> int:
         (web_dir / "bimanual_data.js").write_text(
             "window.UMI_BIMANUAL = " + json.dumps(bi_data, ensure_ascii=False, separators=(",", ":")) + ";\n",
             encoding="utf-8",
+            newline="\n",
         )
 
     kb_3d = _export_assets_3d_js(web_dir / "assets_3d.js")
     total_mb = round(sum(p.stat().st_size for p in web_dir.rglob("*") if p.is_file()) / (1024 * 1024), 2)
-    print(f"Built unified web bundle: assets_3d.js ({kb_3d} KB) | 12 obj + 3 proc + 3 scenes | total web/ = {total_mb} MB")
+    print(f"Built web bundle: assets_3d.js {kb_3d} KB, {len(batches)} batches, web/ total {total_mb} MB")
     return 0
 
 

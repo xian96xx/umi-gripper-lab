@@ -85,7 +85,7 @@
     ]
   ],
   "media": {
-    "compare_png": "E:\\umi-gripper-lab\\outputs\\media\\calibration_compare.png",
-    "poses_grid_png": "E:\\umi-gripper-lab\\outputs\\media\\calibration_poses_grid.png"
+    "compare_png": "outputs/media/calibration_compare.png",
+    "poses_grid_png": "outputs/media/calibration_poses_grid.png"
   }
 }

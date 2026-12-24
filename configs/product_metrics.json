@@ -1,0 +1,57 @@
+{
+  "config_id": "product-metrics",
+  "version": "1.1.0",
+  "note_zh": "时长、合格率和工单类指标的口径。页面和 docs/METRICS.md 都从这里读取。",
+  "metrics": [
+    {
+      "key": "raw_duration", "label_zh": "原始时长", "origin": "Synthetic",
+      "formula_zh": "本批全部录制的时长相加",
+      "business_zh": "供应商一共交来多少。只考核这一项，会鼓励多录，不会鼓励录好。"
+    },
+    {
+      "key": "technical_duration", "label_zh": "数据合格时长", "origin": "Synthetic",
+      "formula_zh": "数据技术质量为“合格”的录制，时长相加。人工复核过的以人工结论为准",
+      "business_zh": "真正能用的数据量。任务失败但录得好的数据也算在内。"
+    },
+    {
+      "key": "technical_rate", "label_zh": "数据合格率", "origin": "Synthetic",
+      "formula_zh": "数据合格时长 ÷ 原始时长",
+      "business_zh": "反映设备和流程稳不稳定。偏低时先看工单，不要先归咎于采集员。"
+    },
+    {
+      "key": "accepted_duration", "label_zh": "可交付时长", "origin": "Synthetic",
+      "formula_zh": "数据技术质量合格，并且任务结果和行为类型都符合当前订单的录制，时长相加",
+      "business_zh": "这个订单能结算的量。同一批数据换一个订单，结果会不同。"
+    },
+    {
+      "key": "accepted_rate", "label_zh": "可交付占合格", "origin": "Synthetic",
+      "formula_zh": "可交付时长 ÷ 数据合格时长",
+      "business_zh": "反映采集计划和订单对不对得上。偏低时应该改采集计划，或者把这些数据供给别的订单。"
+    },
+    {
+      "key": "review_duration", "label_zh": "待人工复核时长", "origin": "Synthetic",
+      "formula_zh": "任务结果和行为类型都符合当前订单，但数据技术质量还待复核的录制，时长相加",
+      "business_zh": "复核之后才知道算不算，所以单独列出，不计入可交付时长。"
+    },
+    {
+      "key": "open_orders", "label_zh": "未关闭工单", "origin": "Synthetic",
+      "formula_zh": "状态不是“已恢复”或“已结案”的工单张数",
+      "business_zh": "每张工单对应一台设备、一个人、一个任务、一个场景或一个处理版本。关闭之前，新采的相关数据很可能还有同样的问题。"
+    },
+    {
+      "key": "confidence", "label_zh": "归因把握", "origin": "Estimated",
+      "formula_zh": "五项加权相加：证据强度（超限倍数或 p 值）35%，组内一致性 20%，与对照组的差异 20%，样本量 15%，覆盖的人和任务 10%。0.75 及以上为高，0.50 及以上为中",
+      "business_zh": "用来决定先处理哪张工单，不是“判断正确的概率”。原因不明的工单不给分。"
+    },
+    {
+      "key": "daily_loss", "label_zh": "预计每日损失", "origin": "Estimated",
+      "formula_zh": "每台设备每天计划 200 条 × 本批该对象的不合格率 × 单价 8 元",
+      "business_zh": "只用来比较工单的先后。条数和单价都是假设值，不代表真实节省。"
+    },
+    {
+      "key": "self_check", "label_zh": "自检", "origin": "Synthetic",
+      "formula_zh": "归因结论与注入异常一致的样本数 ÷ 注入了异常的样本数。正常样本被归因的条数另计为误报",
+      "business_zh": "只说明规则能找回自己注入的故障，不能当作真实现场的准确率。"
+    }
+  ]
+}

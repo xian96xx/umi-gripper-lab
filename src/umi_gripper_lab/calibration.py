@@ -10,8 +10,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation as R
 
-from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
+from .cad_gripper import GRIPPER_GEOM
+from .media import load_font
 from .mjcf_builder import build_calibration_scene_xml, generate_chessboard_png
+from .paths import ROOT, to_repo_path
 
 
 def _pose_to_mat(pos: np.ndarray, rot: R) -> np.ndarray:
@@ -291,8 +293,8 @@ def run_chessboard_calibration(
         "T_slam_cam_est": [[round(float(v), 6) for v in row] for row in T_slam_cam_est],
         "T_slam_tcp_true": [[round(float(v), 6) for v in row] for row in T_slam_tcp_true],
         "media": {
-            "compare_png": str(cmp_path),
-            "poses_grid_png": str(grid_path),
+            "compare_png": to_repo_path(cmp_path),
+            "poses_grid_png": to_repo_path(grid_path),
         },
     }
     (odir / "calibration_result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

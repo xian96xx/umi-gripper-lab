@@ -1,0 +1,1170 @@
+{
+ "origin": "Synthetic",
+ "gates_version": "1.1.0+fa36fa6d",
+ "gates": [
+  {
+   "key": "processing",
+   "metric": "frame_loss_pct",
+   "label_zh": "处理丢帧率",
+   "unit": "%",
+   "op": "<=",
+   "limit": 2.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    {
+     "group": "lost_frames",
+     "label_zh": "处理程序每 30 帧丢 4 帧",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 11.0,
+     "max": 13.3
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "encoder",
+   "metric": "encoder_span_deg",
+   "label_zh": "夹爪开合行程",
+   "unit": "°",
+   "op": ">=",
+   "limit": 8.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 24.25,
+     "max": 27.74
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 24.26,
+     "max": 27.74
+    },
+    {
+     "group": "frozen",
+     "label_zh": "编码器冻结",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 0.0
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "sync",
+   "metric": "sync_offset_ms",
+   "label_zh": "夹爪与相机时差",
+   "unit": "ms",
+   "op": "abs<=",
+   "limit": 15.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": -1.4,
+     "max": 6.2
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.1,
+     "max": 8.7
+    },
+    {
+     "group": "lag_68",
+     "label_zh": "编码器时钟慢 68 ms",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 62.5,
+     "max": 70.3
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "calib",
+   "metric": "calib_reproj_px",
+   "label_zh": "棋盘格误差",
+   "unit": "px",
+   "op": "<=",
+   "limit": 1.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 6,
+     "n": 6,
+     "not_computable": 0,
+     "min": 0.34,
+     "max": 0.44
+    },
+    {
+     "group": "camera_loose",
+     "label_zh": "相机松动 1 mm、1°",
+     "expected": "fail",
+     "passed": 0,
+     "n": 6,
+     "not_computable": 0,
+     "min": 4.12,
+     "max": 4.35
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "tcp",
+   "metric": "tcp_touch_mm",
+   "label_zh": "指尖对点误差",
+   "unit": "mm",
+   "op": "<=",
+   "limit": 2.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 6,
+     "n": 6,
+     "not_computable": 0,
+     "min": 0.3,
+     "max": 0.4
+    },
+    {
+     "group": "pod_knocked",
+     "label_zh": "相机舱整体撞歪 5 mm、2°",
+     "expected": "fail",
+     "passed": 0,
+     "n": 6,
+     "not_computable": 0,
+     "min": 9.1,
+     "max": 9.3
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "light",
+   "metric": "scene_luma",
+   "label_zh": "画面亮度",
+   "unit": "",
+   "op": ">=",
+   "limit": 60.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 196.9,
+     "max": 201.8
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 196.9,
+     "max": 201.4
+    },
+    {
+     "group": "dim",
+     "label_zh": "光照降到四分之一",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 50.4,
+     "max": 52.4
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "vision",
+   "metric": "occlusion_pct",
+   "label_zh": "镜头遮挡",
+   "unit": "%",
+   "op": "<",
+   "limit": 20.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 1.8
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 1.3
+    },
+    {
+     "group": "sleeve",
+     "label_zh": "深色袖口挡镜头",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 72.3,
+     "max": 73.2
+    },
+    {
+     "group": "palm",
+     "label_zh": "手掌挡镜头",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 68.5,
+     "max": 69.9
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "smoothness",
+   "metric": "jerk_p98_mps3",
+   "label_zh": "动作抖动",
+   "unit": "m/s³",
+   "op": "<=",
+   "limit": 45.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 9.7,
+     "max": 17.6
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 21.7,
+     "max": 37.5
+    },
+    {
+     "group": "shake_10mm",
+     "label_zh": "手抖 10 mm",
+     "expected": "fail",
+     "passed": 0,
+     "n": 12,
+     "not_computable": 0,
+     "min": 55.7,
+     "max": 95.3
+    }
+   ],
+   "separates": true
+  },
+  {
+   "key": "replay_dev",
+   "metric": "replay_dev_mm",
+   "label_zh": "回放落点偏差",
+   "unit": "mm",
+   "op": "<=",
+   "limit": 15.0,
+   "groups": [
+    {
+     "group": "sound",
+     "label_zh": "正常",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.2,
+     "max": 1.1
+    },
+    {
+     "group": "fast",
+     "label_zh": "搬运时间缩短到六成",
+     "expected": "pass",
+     "passed": 12,
+     "n": 12,
+     "not_computable": 0,
+     "min": 0.0,
+     "max": 2.0
+    }
+   ],
+   "separates": true
+  }
+ ],
+ "device_checks": [
+  {
+   "group": "sound",
+   "label_zh": "正常",
+   "calib_reproj_px": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 0.34,
+    "max": 0.44
+   },
+   "tcp_touch_mm": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 0.3,
+    "max": 0.4
+   }
+  },
+  {
+   "group": "camera_loose",
+   "label_zh": "相机松动 1 mm、1°",
+   "calib_reproj_px": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 4.12,
+    "max": 4.35
+   },
+   "tcp_touch_mm": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 0.3,
+    "max": 0.4
+   }
+  },
+  {
+   "group": "pod_knocked",
+   "label_zh": "相机舱整体撞歪 5 mm、2°",
+   "calib_reproj_px": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 0.39,
+    "max": 0.52
+   },
+   "tcp_touch_mm": {
+    "n": 6,
+    "not_computable": 0,
+    "min": 9.1,
+    "max": 9.3
+   }
+  }
+ ],
+ "pod_offset": [
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 8,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 10,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 12,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 15,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "shift",
+   "offset_mm": 20,
+   "success": 2,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 8,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 10,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 12,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 15,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "cup_pick_place",
+   "kind": "tilt",
+   "offset_mm": 20,
+   "success": 2,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 8,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 10,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 12,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 15,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "shift",
+   "offset_mm": 20,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 8,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 10,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 12,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 15,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "bottle_to_bin",
+   "kind": "tilt",
+   "offset_mm": 20,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 8,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 10,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 12,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 15,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "shift",
+   "offset_mm": 20,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 7,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 8,
+   "success": 3,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 10,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 12,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 15,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "block_to_tray",
+   "kind": "tilt",
+   "offset_mm": 20,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 5,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 6,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 7,
+   "success": 3,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 8,
+   "success": 2,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 10,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 12,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 15,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "shift",
+   "offset_mm": 20,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 2,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 4,
+   "success": 4,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 5,
+   "success": 3,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 6,
+   "success": 1,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 7,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 8,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 10,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 12,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 15,
+   "success": 0,
+   "n": 4
+  },
+  {
+   "task_id": "peg_in_hole",
+   "kind": "tilt",
+   "offset_mm": 20,
+   "success": 0,
+   "n": 4
+  }
+ ],
+ "clock_lag": {
+  "max_error_ms": 6.3,
+  "rows": [
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 0.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 15.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 30.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 68.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 100.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 200.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 300.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "cup_pick_place",
+    "lag_ms": 440.0,
+    "success": 0,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 0.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 15.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 30.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 68.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 100.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 200.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 300.0,
+    "success": 2,
+    "n": 3
+   },
+   {
+    "task_id": "bottle_to_bin",
+    "lag_ms": 440.0,
+    "success": 0,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 0.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 15.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 30.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 68.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 100.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 200.0,
+    "success": 0,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 300.0,
+    "success": 0,
+    "n": 3
+   },
+   {
+    "task_id": "block_to_tray",
+    "lag_ms": 440.0,
+    "success": 0,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 0.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 15.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 30.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 68.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 100.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 200.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 300.0,
+    "success": 3,
+    "n": 3
+   },
+   {
+    "task_id": "peg_in_hole",
+    "lag_ms": 440.0,
+    "success": 0,
+    "n": 3
+   }
+  ]
+ },
+ "shake_4mm": {
+  "n": 12,
+  "not_computable": 0,
+  "min": 25.7,
+  "max": 29.7
+ }
+}
