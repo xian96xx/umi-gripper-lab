@@ -102,3 +102,19 @@ def test_task_objects_and_pilot_batch_attribution() -> None:
     assert (ROOT / "docs" / "PRD.md").exists()
     assert (ROOT / "docs" / "INTERVIEW_PITCH.md").exists()
 
+
+def test_bimanual_6cam_sessions_and_web_bundle() -> None:
+    bi = json.loads((ROOT / "outputs" / "bimanual_sessions.json").read_text(encoding="utf-8"))
+    sessions = bi["sessions"]
+    assert "bimanual_bottle_pack" in sessions
+    assert "bimanual_dual_sort" in sessions
+    for sid, s in sessions.items():
+        assert len(s["frames"]) >= 80
+        f0 = s["frames"][0]
+        assert len(f0["offsets_ms"]) == 8
+        mp4 = ROOT / "web" / "assets" / "bimanual" / Path(s["video_mp4"]).name
+        assert mp4.exists(), f"Missing bimanual web MP4: {mp4}"
+    assert (ROOT / "web" / "bimanual_data.js").exists()
+    assert (ROOT / "web" / "bimanual3d.js").exists()
+    assert (ROOT / "web" / "assets" / "bimanual_6cam_preview.png").exists()
+

@@ -21,11 +21,13 @@
   const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
   const themeIcon = document.getElementById("themeIcon");
   let viewer3d = null;
+  let biStudio = null;
 
   function applyTheme(mode) {
     document.documentElement.setAttribute("data-theme", mode);
     if (themeIcon) themeIcon.innerHTML = mode === "dark" ? SUN_SVG : MOON_SVG;
     if (viewer3d) viewer3d.setTheme(mode);
+    if (biStudio) biStudio.setTheme(mode);
   }
   applyTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
   document.getElementById("themeBtn").addEventListener("click", () => {
@@ -146,10 +148,22 @@
   });
 
   // ==================== Main View Switching ====================
+  function ensureBimanual() {
+    if (biStudio) {
+      setTimeout(() => biStudio.resize(), 20);
+      return;
+    }
+    if (window.initBimanualStudio) {
+      biStudio = window.initBimanualStudio();
+      setTimeout(() => biStudio && biStudio.resize(), 30);
+    }
+  }
+
   function switchView(view) {
     document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `view-${view}`));
     if (view === "viewer3d") ensure3DViewer();
+    if (view === "bimanual") ensureBimanual();
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   document.querySelectorAll(".view-btn").forEach((btn) => {
@@ -160,6 +174,8 @@
     switchView("workbench");
   });
   document.getElementById("jump3dBtn").addEventListener("click", () => switchView("viewer3d"));
+  const jumpBiBtn = document.getElementById("jumpBiBtn");
+  if (jumpBiBtn) jumpBiBtn.addEventListener("click", () => switchView("bimanual"));
 
   // ==================== VIEW 1: Full-Pipeline Workbench ====================
   const CHECK_KEYS = ["encoder", "calib", "sync", "smoothness", "vision", "replay"];

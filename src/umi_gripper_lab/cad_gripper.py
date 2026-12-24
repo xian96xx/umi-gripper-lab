@@ -23,6 +23,11 @@ class GripperGeometry:
     cam_local: tuple[float, float, float] = (0.0, 0.056, -0.026)        # ahead of top RGB lens glass
     cam_lookat_local: tuple[float, float, float] = (0.0, -0.012, -0.125)
     cam_fovy_deg: float = 82.0
+    slam_left_cam_local: tuple[float, float, float] = (-0.030, 0.022, -0.024)
+    slam_left_lookat_local: tuple[float, float, float] = (-0.052, 0.002, -0.130)
+    slam_right_cam_local: tuple[float, float, float] = (0.030, 0.022, -0.024)
+    slam_right_lookat_local: tuple[float, float, float] = (0.052, 0.002, -0.130)
+    slam_fovy_deg: float = 92.0
     hinge_angle_min: float = 0.0                                         # closed (rad)
     hinge_angle_max: float = 1.13                                        # 65 deg/side = 130 deg total
     pad_inner_x_tip: float = 0.0020                                      # 4 mm closed gap at fingertips

@@ -85,6 +85,26 @@ def _export_gripper_3d_js(out_js: Path) -> float:
 
     dimples_l = [[round(v, 4) for v in pt] for pt in get_pad_dimple_points(-1)]
     dimples_r = [[round(v, 4) for v in pt] for pt in get_pad_dimple_points(+1)]
+
+    # Export task objects for real-time bimanual 3D stage
+    obj_dir = ROOT / "assets" / "task_objects"
+    obj_specs = {
+        "bottle_obj": ("sculta_bottle_cap.obj", 0.72, [0.16, 0.68, 0.72]),
+        "crate_bin": ("sculta_crate_bin.obj", 1.0, [0.86, 0.56, 0.24]),
+        "block_obj": ("sculta_box.obj", 0.50, [0.92, 0.42, 0.36]),
+        "divided_tray": ("sculta_divided_tray.obj", 1.0, [0.30, 0.62, 0.48]),
+    }
+    scene_objects = {}
+    for key, (fname, scale, rgb) in obj_specs.items():
+        op = obj_dir / fname
+        if op.exists():
+            om = trimesh.load(str(op), force="mesh", process=False)
+            scene_objects[key] = {
+                "rgb": rgb,
+                "vertices": [round(float(v) * scale, 4) for v in om.vertices.reshape(-1)],
+                "faces": [int(i) for i in om.faces.reshape(-1)],
+            }
+
     payload = {
         "geom": {
             "hinge_local": list(GRIPPER_GEOM.hinge_local),
@@ -96,6 +116,7 @@ def _export_gripper_3d_js(out_js: Path) -> float:
         "dimples_left": dimples_l,
         "dimples_right": dimples_r,
         "parts": parts_data,
+        "scene_objects": scene_objects,
     }
     text = "window.UMI_GRIPPER_3D = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     out_js.write_text(text, encoding="utf-8")
@@ -172,8 +193,29 @@ def main() -> int:
         "window.UMI_LAB = " + json.dumps(payload, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )
+    # Copy bimanual 6-cam videos & write web/bimanual_data.js
+    bi_assets = assets_dir / "bimanual"
+    bi_assets.mkdir(parents=True, exist_ok=True)
+    bi_path = ROOT / "outputs" / "bimanual_sessions.json"
+    bi_count = 0
+    if bi_path.exists():
+        bi_data = json.loads(bi_path.read_text(encoding="utf-8"))
+        for sid, s in bi_data.get("sessions", {}).items():
+            mp4 = Path(s["video_mp4"])
+            if mp4.exists():
+                shutil.copy2(mp4, bi_assets / mp4.name)
+                s["video_rel"] = f"assets/bimanual/{mp4.name}"
+                bi_count += 1
+        pv = ROOT / "outputs" / "media" / "bimanual_6cam_preview.png"
+        if pv.exists():
+            shutil.copy2(pv, assets_dir / pv.name)
+        (web_dir / "bimanual_data.js").write_text(
+            "window.UMI_BIMANUAL = " + json.dumps(bi_data, ensure_ascii=False, separators=(",", ":")) + ";\n",
+            encoding="utf-8",
+        )
+
     kb_3d = _export_gripper_3d_js(web_dir / "gripper_3d.js")
-    print(f"Built {web_dir / 'data.js'} ({len(copied)} pilot MP4s) & gripper_3d.js ({kb_3d} KB)")
+    print(f"Built {web_dir / 'data.js'} ({len(copied)} pilot MP4s), gripper_3d.js ({kb_3d} KB), bimanual ({bi_count} 6-cam MP4s)")
     return 0
 
 
