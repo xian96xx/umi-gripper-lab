@@ -18,7 +18,7 @@
 
 ## 能做什么
 
-- 导入 Ego、Exo、左右腕视频，IMU、夹爪状态、末端位姿、相机位姿的 CSV，标定和标注的 JSON。可以一次选中全部文件，也可以拖进页面。文件只在本机读取，不上传。
+- 导入 Ego、Exo、左右腕视频，IMU、夹爪状态、末端位姿、相机位姿的 CSV，标定和标注的 JSON。可以一次选中全部文件，也可以把整个文件夹拖进页面。文件不在一起时，先打开一部分，再点“补充文件”。文件只在本机读取，不上传。
 - 多路视频同步播放，逐帧查看，和三维轨迹联动。
 - 把记录到的手的位置投影到每路画面上。点没有贴着指尖，说明时间或标定有问题。
 - 自动估算各路时差并给出误差范围。可以采用估算值，也可以手动填写。
@@ -46,7 +46,7 @@ MCAP、HDF5、Parquet 和 LeRobot 格式还不能导入。
 
 ## 怎么算
 
-**时间轴。** 以末端位姿的时钟为准。每路数据保留自己的时间戳，只记一个时差，导出时才换算。
+**时间轴。** 以末端位姿的时钟为准，没有位姿时依次用夹爪、IMU、Ego 视频。每路数据保留自己的时间戳，只记一个时差，导出时才换算。时差只对当时的参考时钟有效：补充文件后参考换了，之前的校正会清空，并提示重新核对。
 
 **估算时差。** 比较两路信号里的同一个动作：IMU 用陀螺仪读数对手的转动速度，视频用画面变化的快慢对手的移动、转动和开合。把其中一路逐步平移，找到最吻合的位置。
 
@@ -54,7 +54,7 @@ MCAP、HDF5、Parquet 和 LeRobot 格式还不能导入。
 
 **视频帧。** 直接读 MP4 文件里的帧时间表，不靠帧率推算，所以能准确知道少了哪几帧。
 
-**能不能用。** 末端位姿和夹爪是必需的，任何一路不合格，整条录制就不合格。其他数据不合格时，只是这种数据不能用，需要它的订单不收，别的订单还可以收。
+**能不能用。** 至少要有一路能用的视频。末端位姿和夹爪只要录了，任何一路不合格，整条录制就不合格。其他数据不合格时，只是这种数据不能用，需要它的订单不收，别的订单还可以收。没有录的数据会列出来，同样由订单的必需模态决定收不收。
 
 14 项检查的门槛、算法和用途见 [指标说明](../METRICS.md#录制检查指标)，规则在 `configs/recording_checks.json`。
 
@@ -94,7 +94,9 @@ Ego 视频的估算误差是 ± 46 ms，因为相机自己也在动，画面变�
 | DV-15 | 标注自相矛盾 | 提示矛盾，算出恢复用时 | `labels: recovery time, and labels that contradict each other` |
 | DV-16 | 导出报告 | 和页面上的检查结果一致 | `report: page, table and aligned data say the same as the checks` |
 | DV-17 | 加入数据集 | 有一路不合格的数据类型不能用来交付 | `a checked recording becomes an episode; a modality with one bad stream is not offered` |
-| DV-18 | 重新生成示例录制 | 和仓库里的一致 | `test_a_new_run_gives_the_stored_result` |
+| DV-18 | 分几次补充文件，中途参考时钟改变 | 标注保留；参考没变时校正也保留，变了就清空并提示 | `corrections stay when files are added, but never against another reference clock` |
+| DV-19 | 某种数据完全没有 | 曲线写明没有数据，不画出错误的刻度 | `a curve without a single number has no scale, a flat one still has a height` |
+| DV-20 | 重新生成示例录制 | 和仓库里的一致 | `test_a_new_run_gives_the_stored_result` |
 
 ## 已知限制
 

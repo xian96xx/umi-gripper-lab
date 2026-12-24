@@ -123,6 +123,8 @@
     const d = new Date(first), p = (x) => String(x).padStart(2, "0");
     return `REC-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
   }
+  /** The files of a recording and those that are added to it. A file of the same name takes the place of the old one. */
+  function join(old, more) { const by = new Map(more.map((f) => [base(f), f])); return old.map((f) => { const g = by.get(base(f)); by.delete(base(f)); return g || f; }).concat([...by.values()]); }
   /** files: File objects (or anything with name, size, slice, text). Returns a recording that recording.js can finish. */
   async function read(files, opt) {
     const notes = [], streams = [], rec = { id: "", origin: "", meta: {}, calibration: null, annotation: null, clocks: {} }, seen = new Set();
@@ -169,8 +171,8 @@
       Object.assign(rec, { id: manifest.recording_id || "", origin: manifest.origin || "", meta: manifest });
       for (const x of manifest.files) if (!files.some((f) => base(f) === x.file)) notes.push(`清单里有 ${x.file}，但没有找到这个文件`);
     }
-    if (!rec.id) rec.id = (rec.annotation && rec.annotation.recording_id) || (streams.length ? named(files) : "");
+    if (!rec.id) rec.id = (rec.annotation && rec.annotation.recording_id) || (streams.length ? (opt && opt.id) || named(files) : "");
     return { ...rec, streams, notes };
   }
-  return { read, streamsOf, camera, side, label, KIND_ZH, ROLE_ZH };
+  return { read, join, base, streamsOf, camera, side, label, KIND_ZH, ROLE_ZH };
 });

@@ -140,5 +140,12 @@
     const some = parts.map((q) => best(total.map((s, l) => add(add(nothing(p), s, 1), q[l], -1)), p, (min_overlap_s * HZ) / 2)).map((r) => (r.at == null ? NaN : r.at)), mean = some.reduce((a, b) => a + b, 0) / PARTS;
     return { offset_ms: (all.at - L) * step * 1000, corr: all.corr, pm_ms: 2 * Math.sqrt(((PARTS - 1) / PARTS) * some.reduce((a, b) => a + (b - mean) ** 2, 0)) * step * 1000 };
   }
-  return { estimate, speed, turning, gripping, gyro, smooth, before, usual, resample };
+  /** The scale of a curve: from zero, or from the lowest value, to the highest. null when there is no number to draw. */
+  function scale(list, fromZero = true) {
+    let lo = Infinity, hi = -Infinity;
+    for (const v of list) for (const x of v) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
+    return hi < lo ? null : { min: fromZero ? Math.min(0, lo) : lo, max: hi > lo ? hi : hi + 1 };
+  }
+
+  return { scale, estimate, speed, turning, gripping, gyro, smooth, before, usual, resample };
 });

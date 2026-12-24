@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Embodied Data Lab · 具身智能数据采集仿真与质量验证</title>
-  <meta name="description" content="UMI 双夹爪采集预览、MuJoCo 物理验证、数据质检与工单复验。演示数据全部由仿真生成。" />
+  <meta name="description" content="具身智能数据采集：任务库、机位方案设计、物理验证、录制回放、质检和数据集交付。自带的数据都是仿真或虚构的。" />
+  <link rel="icon" href="icon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -279,8 +280,10 @@
     <section id="view-viewer" class="view cad rv" aria-label="数据回放" hidden>
       <div class="cad-bar">
         <button id="rvOpen" class="btn primary" type="button" title="也可以把文件或整个文件夹拖进来。文件只在本机读取，不上传">打开文件</button>
+        <button id="rvMore" class="btn" type="button" title="把别的文件夹里的文件加进当前录制。标注和校正会保留" disabled>补充文件</button>
         <button id="rvSample" class="btn" type="button" title="两只夹爪把水瓶放进收纳盒，中途掉过一次。由 MuJoCo 仿真生成">示例录制</button>
-        <input type="file" id="rvFiles" accept=".mp4,.mov,.m4v,.webm,.csv,.json" multiple hidden />
+        <input type="file" id="rvFiles" accept=".mp4,.mov,.m4v,.webm,.mkv,.csv,.tsv,.txt,.json" multiple hidden />
+        <input type="file" id="rvMoreFiles" accept=".mp4,.mov,.m4v,.webm,.mkv,.csv,.tsv,.txt,.json" multiple hidden />
         <b id="rvName"></b><span id="rvOrigin"></span><span id="rvStatus" class="dim" role="status"></span>
         <span class="spacer"></span>
         <button id="rvUndo" class="btn" type="button" title="Ctrl+Z" disabled>撤销</button>

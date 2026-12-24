@@ -97,3 +97,7 @@ test("a checked recording becomes an episode; a modality with one bad stream is 
   assert.deepEqual(e.faulty, ["exo_video", "imu"]); assert.deepEqual(e.modalities, ["ego_video", "wrist_video", "ee_pose", "gripper", "camera_pose", "calibration"]);
   assert.equal(e.outcome, "recovered_success"); assert.equal(e.failures, 1); assert.equal(e.recoveries, 1); near(e.raw_s, 10.65, 0.02); assert.ok(e.processed_s <= e.raw_s && e.processed_s > 10); assert.equal(e.commercial, false);
 });
+test("a curve without a single number has no scale, a flat one still has a height", () => {
+  assert.equal(A.scale([]), null); assert.equal(A.scale([[NaN, Infinity], []]), null);
+  assert.deepEqual(A.scale([[2, NaN, 5], [3]]), { min: 0, max: 5 }); assert.deepEqual(A.scale([[9.7, 9.9]], false), { min: 9.7, max: 9.9 }); assert.deepEqual(A.scale([[0, 0]]), { min: 0, max: 1 });
+});

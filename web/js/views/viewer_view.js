@@ -29,11 +29,8 @@
     const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) { return {}; } };
 
     /* ---- state that can be undone: labels, offsets, confirmations, clocks, meta ---- */
-    const snapshot = () => ({ ann: S.ann, meta: { ...S.meta }, clocks: Object.fromEntries(S.rec.streams.map((s) => [s.id, [s.offset_ms, s.confirmed || "", s.same_clock, s.role]])) });
-    function restore(x) {
-      S.ann = x.ann; S.meta = { ...x.meta };
-      for (const s of S.rec.streams) if (x.clocks[s.id]) { const role = x.clocks[s.id][3]; [s.offset_ms, s.confirmed, s.same_clock] = x.clocks[s.id]; if (role && role !== s.role) place(s, role); }
-    }
+    const snapshot = () => ({ ann: S.ann, meta: { ...S.meta }, clocks: R.clocks(S.rec) });
+    function restore(x) { S.ann = x.ann; S.meta = { ...x.meta }; return R.setClocks(S.rec, x.clocks, place); }
     /** Says which camera a video is from. */
     function place(s, role) { s.role = role; s.label = EDL.importer.label("video", role); }
     function keep() {
@@ -51,30 +48,44 @@
     function step(from, to) { if (!from.length) return; to.push(snapshot()); restore(from.pop()); S.seg = S.ev = -1; estimate(); keep(); refresh(); }
 
     /* ---- loading ---- */
+    /** how: "sample", "add" (more files for the recording that is open; labels and corrections stay) or nothing (a new recording). */
     async function load(files, how) {
       if (!files.length) return;
-      const me = ++job;
+      const me = ++job, more = how === "add" && S.rec ? { names: new Set(files.map(EDL.importer.base)), was: snapshot(), clock: S.rec.reference.label, videos: S.rec.streams.filter((s) => s.motion) } : null;
+      if (more) files = EDL.importer.join(S.files, files);
       S.busy = "正在读取文件…"; $("rvStatus").textContent = S.busy;
-      let raw;
-      try { raw = await EDL.importer.read(files, { videoInfo }); } catch (e) { if (me === job) { S.busy = ""; $("rvStatus").textContent = ""; say(`读取失败：${e.message}`, "warn"); } return; }
+      let raw, said;
+      try { raw = await EDL.importer.read(files, { videoInfo, id: more ? S.rec.id : "" }); } catch (e) { if (me === job) { S.busy = ""; $("rvStatus").textContent = ""; say(`读取失败：${e.message}`, "warn"); } return; }
       if (me !== job) return;
-      if (!raw.streams.length) { S.busy = ""; $("rvStatus").textContent = ""; say(raw.notes[0] || "没有认出可以导入的数据", "warn"); return; }
+      if (!raw.streams.length) { S.busy = ""; $("rvStatus").textContent = ""; const what = raw.calibration ? "标定" : raw.annotation ? "标注" : ""; say(raw.notes[0] || (what ? `这是${what}文件，要和录制一起用。先打开录制，再点“补充文件”` : "没有认出可以导入的数据"), "warn"); return; }
       play(false);
       const rec = R.create(raw), m = raw.meta || {};
-      Object.assign(S, { rec, undo: [], redo: [], T: 0, sel: null, seg: -1, ev: -1, ann: A.clean(rec.annotation, { duration: rec.duration, id: rec.id, task_id: m.task_id }), meta: { origin: raw.origin || "", task_id: m.task_id || "", operator_id: m.operator_id || "", device_id: m.device_id || "", scene_id: m.scene_id || "", location_id: m.location_id || "", consent: !!(m.rights && m.rights.consent), commercial: !!(m.rights && m.rights.commercial), deidentified: !!(m.rights && m.rights.deidentified) } });
+      Object.assign(S, { rec, files, how, undo: [], redo: [], T: 0, sel: null, seg: -1, ev: -1, ann: A.clean(rec.annotation, { duration: rec.duration, id: rec.id, task_id: m.task_id }), meta: { origin: raw.origin || "", task_id: m.task_id || "", operator_id: m.operator_id || "", device_id: m.device_id || "", scene_id: m.scene_id || "", location_id: m.location_id || "", consent: !!(m.rights && m.rights.consent), commercial: !!(m.rights && m.rights.commercial), deidentified: !!(m.rights && m.rights.deidentified) } });
       S.start = snapshot();
-      const old = saved()[rec.id];
+      const old = !more && saved()[rec.id];
+      if (more) said = added(more);
       if (old) try { restore({ ...old, ann: A.clean(old.ann, { duration: rec.duration, id: rec.id }) }); } catch (_) { restore(S.start); }
       $("rvEmpty").hidden = true;
       wall.load(rec); scene.load(rec); estimate(); refresh();
-      if (how !== "sample" && old) say("已恢复上次对这条录制的标注和校正");
+      if (more) { keep(); say(said[0], said[1]); } else if (how !== "sample" && old) say("已恢复上次对这条录制的标注和校正");
       await analyse(me);
+    }
+    /** After more files came: carries over what a person did before. Returns what to say. */
+    function added({ names, was, clock, videos }) {
+      const file = S.rec.annotation && names.has(S.rec.annotation.file) ? S.rec.annotation.file : "", had = was.ann.segments.length + was.ann.events.length > 0, mine = A.clean(was.ann, { duration: S.rec.duration, id: S.rec.id });
+      for (const k of Object.keys(S.meta)) S.meta[k] = was.meta[k] || S.meta[k];
+      for (const s of S.rec.streams) { const v = s.video && videos.find((x) => x.video.blob === s.video.blob); if (v) { s.motion = v.motion; s.look = v.look; } }      // decoded already
+      const same = R.setClocks(S.rec, was.clocks, place, names);
+      if (!file) S.ann = mine; else if (had) S.undo.push({ ...snapshot(), ann: mine });
+      if (!same) return [`参考时钟从“${clock}”换成了“${S.rec.reference.label}”，时差要重新校正${had && !file ? "，标注请再核对一遍" : ""}`, "warn"];
+      return [file && had ? `标注已换成 ${file} 里的，点“撤销”可以换回来` : `已补充 ${names.size} 个文件，之前的标注和校正都保留`];
     }
     function estimate() { for (const s of S.rec.streams) s.found = R.sync(S.rec, s, s.motion, rules); }
     /** Decode every video once in the background: offset, brightness, frozen picture. */
     async function analyse(me) {
       const vids = S.rec.streams.filter((s) => s.kind === "video");
       for (const [i, s] of vids.entries()) {
+        if (s.motion) continue;
         S.busy = `正在分析 ${s.label}（${i + 1}/${vids.length}）…`; refresh();
         const m = s.video.probe ? await EDL.videoMotion(s.video.blob, s.video.probe, { seconds: rules.sync.analyse_s }).catch(() => null) : null;
         if (me !== job) return;
@@ -102,9 +113,9 @@
     const cache = new Map();
     function curve(key) {
       const id = `${job}:${key}`;
-      if (!cache.has(id)) { if (cache.size > 12) cache.clear(); cache.set(id, CURVES[key][3]().map(([s, t, v]) => { let lo = Infinity, hi = -Infinity; for (const x of v) if (x === x) { if (x < lo) lo = x; if (x > hi) hi = x; } return { s, t, v, lo, hi }; })); }
-      const list = cache.get(id), [title, unit, digits] = CURVES[key], lo = Math.min(...list.map((q) => q.lo)), hi = Math.max(...list.map((q) => q.hi)), flat = !(hi > lo);
-      return { title, unit, digits, min: list.length ? (key === "acc" ? lo : Math.min(0, lo)) : 0, max: list.length && !flat ? hi : (hi || 0) + 1, series: list.map((q) => ({ name: side(q.s), color: hue(q.s.role), t: q.t, v: q.v, offset: q.s.offset_ms / 1000, hole: 3 * q.s.step })) };
+      if (!cache.has(id)) { if (cache.size > 12) cache.clear(); const list = CURVES[key][3](); cache.set(id, { list, span: EDL.align.scale(list.map((q) => q[2]), key !== "acc") }); }
+      const { list, span } = cache.get(id), [title, unit, digits] = CURVES[key];
+      return { title, unit, digits, empty: !span, ...(span || { min: 0, max: 1 }), series: list.map(([s, t, v]) => ({ name: side(s), color: hue(s.role), t, v, offset: s.offset_ms / 1000, hole: 3 * s.step })) };
     }
 
     /* ---- drawing ---- */
@@ -126,6 +137,7 @@
       if (!S.busy && library.ownEpisode(rec.id)) $("rvStatus").insertAdjacentHTML("beforeend", `，<a href="#dataset/${encodeURIComponent(rec.id)}">在数据集里查看</a>`);
       $("rvUndo").disabled = !S.undo.length; $("rvRedo").disabled = !S.redo.length;
       for (const id of ["rvAdd", "rvExportMenu"]) $(id).toggleAttribute("disabled", !!S.busy);
+      $("rvMore").disabled = S.how === "sample";
       $("rvStreams").innerHTML = P.streams(S);
       const box = $("rvPanel"), top = box.scrollTop, focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
       box.innerHTML = P[S.tab](S); box.scrollTop = top;
@@ -194,6 +206,8 @@
     view.addEventListener("change", (e) => { const el = e.target.closest("[data-do]"); if (el && S.rec && SET[el.dataset.do]) SET[el.dataset.do](el); });
     $("rvOpen").addEventListener("click", () => $("rvFiles").click());
     $("rvFiles").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; load(f); });
+    $("rvMore").addEventListener("click", () => $("rvMoreFiles").click());
+    $("rvMoreFiles").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; load(f, "add"); });
     $("rvSample").addEventListener("click", () => sample().catch((e) => say(e.message, "warn")));
     $("rvUndo").addEventListener("click", () => step(S.undo, S.redo)); $("rvRedo").addEventListener("click", () => step(S.redo, S.undo));
     $("rvAdd").addEventListener("click", add);

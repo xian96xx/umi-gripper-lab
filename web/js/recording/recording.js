@@ -112,5 +112,17 @@
     if (cam && cam.same_clock) causes.push(A.speed(cam), A.turning(cam));
     return A.estimate(causes.map(early), motion, { ...opt, compress: true });
   }
-  return { create, holes, at, value, pose, frame, own, common, sync, cameraPose, pixel, rotate, fromMatrix, compose, ORDER };
+  /** What a person decided about the clocks. Offsets hold only against the reference they were measured with; which camera a video is from always holds. */
+  const clocks = (rec) => ({ reference: rec.reference && rec.reference.id, streams: Object.fromEntries(rec.streams.map((s) => [s.id, [s.offset_ms, s.confirmed || "", s.same_clock, s.role]])) });
+  /** Puts them back, except for the files in renewed. Returns false when the offsets belong to another reference and were left out. */
+  function setClocks(rec, saved, place, renewed = new Set()) {
+    const same = !!saved && saved.reference === (rec.reference && rec.reference.id);
+    for (const s of rec.streams) {
+      const x = saved && saved.streams[s.id]; if (!x || renewed.has(s.file)) continue;
+      if (same) [s.offset_ms, s.confirmed, s.same_clock] = x;
+      if (x[3] && x[3] !== s.role) place(s, x[3]);
+    }
+    return same;
+  }
+  return { create, clocks, setClocks, holes, at, value, pose, frame, own, common, sync, cameraPose, pixel, rotate, fromMatrix, compose, ORDER };
 });

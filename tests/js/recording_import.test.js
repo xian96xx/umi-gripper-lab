@@ -74,3 +74,23 @@ test("clock steps back, empty cells and unknown files are counted, not hidden", 
 test("camera names", () => {
   for (const [n, want] of [["ego.mp4", "ego"], ["head_cam", "ego"], ["third_person.mp4", "exo"], ["cam_left.mp4", "left_wrist"], ["右腕.mp4", "right_wrist"], ["GOPR0012.MP4", "other"]]) assert.equal(I.camera(n), want, n);
 });
+test("more files: each keeps its place, the same name replaces the old file, the recording keeps its name", async () => {
+  const old = ["b.csv", "a.mp4", "c.csv"].map((n) => K.file(n, "old")), more = [K.file("d.json", "new"), K.file("dir/a.mp4", "new")], all = I.join(old, more);
+  assert.deepEqual(all.map((f) => f.name), ["b.csv", "dir/a.mp4", "c.csv", "d.json"]);
+  assert.equal(await all[1].text(), "new");
+  assert.equal((await I.read([K.disk("imu.csv")], { id: "MY-REC" })).id, "MY-REC");
+  assert.equal((await I.read(K.NAMES.map((n) => K.disk(n)), { id: "MY-REC" })).id, "REC-DEMO-01", "a manifest knows better");
+});
+test("corrections stay when files are added, but never against another reference clock", async () => {
+  const open = async (names) => R.create(await I.read(names.map((n) => K.disk(n)), { id: "X" })), get = (rec, id) => K.stream(rec, id), place = (s, role) => { s.role = role; };
+  const a = await open(["ego.mp4", "right_wrist.mp4"]); assert.equal(a.reference.id, "video:ego");
+  Object.assign(get(a, "video:right_wrist"), { offset_ms: 70, confirmed: "someone", role: "left_wrist" });
+  const b = await open(["ego.mp4", "right_wrist.mp4", "ee_pose.csv"]), w = get(b, "video:right_wrist"), fresh = w.same_clock;
+  assert.equal(R.setClocks(b, R.clocks(a), place), false);
+  assert.deepEqual([w.offset_ms, w.confirmed || "", w.same_clock, w.role], [0, "", fresh, "left_wrist"], "the offset belonged to the video clock, the camera did not");
+  Object.assign(w, { offset_ms: 116, confirmed: "someone" });
+  const c = await open(["ego.mp4", "right_wrist.mp4", "ee_pose.csv", "imu.csv"]);
+  assert.equal(R.setClocks(c, R.clocks(b), place), true); assert.equal(get(c, "video:right_wrist").offset_ms, 116);
+  const d = await open(["ego.mp4", "right_wrist.mp4", "ee_pose.csv"]);
+  R.setClocks(d, R.clocks(b), place, new Set(["right_wrist.mp4"])); assert.equal(get(d, "video:right_wrist").offset_ms, 0, "a file that was replaced starts again");
+});

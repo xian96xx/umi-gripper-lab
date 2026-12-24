@@ -140,8 +140,9 @@
       if (h > 22) d.curves.forEach((c, i) => {
         const y0 = top + i * h + 4, y1 = top + (i + 1) * h - 3, Y = (q) => y1 - ((q - c.min) / (c.max - c.min || 1)) * (y1 - y0);
         g.fillStyle = v("--text-2"); g.textAlign = "left"; g.font = `10.5px ${ui}`; g.fillText(c.title, 13, y0 + 6, L - 40); g.font = `9.5px ${mono}`; g.fillText(c.unit, 13, y0 + 18);
-        g.textAlign = "right"; g.fillText(c.max.toFixed(c.digits > 1 ? 1 : 0), L - 4, y0 + 4); g.fillText(c.min.toFixed(c.digits > 1 ? 1 : 0), L - 4, y1 - 4);
+        if (!c.empty) { g.textAlign = "right"; g.fillText(c.max.toFixed(c.digits > 1 ? 1 : 0), L - 4, y0 + 4); g.fillText(c.min.toFixed(c.digits > 1 ? 1 : 0), L - 4, y1 - 4); }
         g.fillStyle = v("--panel-2"); g.globalAlpha = 0.6; g.fillRect(L, y0, w, y1 - y0); g.globalAlpha = 1;
+        if (c.empty) { g.fillStyle = v("--text-2"); g.textAlign = "left"; g.font = `10.5px ${ui}`; g.fillText("没有这类数据", L + 8, (y0 + y1) / 2); return; }
         plot(() => { for (const q of c.series) {
           g.strokeStyle = v(q.color); g.lineWidth = 1.4; g.beginPath();
           const a = Math.max(0, EDL.align.before(q.t, this.from + q.offset)), b = Math.min(q.t.length - 1, EDL.align.before(q.t, this.to + q.offset) + 1), stride = Math.max(1, Math.floor((b - a) / (2 * w)));
