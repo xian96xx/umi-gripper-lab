@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UMI-Gripper-Lab · 实时 3D 双爪采集与资产平台</title>
+  <title>UMI-Gripper-Lab · Ego+Exo 3D 实时场景与采集平台</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,24 +22,25 @@
   </header>
 
   <main id="top" class="container">
-    <!-- ==================== VIEW 1: 3D 实时采集台（默认首页，零预录视频） ==================== -->
+    <!-- ==================== VIEW 1: 3D 实时采集台（Ego+Exo+6路三目+桌面直接布置） ==================== -->
     <div id="view-live" class="view-panel active">
       <section class="hero">
         <div class="hero-top">
           <div>
-            <h1>3D 实时双爪采集台 · 6 路三目全实时交互</h1>
+            <h1>Ego + Exo 3D 实时双爪采集台</h1>
             <p class="lead" id="biDesc">
-              没有预录视频：右侧 <strong>6 路三目画面（2×RGB + 4×SLAM 灰度）</strong> 直接由挂在左/右蓝白夹爪上的 <strong>6 颗 3D 相机实时渲染</strong>。你可以拖拽观察、切「手动操控」用键盘 <code>W/A/S/D/Q/E/Space</code> 或滑块抓放物体，并实时注入装歪/遮挡/时钟漂移/磁编冻结。
+              带 <strong>3D 采集员（双臂 IK + 头戴 Ego 相机）</strong> 与外置三脚架 Exo 相机，右侧 <strong>8 路画面全部真 3D 实时渲染</strong>。可在采集台内直接添加/拖动物品、旋转缩放摆位、切换 3 大主题场景并实时检验任务完成度。
             </p>
           </div>
           <div class="hero-actions">
             <div class="seg-group" id="modeToggle">
-              <button class="tab-btn active" type="button" data-mode="replay">轨迹回放</button>
+              <button class="tab-btn active" type="button" data-mode="replay">自动演示</button>
               <button class="tab-btn" type="button" data-mode="manual">手动操控</button>
             </div>
             <div class="seg-group" id="scenarioTabs">
-              <button class="tab-btn active" type="button" data-sc="bimanual_bottle_pack">左手扶盒 / 右手入瓶</button>
-              <button class="tab-btn" type="button" data-sc="bimanual_dual_sort">左右同步分拣插孔</button>
+              <button class="tab-btn active" type="button" data-sc="kitchen_prep">厨房备餐台</button>
+              <button class="tab-btn" type="button" data-sc="industrial_bench">工业装配台</button>
+              <button class="tab-btn" type="button" data-sc="retail_pack">商超打包台</button>
             </div>
           </div>
         </div>
@@ -48,55 +49,83 @@
       <section class="live-stage-grid">
         <div class="stage-col">
           <div class="stage-head">
-            <span>3D 双爪实时舞台（拖曳旋转 · 滚轮缩放 · 蓝球=左爪 / 橙球=右爪）</span>
-            <span class="pill INFO" id="biDistBadge">双手间距 360 mm</span>
+            <span>3D 实时场景舞台（采集员 IK 双臂 + 外置 Exo 相机 + 可拖拽物品）</span>
+            <span class="pill INFO" id="biDistBadge">双手间距 420 mm</span>
           </div>
           <div class="canvas-box">
             <canvas id="liveMainCanvas" width="760" height="460"></canvas>
           </div>
           <div class="preset-bar">
-            <button class="tab-btn active" type="button" data-preset="pov">采集员 POV</button>
-            <button class="tab-btn" type="button" data-preset="side">斜侧第三视角</button>
-            <button class="tab-btn" type="button" data-preset="front">正前方视角</button>
-            <button class="tab-btn" type="button" data-preset="top">俯视全局</button>
-            <button class="tab-btn active" type="button" id="toggleFrustumBtn">隐藏 6 路视锥</button>
+            <div class="seg-group" id="toolToggle">
+              <button class="tab-btn active" type="button" data-tool="orbit">旋转视角</button>
+              <button class="tab-btn" type="button" data-tool="move_prop">拖动物体摆位</button>
+            </div>
+            <button class="tab-btn active" type="button" data-preset="exo">Exo 第三视角</button>
+            <button class="tab-btn" type="button" data-preset="ego">Ego 采集员视角</button>
+            <button class="tab-btn" type="button" data-preset="side">侧视</button>
+            <button class="tab-btn" type="button" data-preset="top">俯视</button>
+            <button class="tab-btn active" type="button" id="toggleAvatarBtn">隐藏采集员</button>
+            <button class="tab-btn active" type="button" id="toggleFrustumBtn">隐藏视锥</button>
           </div>
         </div>
 
         <div class="stage-col">
           <div class="stage-head">
-            <span>6 路车载三目实时相机（真 3D 渲染 · 随操控与故障实时变化）</span>
+            <span>8 路全实时画面（上：Ego / Exo / 双爪 RGB · 下：4 路 SLAM）</span>
             <span class="pill PASS" id="biMaxDtBadge">max Δt = 1.0 ms · 同步正常</span>
           </div>
           <div class="canvas-box dark">
-            <canvas id="live6CamCanvas" width="672" height="366"></canvas>
+            <canvas id="live6CamCanvas" width="769" height="311"></canvas>
           </div>
           <div class="transport-bar" id="replayTransport">
             <button id="biPlayBtn" class="btn-ghost" type="button">暂停</button>
-            <input id="biScrub" type="range" min="0" max="4.5" step="0.04" value="0" />
-            <span id="biTimeLbl" class="mono-lbl">0.00s / 4.50s</span>
+            <input id="biScrub" type="range" min="0" max="5.2" step="0.04" value="0" />
+            <span id="biTimeLbl" class="mono-lbl">0.00s / 5.20s</span>
             <select id="biSpeedSel" class="speed-sel" aria-label="播放倍速">
               <option value="0.5">0.5×</option>
               <option value="1" selected>1.0×</option>
               <option value="1.5">1.5×</option>
             </select>
           </div>
+          <div class="ctrl-card task-card">
+            <div class="ctrl-head" style="margin-bottom:6px;">
+              <span>当前场景任务进度（实时位置判定）</span>
+              <button id="btnResetScene" class="btn-ghost" type="button">重置场景</button>
+            </div>
+            <div id="liveTaskList" class="task-list"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 手动操控面板 + 实时故障注入 -->
+      <!-- 采集台内直接添加与调整场景物品（无需跳回资产库！） -->
+      <section class="ctrl-card prop-editor-deck">
+        <div class="ctrl-head">
+          <span>场景物品实时布置（点击快捷添加 · 切到「拖动物体摆位」可直接在桌面拖）</span>
+          <span id="selPropLbl" class="pill MUTED">未选中物体</span>
+        </div>
+        <div class="quick-add-row" id="quickAddRow"></div>
+        <div class="prop-tune-bar" id="propTuneBar">
+          <label><span>X</span><strong id="lblPropX">0.00</strong><input id="slPropX" type="range" min="-0.36" max="0.36" step="0.01" value="0" disabled /></label>
+          <label><span>Y</span><strong id="lblPropY">0.00</strong><input id="slPropY" type="range" min="-0.18" max="0.24" step="0.01" value="0" disabled /></label>
+          <label><span>旋转</span><strong id="lblPropRot">0°</strong><input id="slPropRot" type="range" min="-180" max="180" step="5" value="0" disabled /></label>
+          <label><span>缩放</span><strong id="lblPropScale">1.0×</strong><input id="slPropScale" type="range" min="0.5" max="1.6" step="0.05" value="1" disabled /></label>
+          <button id="btnDelProp" class="btn-ghost danger" type="button" disabled>删除物体</button>
+        </div>
+      </section>
+
+      <!-- 手动操控夹爪 + 实时故障注入 -->
       <section class="control-deck">
-        <div class="ctrl-card" id="manualDeck">
+        <div class="ctrl-card">
           <div class="ctrl-head">
-            <span>手动操控夹爪抓放（支持 W/A/S/D/Q/E + Space 抓放）</span>
+            <span>手动操控夹爪抓放（支持 W/A/S/D/Q/E + Space）</span>
             <div class="seg-group" id="handSelTabs">
               <button class="tab-btn" type="button" data-hand="L">左爪</button>
               <button class="tab-btn active" type="button" data-hand="R">右爪</button>
             </div>
           </div>
           <div class="slider-grid">
-            <label><span>左右 X</span><strong id="lblManX">0.18 m</strong><input id="slManX" type="range" min="-0.34" max="0.34" step="0.01" value="0.18" /></label>
-            <label><span>前后 Y</span><strong id="lblManY">-0.01 m</strong><input id="slManY" type="range" min="-0.24" max="0.24" step="0.01" value="-0.01" /></label>
+            <label><span>左右 X</span><strong id="lblManX">0.22 m</strong><input id="slManX" type="range" min="-0.36" max="0.36" step="0.01" value="0.22" /></label>
+            <label><span>前后 Y</span><strong id="lblManY">-0.02 m</strong><input id="slManY" type="range" min="-0.20" max="0.24" step="0.01" value="-0.02" /></label>
             <label><span>高度 Z</span><strong id="lblManZ">0.18 m</strong><input id="slManZ" type="range" min="0.025" max="0.28" step="0.005" value="0.18" /></label>
             <label><span>开合角</span><strong id="lblManOpen">46°</strong><input id="slManOpen" type="range" min="0" max="110" step="1" value="46" /></label>
           </div>
@@ -104,7 +133,7 @@
 
         <div class="ctrl-card">
           <div class="ctrl-head">
-            <span>实时故障注入（直接作用于右爪 3D 舞台与实时 3 目画面）</span>
+            <span>实时故障注入（右爪 3D 舞台与 8 路画面即时同步）</span>
             <span class="pill INFO" id="lblTipShift">甩尾 0.0 mm</span>
           </div>
           <div class="fault-sliders">
@@ -120,7 +149,7 @@
         </div>
       </section>
 
-      <!-- 下方实时数据画面：8 通道时间戳对齐 + 滚动波形示波器 -->
+      <!-- 下方实时数据遥测 -->
       <section class="telemetry-grid">
         <div class="ctrl-card">
           <div class="ctrl-head">
@@ -142,10 +171,9 @@
     <!-- ==================== VIEW 2: 3D 资产交互库 ==================== -->
     <div id="view-assets" class="view-panel">
       <section class="hero">
-        <h1>3D 资产交互库：所有模型都可 360° 交互检查与装入场景</h1>
-        <p class="lead">统一管理硬件整机、9 个水密夹爪零件、可抓物体与容器工装，为后续搭建更多场景与布置新任务提供干净的资产底座。</p>
+        <h1>3D 资产交互库（共 25 个封闭水密模型）</h1>
+        <p class="lead">覆盖蓝白 UMI-F3 整机、9 个夹爪零件、8 个可抓物体与 7 个容器工装。每个模型均支持 360° 拖拽、线框检查、包围盒尺寸框与一键加入当前场景。</p>
       </section>
-
       <div class="asset-lib-layout">
         <div class="asset-sidebar">
           <div class="tab-bar" id="assetCatTabs">
@@ -156,16 +184,13 @@
           </div>
           <div class="asset-card-list" id="assetCardList"></div>
         </div>
-
         <div class="asset-viewer-col">
-          <div class="canvas-box">
-            <canvas id="asset3dCanvas" width="760" height="440"></canvas>
-          </div>
+          <div class="canvas-box"><canvas id="asset3dCanvas" width="760" height="440"></canvas></div>
           <div class="preset-bar">
             <button class="btn-ghost" type="button" id="btnAssetWire">线框检查</button>
             <button class="btn-ghost" type="button" id="btnAssetBbox">显示包围盒尺寸</button>
             <button class="btn-ghost" type="button" id="btnAssetFlange">切换：机械臂法兰</button>
-            <button class="btn-primary-soft" type="button" id="btnSpawnToLive" style="margin-left:auto;">装入采集台测试 →</button>
+            <button class="btn-primary-soft" type="button" id="btnSpawnToLive" style="margin-left:auto;">加入当前场景 →</button>
           </div>
           <div class="ctrl-card" id="assetGripperCtrls">
             <div class="slider-grid two">
@@ -194,18 +219,15 @@
         </div>
         <div class="stat-strip" id="wbStats"></div>
       </section>
-
       <section class="section">
         <h2>全链路 5 环节问题定位与解决手册</h2>
         <div class="stage-strip" id="stageStrip"></div>
         <div class="stage-detail" id="stageDetail" hidden></div>
       </section>
-
       <section class="section">
         <h2>根因归因警报与修复工单</h2>
         <div class="alert-grid" id="alertCards"></div>
       </section>
-
       <section class="section">
         <h2>30 条试采样本明细（6 项全链路体检）</h2>
         <div class="tab-bar" id="statusFilterTabs">
@@ -220,21 +242,14 @@
           <table id="sampleTable">
             <thead>
               <tr>
-                <th>编号</th>
-                <th>任务（难度）</th>
-                <th>供应商 / 设备</th>
-                <th>采集员</th>
-                <th>6 项体检</th>
-                <th>系统归因</th>
-                <th>当前状态</th>
-                <th class="num">操作</th>
+                <th>编号</th><th>任务（难度）</th><th>供应商 / 设备</th><th>采集员</th>
+                <th>6 项体检</th><th>系统归因</th><th>当前状态</th><th class="num">操作</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
       </section>
-
       <section class="section">
         <h2>底层标定与容错证据（折叠查看）</h2>
         <details class="collapse-box" style="margin-bottom:10px;">
@@ -249,7 +264,6 @@
     </div>
   </main>
 
-  <!-- 样本复核抽屉（无预录视频，直接看 6 项体检与一键跳回 3D 实时复现） -->
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
   <aside id="reviewDrawer" class="drawer" hidden>
     <div class="drawer-head">
@@ -264,7 +278,6 @@
     </div>
   </aside>
 
-  <!-- 修复工单 SOP 弹窗 -->
   <div id="sopBackdrop" class="drawer-backdrop" hidden></div>
   <section id="sopModal" class="modal" hidden>
     <div class="drawer-head">
@@ -278,7 +291,7 @@
   </section>
 
   <footer class="footer">
-    <span>UMI-Gripper-Lab · 统一 3D 实时交互平台（Three.js 单上下文多视口 + MuJoCo 物理基线）</span>
+    <span>UMI-Gripper-Lab · Ego+Exo 3D 实时场景与采集平台（Three.js 单上下文多视口 + MuJoCo 物理基线）</span>
   </footer>
 
   <script src="vendor/three.min.js"></script>

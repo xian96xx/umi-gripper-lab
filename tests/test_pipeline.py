@@ -45,7 +45,21 @@ def test_replay_baseline_passes_and_errors_break_peg_in_hole() -> None:
 
 def test_task_objects_and_pilot_batch_attribution() -> None:
     obj_dir = ROOT / "assets" / "task_objects"
-    for fname in ("sculta_bottle_cap.obj", "sculta_crate_bin.obj", "sculta_box.obj", "sculta_divided_tray.obj"):
+    expected_objs = (
+        "sculta_bottle_cap.obj",
+        "sculta_bowl.obj",
+        "sculta_box.obj",
+        "sculta_crate_bin.obj",
+        "sculta_divided_tray.obj",
+        "sculta_flange_plate.obj",
+        "sculta_mug_handle.obj",
+        "sculta_pen_holder.obj",
+        "sculta_pitcher.obj",
+        "sculta_spur_gear.obj",
+        "sculta_tray.obj",
+        "sculta_wrench.obj",
+    )
+    for fname in expected_objs:
         p = obj_dir / fname
         assert p.exists(), f"Missing reused task object: {p}"
         m = trimesh.load(str(p), force="mesh", process=True)
@@ -88,5 +102,12 @@ def test_slim_live_3d_web_bundle() -> None:
     assert (web_dir / "assets" / "tolerance_ruler.png").exists()
     # Confirm zero pre-rendered MP4 bloat remains inside web/
     assert list(web_dir.rglob("*.mp4")) == [], "web/ should be 100% live 3D with zero MP4 bloat!"
+    raw = (web_dir / "assets_3d.js").read_text(encoding="utf-8")
+    bundle = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
+    assert len(bundle["catalog"]) == 25
+    assert len(bundle["scene_objects"]) == 12
+    for sid in ("kitchen_prep", "industrial_bench", "retail_pack"):
+        scene = bundle["scenes"][sid]
+        assert scene.get("props") and scene.get("tasks") and scene.get("demo")
     assert (ROOT / ".github" / "workflows" / "pages.yml").exists()
     assert (ROOT / "docs" / "PRD.md").exists()

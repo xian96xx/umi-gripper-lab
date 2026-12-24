@@ -62,85 +62,227 @@ PART_INFO_ZH: dict[str, dict[str, str]] = {
     },
 }
 
-# Scene object registry: ready to plug into both Asset Library and Live Bimanual Studio
+# 12 real watertight .obj scene objects
 SCENE_OBJECT_SPECS = {
+    "mug_obj": {
+        "file": "sculta_mug_handle.obj", "scale": 0.72, "rgb": [0.94, 0.90, 0.84],
+        "name_zh": "陶瓷咖啡杯", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "厨房备餐台核心物体，带侧面把手，考验抓持角度", "grasp_half_z": 0.035,
+    },
+    "bowl_obj": {
+        "file": "sculta_bowl.obj", "scale": 0.78, "rgb": [0.92, 0.76, 0.56],
+        "name_zh": "奶油汤碗", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "厨房备餐台碗具，可作放置目标或双手端取练习", "grasp_half_z": 0.022,
+    },
+    "pitcher_obj": {
+        "file": "sculta_pitcher.obj", "scale": 0.76, "rgb": [0.28, 0.58, 0.88],
+        "name_zh": "蓝白水壶", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "高重心壶具，适合演示倾倒与防急甩平滑度", "grasp_half_z": 0.050,
+    },
+    "tray_obj": {
+        "file": "sculta_tray.obj", "scale": 1.45, "rgb": [0.46, 0.56, 0.62],
+        "name_zh": "备餐托盘", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "厨房备餐台宽敞承托盘（203 × 145 mm）", "grasp_half_z": 0.016,
+    },
     "bottle_obj": {
-        "file": "sculta_bottle_cap.obj",
-        "scale": 0.72,
-        "rgb": [0.16, 0.68, 0.72],
-        "name_zh": "青色实验水瓶",
-        "category": "graspable",
-        "cat_zh": "可抓物体",
-        "role_zh": "中等难度圆柱抓放目标（适配收纳盒任务）",
-        "grasp_half_z": 0.048,
+        "file": "sculta_bottle_cap.obj", "scale": 0.72, "rgb": [0.16, 0.68, 0.72],
+        "name_zh": "青色实验水瓶", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "中等难度圆柱抓放目标（适配收纳盒/餐盘）", "grasp_half_z": 0.048,
     },
     "block_obj": {
-        "file": "sculta_box.obj",
-        "scale": 0.50,
-        "rgb": [0.92, 0.42, 0.36],
-        "name_zh": "珊瑚红物料块",
-        "category": "graspable",
-        "cat_zh": "可抓物体",
-        "role_zh": "中偏严方形物料块（适配 3 格分格托盘）",
-        "grasp_half_z": 0.0175,
+        "file": "sculta_box.obj", "scale": 0.50, "rgb": [0.92, 0.42, 0.36],
+        "name_zh": "珊瑚红物料块", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "中偏严方形物料块（适配 3 格分格托盘）", "grasp_half_z": 0.0175,
+    },
+    "wrench_obj": {
+        "file": "sculta_wrench.obj", "scale": 0.90, "rgb": [0.68, 0.73, 0.80],
+        "name_zh": "开口扳手", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "工业装配台扁平工具，考验低高度夹爪对位", "grasp_half_z": 0.006,
+    },
+    "gear_obj": {
+        "file": "sculta_spur_gear.obj", "scale": 0.72, "rgb": [0.40, 0.48, 0.58],
+        "name_zh": "精密直齿轮", "category": "graspable", "cat_zh": "可抓物体",
+        "role_zh": "工业装配台齿形零件，适合分格归类与对位", "grasp_half_z": 0.012,
+    },
+    "flange_obj": {
+        "file": "sculta_flange_plate.obj", "scale": 0.82, "rgb": [0.52, 0.58, 0.66],
+        "name_zh": "工业法兰盘", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "工业装配台安装底座（带多孔定位特征）", "grasp_half_z": 0.012,
+    },
+    "pen_holder_obj": {
+        "file": "sculta_pen_holder.obj", "scale": 0.82, "rgb": [0.36, 0.48, 0.78],
+        "name_zh": "桌面笔筒", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "商超/桌面收纳筒，可演示竖直插放动作", "grasp_half_z": 0.040,
     },
     "crate_bin": {
-        "file": "sculta_crate_bin.obj",
-        "scale": 1.0,
-        "rgb": [0.86, 0.56, 0.24],
-        "name_zh": "琥珀色收纳盒",
-        "category": "container",
-        "cat_zh": "容器工装",
-        "role_zh": "双臂协同扶盒/装瓶容器（带双侧镂空提手）",
-        "grasp_half_z": 0.037,
+        "file": "sculta_crate_bin.obj", "scale": 1.0, "rgb": [0.86, 0.56, 0.24],
+        "name_zh": "琥珀色收纳盒", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "商超打包台主力容器（带双侧镂空提手）", "grasp_half_z": 0.037,
     },
     "divided_tray": {
-        "file": "sculta_divided_tray.obj",
-        "scale": 1.0,
-        "rgb": [0.30, 0.62, 0.48],
-        "name_zh": "三格分拣托盘",
-        "category": "container",
-        "cat_zh": "容器工装",
-        "role_zh": "含 2 道隔板的分拣目标工装，考验定位精度",
-        "grasp_half_z": 0.017,
+        "file": "sculta_divided_tray.obj", "scale": 1.0, "rgb": [0.30, 0.62, 0.48],
+        "name_zh": "三格分拣托盘", "category": "container", "cat_zh": "容器工装",
+        "role_zh": "含 2 道隔板的分拣目标工装，考验定位精度", "grasp_half_z": 0.017,
     },
 }
 
 PROCEDURAL_CATALOG = [
     {
-        "id": "cup_obj",
-        "name_zh": "珊瑚红水杯",
-        "category": "graspable",
-        "cat_zh": "可抓物体",
-        "kind": "procedural",
-        "extents_mm": [64.0, 64.0, 80.0],
-        "faces": 96,
-        "watertight": True,
+        "id": "cup_obj", "name_zh": "珊瑚红水杯", "category": "graspable", "cat_zh": "可抓物体",
+        "kind": "procedural", "extents_mm": [64.0, 64.0, 80.0], "faces": 96, "watertight": True,
         "role_zh": "宽松难度抓放目标（验证宽任务会掩盖硬件装歪）",
     },
     {
-        "id": "peg_obj",
-        "name_zh": "金色精密圆销",
-        "category": "graspable",
-        "cat_zh": "可抓物体",
-        "kind": "procedural",
-        "extents_mm": [20.0, 20.0, 78.0],
-        "faces": 64,
-        "watertight": True,
+        "id": "peg_obj", "name_zh": "金色精密圆销", "category": "graspable", "cat_zh": "可抓物体",
+        "kind": "procedural", "extents_mm": [20.0, 20.0, 78.0], "faces": 64, "watertight": True,
         "role_zh": "高精密插孔目标（半径间隙仅 3 mm，歪 2° 必卡死）",
     },
     {
-        "id": "socket_block",
-        "name_zh": "精密圆孔底座",
-        "category": "container",
-        "cat_zh": "容器工装",
-        "kind": "procedural",
-        "extents_mm": [84.0, 84.0, 44.0],
-        "faces": 128,
-        "watertight": True,
+        "id": "socket_block", "name_zh": "精密圆孔底座", "category": "container", "cat_zh": "容器工装",
+        "kind": "procedural", "extents_mm": [84.0, 84.0, 44.0], "faces": 128, "watertight": True,
         "role_zh": "Ø26 mm 内孔测试座（青色圈标出 3 mm 间隙）",
     },
 ]
+
+# 3 rich themed data-collection scenes (editable props + live goal checks + dual-hand demo path)
+THEMED_SCENES = {
+    "kitchen_prep": {
+        "scene_id": "kitchen_prep",
+        "name_zh": "厨房备餐台",
+        "desc_zh": "浅橡木台面 + 瓷砖背墙。左手将咖啡杯放到备餐托盘左区，右手将青色水瓶摆到托盘右区。",
+        "theme": {
+            "table_color": "#d6be9c",
+            "mat_color": "#3d5a58",
+            "wall_color": "#dde5ec",
+            "accent_color": "#2f855a",
+            "zone_box": [-0.0, 0.04, 0.24, 0.16],
+        },
+        "props": [
+            {"id": "tray_main", "assetId": "tray_obj", "pos": [0.0, 0.04, 0.0], "rotDeg": 0, "scale": 1.0, "static": True},
+            {"id": "mug_1", "assetId": "mug_obj", "pos": [-0.21, -0.02, 0.0], "rotDeg": -25, "scale": 1.0},
+            {"id": "bottle_1", "assetId": "bottle_obj", "pos": [0.22, -0.02, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "bowl_1", "assetId": "bowl_obj", "pos": [-0.25, 0.13, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "pitcher_1", "assetId": "pitcher_obj", "pos": [0.26, 0.13, 0.0], "rotDeg": 135, "scale": 0.92},
+        ],
+        "tasks": [
+            {"id": "t_mug", "propId": "mug_1", "label_zh": "左手将咖啡杯摆入餐盘左区", "target": [-0.055, 0.04, 0.02], "radiusMm": 58},
+            {"id": "t_btl", "propId": "bottle_1", "label_zh": "右手将水瓶摆入餐盘右区", "target": [0.055, 0.04, 0.02], "radiusMm": 58},
+        ],
+        "demo": {
+            "duration_s": 5.2,
+            "left_wps": [
+                {"t": 0.0, "pos": [-0.21, -0.02, 0.20], "open": 48},
+                {"t": 0.9, "pos": [-0.21, -0.02, 0.045], "open": 48},
+                {"t": 1.4, "pos": [-0.21, -0.02, 0.045], "open": 18, "grab": "mug_1"},
+                {"t": 2.1, "pos": [-0.21, -0.02, 0.16], "open": 18},
+                {"t": 3.2, "pos": [-0.055, 0.04, 0.16], "open": 18},
+                {"t": 3.9, "pos": [-0.055, 0.04, 0.052], "open": 18},
+                {"t": 4.3, "pos": [-0.055, 0.04, 0.052], "open": 48, "release": "mug_1"},
+                {"t": 5.2, "pos": [-0.20, -0.04, 0.20], "open": 48},
+            ],
+            "right_wps": [
+                {"t": 0.0, "pos": [0.22, -0.02, 0.20], "open": 46},
+                {"t": 1.0, "pos": [0.22, -0.02, 0.05], "open": 46},
+                {"t": 1.5, "pos": [0.22, -0.02, 0.05], "open": 14, "grab": "bottle_1"},
+                {"t": 2.2, "pos": [0.22, -0.02, 0.17], "open": 14},
+                {"t": 3.3, "pos": [0.055, 0.04, 0.17], "open": 14},
+                {"t": 4.0, "pos": [0.055, 0.04, 0.055], "open": 14},
+                {"t": 4.4, "pos": [0.055, 0.04, 0.055], "open": 46, "release": "bottle_1"},
+                {"t": 5.2, "pos": [0.20, -0.04, 0.20], "open": 46},
+            ],
+        },
+    },
+    "industrial_bench": {
+        "scene_id": "industrial_bench",
+        "name_zh": "工业装配台",
+        "desc_zh": "防静电蓝灰工位垫 + 金属背板。左手把物料块入 3 格托盘左格，右手把金色圆销插入 3 mm 精密圆孔。",
+        "theme": {
+            "table_color": "#4f5b6b",
+            "mat_color": "#1e3a5f",
+            "wall_color": "#394452",
+            "accent_color": "#06b6d4",
+            "zone_box": [0.0, 0.02, 0.36, 0.18],
+        },
+        "props": [
+            {"id": "dtray_1", "assetId": "divided_tray", "pos": [-0.09, 0.02, 0.0], "rotDeg": 0, "scale": 1.0, "static": True},
+            {"id": "sock_1", "assetId": "socket_block", "pos": [0.11, 0.02, 0.0], "rotDeg": 0, "scale": 1.0, "static": True},
+            {"id": "blk_1", "assetId": "block_obj", "pos": [-0.25, -0.02, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "peg_1", "assetId": "peg_obj", "pos": [0.25, -0.02, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "gear_1", "assetId": "gear_obj", "pos": [-0.26, 0.13, 0.0], "rotDeg": 15, "scale": 1.0},
+            {"id": "wrench_1", "assetId": "wrench_obj", "pos": [0.26, 0.12, 0.0], "rotDeg": 32, "scale": 1.0},
+            {"id": "flange_1", "assetId": "flange_obj", "pos": [0.01, 0.15, 0.0], "rotDeg": 0, "scale": 0.9, "static": True},
+        ],
+        "tasks": [
+            {"id": "t_blk", "propId": "blk_1", "label_zh": "左手将物料块放入托盘左格", "target": [-0.14, 0.02, 0.02], "radiusMm": 38},
+            {"id": "t_peg", "propId": "peg_1", "label_zh": "右手将圆销插入精密圆孔", "target": [0.11, 0.02, 0.02], "radiusMm": 24},
+        ],
+        "demo": {
+            "duration_s": 5.0,
+            "left_wps": [
+                {"t": 0.0, "pos": [-0.25, -0.02, 0.19], "open": 44},
+                {"t": 0.8, "pos": [-0.25, -0.02, 0.032], "open": 44},
+                {"t": 1.3, "pos": [-0.25, -0.02, 0.032], "open": 13, "grab": "blk_1"},
+                {"t": 2.0, "pos": [-0.25, -0.02, 0.15], "open": 13},
+                {"t": 3.0, "pos": [-0.14, 0.02, 0.15], "open": 13},
+                {"t": 3.7, "pos": [-0.14, 0.02, 0.038], "open": 13},
+                {"t": 4.1, "pos": [-0.14, 0.02, 0.038], "open": 44, "release": "blk_1"},
+                {"t": 5.0, "pos": [-0.23, -0.03, 0.19], "open": 44},
+            ],
+            "right_wps": [
+                {"t": 0.0, "pos": [0.25, -0.02, 0.19], "open": 36},
+                {"t": 0.85, "pos": [0.25, -0.02, 0.052], "open": 36},
+                {"t": 1.35, "pos": [0.25, -0.02, 0.052], "open": 6, "grab": "peg_1"},
+                {"t": 2.05, "pos": [0.25, -0.02, 0.165], "open": 6},
+                {"t": 3.05, "pos": [0.11, 0.02, 0.165], "open": 6},
+                {"t": 3.75, "pos": [0.11, 0.02, 0.068], "open": 6},
+                {"t": 4.15, "pos": [0.11, 0.02, 0.068], "open": 36, "release": "peg_1"},
+                {"t": 5.0, "pos": [0.23, -0.03, 0.19], "open": 36},
+            ],
+        },
+    },
+    "retail_pack": {
+        "scene_id": "retail_pack",
+        "name_zh": "商超打包台",
+        "desc_zh": "暖木打包工位 + 分拣框线。左手扶稳琥珀收纳盒，右手将青色饮料瓶与珊瑚红水杯装盒打包。",
+        "theme": {
+            "table_color": "#c9a77e",
+            "mat_color": "#445163",
+            "wall_color": "#e2e6ea",
+            "accent_color": "#d97706",
+            "zone_box": [-0.08, 0.03, 0.22, 0.16],
+        },
+        "props": [
+            {"id": "bin_1", "assetId": "crate_bin", "pos": [-0.10, 0.03, 0.0], "rotDeg": 0, "scale": 1.0, "static": True},
+            {"id": "btl_r", "assetId": "bottle_obj", "pos": [0.20, -0.02, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "cup_r", "assetId": "cup_obj", "pos": [0.18, 0.11, 0.0], "rotDeg": 0, "scale": 1.0},
+            {"id": "pen_1", "assetId": "pen_holder_obj", "pos": [-0.28, 0.10, 0.0], "rotDeg": 0, "scale": 1.0},
+        ],
+        "tasks": [
+            {"id": "t_pack_btl", "propId": "btl_r", "label_zh": "右手将饮料瓶装入打包盒", "target": [-0.10, 0.03, 0.02], "radiusMm": 68},
+            {"id": "t_brace_bin", "propId": "bin_1", "label_zh": "确认打包盒位于工位框内", "target": [-0.10, 0.03, 0.0], "radiusMm": 45},
+        ],
+        "demo": {
+            "duration_s": 4.8,
+            "left_wps": [
+                {"t": 0.0, "pos": [-0.22, 0.02, 0.20], "open": 48},
+                {"t": 0.9, "pos": [-0.19, 0.03, 0.11], "open": 40},
+                {"t": 1.8, "pos": [-0.17, 0.03, 0.105], "open": 36},
+                {"t": 3.4, "pos": [-0.17, 0.03, 0.105], "open": 36},
+                {"t": 4.8, "pos": [-0.22, 0.01, 0.20], "open": 48},
+            ],
+            "right_wps": [
+                {"t": 0.0, "pos": [0.20, -0.02, 0.20], "open": 46},
+                {"t": 0.85, "pos": [0.20, -0.02, 0.05], "open": 46},
+                {"t": 1.35, "pos": [0.20, -0.02, 0.05], "open": 14, "grab": "btl_r"},
+                {"t": 2.05, "pos": [0.20, -0.02, 0.185], "open": 14},
+                {"t": 3.05, "pos": [-0.10, 0.03, 0.185], "open": 14},
+                {"t": 3.70, "pos": [-0.10, 0.03, 0.072], "open": 14},
+                {"t": 4.05, "pos": [-0.10, 0.03, 0.072], "open": 46, "release": "btl_r"},
+                {"t": 4.8, "pos": [0.18, -0.03, 0.20], "open": 46},
+            ],
+        },
+    },
+}
 
 
 def _export_assets_3d_js(out_js: Path) -> float:
@@ -177,7 +319,7 @@ def _export_assets_3d_js(out_js: Path) -> float:
             "frame": str(spec["frame"]),
             "rgba": [round(float(c), 3) for c in spec["rgba"]],  # type: ignore[attr-defined]
             "extents_mm": ext_mm,
-            "faces": n_faces,
+            "face_count": n_faces,
             "watertight": bool(mesh.is_watertight),
             "vertices": verts,
             "faces": faces,
@@ -206,6 +348,8 @@ def _export_assets_3d_js(out_js: Path) -> float:
         sc = float(spec["scale"])
         ext_mm = [round(float(x) * sc * 1000.0, 1) for x in om.extents]
         n_faces = int(len(om.faces))
+        # Use 3-decimal compact coords on higher-poly meshes to keep web payload super snappy
+        prec = 3 if n_faces > 700 else 4
         scene_objects[key] = {
             "name_zh": spec["name_zh"],
             "category": spec["category"],
@@ -213,10 +357,10 @@ def _export_assets_3d_js(out_js: Path) -> float:
             "role_zh": spec["role_zh"],
             "rgb": spec["rgb"],
             "extents_mm": ext_mm,
-            "faces": n_faces,
+            "face_count": n_faces,
             "watertight": bool(om.is_watertight),
             "grasp_half_z": spec["grasp_half_z"],
-            "vertices": [round(float(v) * sc, 4) for v in om.vertices.reshape(-1)],
+            "vertices": [round(float(v) * sc, prec) for v in om.vertices.reshape(-1)],
             "faces": [int(i) for i in om.faces.reshape(-1)],
         }
         catalog.append({
@@ -253,6 +397,7 @@ def _export_assets_3d_js(out_js: Path) -> float:
         "parts": parts_data,
         "scene_objects": scene_objects,
         "catalog": catalog,
+        "scenes": THEMED_SCENES,
     }
     text = "window.UMI_ASSETS_3D = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     out_js.write_text(text, encoding="utf-8")
@@ -264,7 +409,6 @@ def main() -> int:
     assets_dir = web_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
-    # Remove stale pre-rendered MP4s and redundant scripts so web/ stays lightweight & 100% live 3D
     for sub in ("pilot", "bimanual"):
         d = assets_dir / sub
         if d.exists():
@@ -280,7 +424,6 @@ def main() -> int:
         if p.exists():
             p.unlink()
 
-    # Keep only the 2 scientific evidence charts (real OpenCV calibration & MuJoCo tolerance sweep)
     for name in ("calibration_compare.png", "tolerance_ruler.png"):
         src = ROOT / "outputs" / "media" / name
         if src.exists():
@@ -292,13 +435,10 @@ def main() -> int:
     pilot_path = ROOT / "outputs" / "pilot_batch.json"
     pilot_result = json.loads(pilot_path.read_text(encoding="utf-8")) if pilot_path.exists() else {}
 
-    # Strip local absolute video paths from web payload
     for s in pilot_result.get("samples", []):
-        s.pop("collect_mp4", None)
-        s.pop("replay_mp4", None)
-        s.pop("collect_rel", None)
-        s.pop("replay_rel", None)
-    for task, items in replay_result.get("replays", {}).items():
+        for k in ("collect_mp4", "replay_mp4", "collect_rel", "replay_rel"):
+            s.pop(k, None)
+    for _, items in replay_result.get("replays", {}).items():
         for r in items:
             r.pop("video_mp4", None)
             r.pop("video_rel", None)
@@ -313,7 +453,7 @@ def main() -> int:
     bi_path = ROOT / "outputs" / "bimanual_sessions.json"
     if bi_path.exists():
         bi_data = json.loads(bi_path.read_text(encoding="utf-8"))
-        for sid, s in bi_data.get("sessions", {}).items():
+        for _, s in bi_data.get("sessions", {}).items():
             s.pop("video_mp4", None)
             s.pop("video_rel", None)
         (web_dir / "bimanual_data.js").write_text(
@@ -323,7 +463,7 @@ def main() -> int:
 
     kb_3d = _export_assets_3d_js(web_dir / "assets_3d.js")
     total_mb = round(sum(p.stat().st_size for p in web_dir.rglob("*") if p.is_file()) / (1024 * 1024), 2)
-    print(f"Built clean web bundle: assets_3d.js ({kb_3d} KB) | total web/ = {total_mb} MB (zero MP4 bloat!)")
+    print(f"Built unified web bundle: assets_3d.js ({kb_3d} KB) | 12 obj + 3 proc + 3 scenes | total web/ = {total_mb} MB")
     return 0
 
 
