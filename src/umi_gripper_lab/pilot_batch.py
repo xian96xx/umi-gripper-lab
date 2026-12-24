@@ -14,7 +14,7 @@ from .cad_gripper import GRIPPER_GEOM, ROOT, load_font
 from .mjcf_builder import build_task_scene_xml
 from .sim_collect import _eval_task_outcome, _rot_to_mj_quat, _smoothstep, _task_waypoints
 
-# Shared pilot batch constants (zero confidential Ropedia data; purely synthetic supplier pilot)
+# Shared pilot batch constants (synthetic supplier pilot)
 UNIT_PRICE_YUAN = 8.0          # ¥8 per collected clip (public industry ballpark for estimation)
 DAILY_DEVICE_QUOTA = 200       # Clips avoided when locking a miscalibrated device early
 
