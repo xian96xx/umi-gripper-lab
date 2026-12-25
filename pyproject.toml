@@ -21,7 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.4,<9"]
+# pyarrow: only scripts/convert_mobile_umi_recording.py and its test read Parquet files
+dev = ["pyarrow>=20,<22", "pytest>=8.4,<9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
