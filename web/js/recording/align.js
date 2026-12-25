@@ -4,8 +4,9 @@
  * The stream is shifted step by step. At each shift the known motions are fitted to it as a sum with weights that may not be
  * negative, and the shift with the best fit is the clock offset. Positive: the stream stamps the same moment later.
  * How sure this is depends on the recording, so every estimate comes with its own error margin. On the sample recording, whose
- * offsets are known, IMU offsets are right within 1 ms and video offsets within 7 ms. On a real recording (docs/modules/data-viewer.md)
- * it was 2 ms and 6 ms, now and then more than the margin said. least_pm_ms is that lesson: no margin is given that is smaller. */
+ * offsets are known, IMU offsets are right within 1 ms and video offsets within 7 ms. On two real recordings (docs/modules/data-viewer.md)
+ * video was up to 8 ms off, always to the late side, and more than the margin said: an error that every stretch has in common does not
+ * show when stretches are compared. least_pm_ms is that lesson: no margin is given that is smaller. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;

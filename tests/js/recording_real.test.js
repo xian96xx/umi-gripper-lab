@@ -1,4 +1,4 @@
-/* What the first real recording showed that the simulated sample could not. Results and conditions: docs/modules/data-viewer.md. */
+/* What real recordings showed that the simulated sample could not. Results and conditions: docs/modules/data-viewer.md. */
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const K = require("./recording_kit.js"), I = K.js("recording/importer.js"), R = K.js("recording/recording.js"), C = K.js("recording/checks.js"), N = K.js("recording/annotation.js"), M = K.js("dataset/model.js"), { Meter } = K.js("recording/video_motion.js"), E = require("../../scripts/check_recording.js");
@@ -62,9 +62,31 @@ test("fisheye lens: same pixels as OpenCV", () => {
   // cv2.fisheye.projectPoints
   for (const [P, u] of [[[0, 0.086, 0.21965], [480.636, 482.712]], [[0.3, -0.2, 0.25], [731.983, 190.629]], [[-0.5, 0.4, 0.3], [213.178, 572.159]], [[0, 0, 1], [480.636, 358.193]]]) R.pixel(cam, cal, P).slice(0, 2).forEach((v, k) => near(v, u[k], 0.002, `${P}`));
 });
-test("no margin is given that is smaller than the errors seen on a real recording", async () => {
+test("no margin is given that is smaller than the errors seen on real recordings", async () => {
   const rec = await K.sample();
-  for (const s of rec.streams) if (s.found && !s.found.why) assert.ok(s.found.pm_ms >= (s.kind === "imu" ? 2 : 6), s.id);
+  for (const s of rec.streams) if (s.found && !s.found.why) assert.ok(s.found.pm_ms >= (s.kind === "imu" ? 2 : 8), s.id);
+});
+test("a head camera is left to a person when the pose of the head is missing: the head follows the hands later, which passes for a clock offset", async () => {
+  // On the second real recording the hands alone gave +35 ± 13 ms for a true offset of 0, sure enough to be adopted.
+  const bare = look(R.create(await I.read(K.NAMES.filter((n) => n !== "camera_pose.csv").map((n) => K.disk(n)), {}))), v = K.stream(bare, "video:ego"), again = (rec) => R.sync(rec, K.stream(rec, "video:ego"), v.motion, K.rules);
+  assert.match(v.found.why, /没有同一时钟的头部位姿/); assert.equal(C.sure(v.found, 15), false); assert.equal(row(C.run(bare, K.rules), v.id, "sync").status, "unknown"); assert.ok(!K.stream(bare, "video:exo").found.why, "a camera on a stand is measured");
+  v.same_clock = true; assert.equal(row(C.run(bare, K.rules), v.id, "sync"), undefined, "that it cannot be checked does not contradict the files");
+  bare.calibration.cameras.ego.T_world_camera = bare.calibration.cameras.exo.T_world_camera; assert.ok(!again(bare).why, "one with a fixed position is on a stand, whatever it is called");
+  const rec = await K.sample(); assert.ok(!again(rec).why); K.stream(rec, "camera_pose:ego").same_clock = false; assert.match(again(rec).why, /同一时钟/, "a head pose with a clock of its own does not help");
+});
+test("an opening in mm that changes little is for a person to judge, the jaw may just be small", async () => {
+  // Both grippers of the second real recording work and move 4 to 10 mm. As an angle of this project's jaw that is less than the limit.
+  const rec = await K.sample(), g = K.stream(rec, "gripper:right"), jaw = (half) => { g.c = { mm: Float64Array.from(g.t, (_, i) => 54 + half * Math.sin(i / 9)) }; return row(C.run(rec, K.rules), g.id, "travel"); };
+  const small = jaw(5); assert.equal(small.status, "review"); assert.match(small.note, /开口变化 (9\.9|10\.0) mm/); assert.equal(jaw(0.2).status, "review"); assert.equal(jaw(25).status, "pass");
+});
+test("check_recording.js compares with offsets that were measured by other means", async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "edl-")), dir = path.join(base, "REC"), { right_wrist, imu } = K.truth.offsets_ms;
+  try {
+    fs.cpSync(K.DIR, dir, { recursive: true }); fs.writeFileSync(`${dir}.motion.json`, JSON.stringify(K.motion)); fs.writeFileSync(`${dir}.truth.json`, JSON.stringify({ offsets_ms: { right_wrist, imu, "imu:left": 7 } }));
+    const rec = await E.open(dir); assert.deepEqual(rec.streams.filter((s) => s.true_ms).map((s) => [s.id, s.true_ms]).sort(), [["imu:left", 7], ["imu:right", imu], ["video:right_wrist", right_wrist]]);
+    for (const s of rec.streams) if (s.id !== "video:right_wrist") s.same_clock = true;
+    const [got, ...rest] = E.offsets(rec); assert.equal(rest.length, 0); assert.equal(got.truth_ms, right_wrist); near(got.whole.offset_ms, right_wrist, 8); assert.ok(E.sum(got.shifted).max_error_ms < 8);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 test("check_recording.js finds known shifts and judges every fault as expected", async () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "edl-")), dir = path.join(base, "REC");

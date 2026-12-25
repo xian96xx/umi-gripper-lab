@@ -4,12 +4,15 @@
  *   node scripts/check_recording.js FOLDER [--json OUT.json]
  *
  * Works with any folder the page can import. It needs a manifest that names the clock of every file: streams of one device
- * share a clock, so their true offset is zero. That known zero is what the estimates are compared with, in three ways:
+ * share a clock, so their true offset is taken to be zero. Where it was measured by other means, FOLDER.truth.json has the result,
+ * { "offsets_ms": { "right_wrist": -6.1, "imu:left": 2.2 } }, by role of a video, id of a stream or kind of data.
+ * That known offset is what the estimates are compared with, in three ways:
  *   whole   the recording as it is
  *   shifted the same after moving a stream by a known number of milliseconds
  *   pieces  short stretches of it, with a known shift. Pieces of one recording are not independent samples.
  * Moving a stream proves that a shift is found; it does not add a sample, because the error stays the same.
- * After that, one fault at a time is put into the recording, once clearly beyond the limit of a check and once within it. */
+ * After that, one fault at a time is put into the recording, once clearly beyond the limit of a check and once within it.
+ * A check that already reports the recording as it is cannot show that it finds the fault: those are counted apart. */
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), ROOT = path.join(__dirname, "..");
 const js = (f) => require(path.join(ROOT, "web", "js", "recording", f)), I = js("importer.js"), R = js("recording.js"), C = js("checks.js"), A = js("align.js"), { median } = js("table.js");
@@ -19,9 +22,11 @@ const SHIFTS = [-300, -120, -45, -20, 20, 45, 120, 300], PIECES = [10, 20], PIEC
 const disk = (dir, name) => { const b = new Blob([fs.readFileSync(path.join(dir, name))]); return { name, size: b.size, lastModified: 0, slice: (a, z) => b.slice(a, z), text: () => b.text() }; };
 /** Imports the files of one device only, or all of them. Every stream but the pose, the opening and the camera pose counts as not yet aligned. */
 async function open(dir, clock) {
-  const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")), names = m.files.filter((f) => !clock || !f.clock || f.clock === clock).map((f) => f.file), at = `${dir}.motion.json`;
-  const pictures = fs.existsSync(at) ? JSON.parse(fs.readFileSync(at, "utf8")) : {}, rec = R.create(await I.read([...names, "manifest.json"].map((n) => disk(dir, n)), {}));
+  const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")), names = m.files.filter((f) => !clock || !f.clock || f.clock === clock).map((f) => f.file);
+  const beside = (what) => (fs.existsSync(`${dir}.${what}.json`) ? JSON.parse(fs.readFileSync(`${dir}.${what}.json`, "utf8")) : {}), pictures = beside("motion"), known = beside("truth").offsets_ms || {};
+  const rec = R.create(await I.read([...names, "manifest.json"].map((n) => disk(dir, n)), {}));
   for (const s of rec.streams) {
+    s.true_ms = known[s.id] ?? (s.kind === "video" ? known[s.role] : known[s.kind]) ?? 0;
     const q = s.kind === "video" && pictures[s.file.replace(/\.[^.]+$/, "")];
     s.motion = q ? { t: Float64Array.from(q.t), v: Float64Array.from(q.v, (x) => (x == null ? NaN : x)) } : null;
     if (q) s.look = { luma: q.luma, runs: q.runs.map((r) => r.map((t) => t - s.zero_s)), broken: q.broken || [] };
@@ -51,13 +56,13 @@ function sum(list) {
 
 function offsets(rec) {
   return rec.streams.filter((s) => !s.same_clock && (s.kind === "imu" || s.motion)).map((s) => {
-    const at = (r, x, ms) => ({ truth: ms, got: found(r, x, ms) }), pieces = {};
+    const truth_ms = s.true_ms || 0, at = (r, x, ms) => ({ truth: truth_ms + ms, got: found(r, x, ms) }), pieces = {};
     for (const len of PIECES) {
       const list = [];
       for (let a = 0; a + len <= rec.duration + 0.05; a += len / 2) { const p = cut(rec, a, a + len); list.push({ from: a, ...at(p, p.streams[rec.streams.indexOf(s)], PIECE_SHIFTS[list.length % PIECE_SHIFTS.length]) }); }
       if (list.length) pieces[len] = { ...sum(list), list };
     }
-    return { id: s.id, label: s.label, whole: found(rec, s, 0), shifted: SHIFTS.map((ms) => at(rec, s, ms)), pieces };
+    return { id: s.id, label: s.label, truth_ms, whole: found(rec, s, 0), shifted: SHIFTS.map((ms) => at(rec, s, ms)), pieces };
   });
 }
 
@@ -109,14 +114,14 @@ async function main([dir, flag, to]) {
     out.devices.push({ clock, duration_s: rec.duration, streams, faults: list });
     console.log(`\n== ${m.recording_id}, ${clock}, ${rec.duration.toFixed(1)} s, reference ${rec.reference.label}`);
     for (const s of streams) {
-      console.log(`${s.label}: as recorded ${tell(s.whole)}`);
+      console.log(`${s.label}: as recorded ${tell(s.whole)}, true ${n(s.truth_ms)} ms`);
       console.log(`   moved by ${SHIFTS.join(", ")} ms: ${JSON.stringify(map(sum(s.shifted), (v) => Math.round(v * 10) / 10))}`);
       for (const [len, p] of Object.entries(s.pieces)) console.log(`   pieces of ${len} s: ${JSON.stringify(map({ ...p, list: undefined }, (v) => (v === undefined ? v : Math.round(v * 10) / 10)))}`);
     }
     console.log("findings without any fault put in:");
     for (const s of rec.streams) for (const r of clean.streams[s.id].rows) if (r.status !== "pass") console.log(`   ${s.label} ${r.label_zh}: ${r.text} (${r.status}, needs ${r.limit})`);
-    const unsure = list.filter((f) => f.after === "unknown"), wrong = list.filter((f) => f.after !== "unknown" && ["fail", "review"].includes(f.after) !== f.expected);
-    console.log(`faults: ${list.length} tried, ${list.length - wrong.length - unsure.length} judged as expected, ${unsure.length} left to a person, ${wrong.length} wrong`);
+    const bad = (x) => ["fail", "review"].includes(x), moot = list.filter((f) => f.expected && bad(f.before)), told = list.filter((f) => !moot.includes(f)), unsure = told.filter((f) => f.after === "unknown"), wrong = told.filter((f) => f.after !== "unknown" && bad(f.after) !== f.expected);
+    console.log(`faults: ${list.length} tried, ${told.length - wrong.length - unsure.length} judged as expected, ${unsure.length} left to a person, ${wrong.length} wrong, ${moot.length} say nothing because the check reported before`);
     for (const f of wrong) console.log(`   ${f.key} ${f.id} ${f.what}: ${f.text} -> ${f.after}, ${f.expected ? "should be reported" : "should not be reported"}`);
   }
   if (flag === "--json" && to) fs.writeFileSync(to, JSON.stringify(out, null, 1));

@@ -33,7 +33,7 @@
     return false;
   }
   const part = (s) => (s.look.seconds ? `只看了前 ${s.look.seconds} 秒` : "");
-  /** value, or { v, at } when there is a moment worth jumping to, or { why } when it cannot be worked out. */
+  /** value, or { v, at } when there is a moment worth jumping to, or { why } when it cannot be worked out. ask: beyond the limit a person has to look, it is not a failure yet. */
   const MEASURE = {
     rate: (s) => (s.no_table ? { why: "读不到每帧的时间" } : s.step ? 1 / s.step : { why: "数据太少" }),
     coverage(s, x) {
@@ -71,7 +71,11 @@
       return { v: top, at: [when] };
     },
     rotation: (s) => (s.no_rotation ? { why: "没有姿态列" } : s.t.reduce((m, _, i) => Math.max(m, Math.abs(Math.hypot(s.c.qx[i], s.c.qy[i], s.c.qz[i], s.c.qw[i]) - 1) || 0), 0)),
-    travel: (s) => { const deg = s.c.deg || s.c.mm.map(jawDeg); return pct(deg, 0.995) - pct(deg, 0.005); },
+    travel(s) {
+      const span = (v) => pct(v, 0.995) - pct(v, 0.005);
+      // An opening in mm says little about the angle of a gripper of another make: 10 mm can be a whole grasp. A person looks at the curve.
+      return s.c.deg ? span(s.c.deg) : { v: span(s.c.mm.map(jawDeg)), ask: true, note: `开口变化 ${span(s.c.mm).toFixed(1)} mm，按本项目夹爪换算成角度。别的夹爪不一定适用，请看曲线确认` };
+    },
     gravity: (s) => T.median(s.c.ax.map((_, i) => Math.hypot(s.c.ax[i], s.c.ay[i], s.c.az[i])).filter((v) => v === v)),
     calibration(s, x) {
       const all = x.rec.calibration && x.rec.calibration.cameras, c = all && all[s.role];
@@ -98,7 +102,7 @@
       if (got == null) continue;
       const m = typeof got === "object" ? got : { v: got };
       const unknown = m.why != null || m.v !== m.v, shown = typeof m.v === "number" ? Number(m.v.toFixed(c.digits)) : m.v;       // judged as it is shown: cameras run at 29.97 Hz, not 30
-      const status = unknown ? "unknown" : passes(c.op, shown, limit) ? "pass" : c.severity;
+      const status = unknown ? "unknown" : passes(c.op, shown, limit) ? "pass" : m.ask ? "review" : c.severity;
       rows.push({ key: c.key, label_zh: c.label_zh, status, value: unknown ? null : m.v, text: unknown ? m.why || "算不出" : m.say || (typeof m.v === "number" ? `${(Math.abs(m.v) < 0.5 * 10 ** -c.digits ? 0 : m.v).toFixed(c.digits)}${c.unit ? ` ${c.unit}` : ""}` : m.v), limit: need(c, limit), note: m.note || "", at: m.at || [] });
     }
     return { status: rows.reduce((a, r) => (RANK[r.status] > RANK[a] ? r.status : a), "pass"), rows, holes: x.holes };

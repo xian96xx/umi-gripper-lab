@@ -122,6 +122,9 @@
       return p ? A.estimate([early(A.turning(p))], A.gyro(s), opt) : { why: "没有同一只手的末端位姿" };
     }
     if (s.kind !== "video") return { why: "没有可以对比的动作信号" };
+    // The head follows the hands 60 to 140 ms later (seen on a real recording), and its camera films mostly that. Without the pose of the head this delay passes for a clock offset.
+    const lens = rec.calibration && rec.calibration.cameras && rec.calibration.cameras[s.role];
+    if (s.role === "ego" && !(cam && cam.same_clock) && !(lens && lens.T_world_camera)) return { why: "头戴相机跟着头动，头又比手慢一拍。没有同一时钟的头部位姿就算不准，请看画面手动对时" };
     if (!motion) return { why: "浏览器解不了这个视频，请手动对时" };
     const causes = hands.flatMap((h) => [A.speed(h), A.turning(h)]).concat(rec.streams.filter((x) => x.kind === "gripper" && x.same_clock).map(A.gripping));
     if (cam && cam.same_clock) causes.push(A.speed(cam), A.turning(cam));
