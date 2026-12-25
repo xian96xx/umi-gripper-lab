@@ -1,6 +1,7 @@
 /* One recording on one time axis. Each stream keeps its own time stamps; offset_ms moves it onto the clock of the reference stream:
  *   recording time = stream time - start of the reference - offset
- * Times stored as calendar time (seconds since 1970) are recognised and moved to the same start. */
+ * Times stored as calendar time (seconds since 1970) are recognised and moved to the same start. A video always counts from its own
+ * first frame, because the player does. When it shares the clock of the reference, zero_s says where the recording starts in it. */
 (function (root, factory) {
   const node = typeof module === "object" && module.exports, api = node ? factory(require("./align.js")) : factory(root.EDL.align);
   if (node) module.exports = api; else (root.EDL = root.EDL || {}).recording = api;
@@ -8,30 +9,36 @@
   "use strict";
   const ORDER = ["video", "ee_pose", "gripper", "imu", "camera_pose"], ROLES = ["ego", "exo", "left_wrist", "right_wrist", "left", "right", "hand", "other"];
   const rank = (s) => 10 * ORDER.indexOf(s.kind) + (ROLES.indexOf(s.role) + 1 || 9);
+  /** Which hand a stream belongs to: "left", "right", or undefined for a camera of the scene and for a hand without a name. */
+  const side = (s) => (/^(left|right)(_|$)/.exec(s.role) || [])[1], HAND_ZH = { left: "左手", right: "右手" };
 
   /** Finish what importer.read() returned. */
   function create(raw) {
-    const rec = { ...raw, streams: raw.streams.slice().sort((a, b) => rank(a) - rank(b)) };
+    const rec = { ...raw, notes: (raw.notes || []).slice(), streams: raw.streams.slice().sort((a, b) => rank(a) - rank(b)) };
     const pick = (kind) => rec.streams.find((s) => s.kind === kind && s.role === "right") || rec.streams.find((s) => s.kind === kind);
     const ref = pick("ee_pose") || pick("gripper") || pick("imu") || rec.streams.find((s) => s.kind === "video" && s.role === "ego") || rec.streams[0];
     rec.reference = ref || null;
     if (!ref) return rec;
     const start = ref.kind === "video" ? 0 : ref.t[0], late = ref.t[ref.t.length - 1] - start, calendar = (s) => s.kind !== "video" && s.t.length && s.t[0] > 1e6, dated = calendar(ref);
     for (const s of rec.streams) if (s.kind !== "video" && start && (calendar(s) || !dated)) s.t = s.t.map((x) => x - start);
+    const named = (s) => (s.clock === ref.clock) && !(s.kind === "video" && dated);      // calendar time in the pose does not tell when a video started
     for (const s of rec.streams) {
       s.step = A.usual(s.t);
       s.offset_ms = 0;
       const n = s.t.length, alike = ["gripper", "camera_pose", "ee_pose"].includes(s.kind) && n > 1 && Math.abs(s.t[0]) < 0.1 && Math.abs(s.t[n - 1] - late) < 0.1;
-      s.same_clock = s === ref || s.file === ref.file || (s.clock != null && ref.clock != null ? s.clock === ref.clock : alike);
+      s.same_clock = s === ref || s.file === ref.file || (s.clock != null && ref.clock != null ? named(s) : alike);
+      s.zero_s = s.kind === "video" && s !== ref && s.same_clock ? start : 0;
       s.assumed_clock = s.same_clock && s !== ref && s.file !== ref.file && !(s.clock != null && ref.clock != null);
       s.found = null;                                              // result of align.estimate
     }
     rec.duration = Math.max(0, ref.t[ref.t.length - 1]);
     if (!(rec.duration > 0)) rec.duration = Math.max(0, ...rec.streams.map((s) => (s.t.length ? s.t[s.t.length - 1] : 0)));
+    const others = rec.streams.filter((s) => s !== ref && s.same_clock && s.t.length), all = Math.max(rec.duration, ...others.map((s) => common(s, s.t[s.t.length - 1]))) - Math.min(0, ...others.map((s) => common(s, s.t[0]))), more = all - rec.duration;
+    if (more > 0.5) rec.notes.push(`${ref.label}只有 ${rec.duration.toFixed(1)} 秒，同一时钟的其他数据有 ${all.toFixed(1)} 秒。时间轴以${ref.label}为准，多出的 ${more.toFixed(1)} 秒不参与检查，也不算时长`);
     return rec;
   }
-  const own = (s, T) => T + s.offset_ms / 1000;                     // recording time -> time stamp in the stream
-  const common = (s, t) => t - s.offset_ms / 1000;
+  const own = (s, T) => T + (s.zero_s || 0) + s.offset_ms / 1000;     // recording time -> time stamp in the stream
+  const common = (s, t) => t - (s.zero_s || 0) - s.offset_ms / 1000;
 
   /** Holes in recording time: [from, to]. Missing ends are included when they are longer than edge_s. */
   function holes(rec, s, rules) {
@@ -85,10 +92,15 @@
     const hand = c.T_ee_camera && rec.streams.find((x) => x.kind === "ee_pose" && x.role === role.split("_")[0]), h = hand && pose(hand, T);
     return h ? compose(h, fromMatrix(c.T_ee_camera)) : null;
   }
-  /** World point -> pixel of this camera, or null when it is behind the lens. Lens distortion (k1 k2 p1 p2 k3) is applied. */
+  /** World point -> pixel of this camera, or null when it is behind the lens. Lens distortion is applied as OpenCV defines it: k1 k2 p1 p2 k3,
+   *  or k1 k2 k3 k4 over the angle when distortion_model says fisheye. */
   function pixel(cam, cal, P) {
     const [x, y, z] = rotate([-cam.q[0], -cam.q[1], -cam.q[2], cam.q[3]], P.map((v, k) => v - cam.p[k]));
     if (z < 0.01) return null;
+    if (/fisheye|equidistant/i.test(cal.distortion_model || "")) {
+      const r = Math.hypot(x, y), t = Math.atan2(r, z), t2 = t * t, [k1 = 0, k2 = 0, k3 = 0, k4 = 0] = cal.distortion || [], k = r > 1e-9 ? (t * (1 + t2 * (k1 + t2 * (k2 + t2 * (k3 + t2 * k4))))) / r : 1 / z;
+      return [cal.fx * x * k + cal.cx, cal.fy * y * k + cal.cy, z];
+    }
     const a = x / z, b = y / z, r2 = a * a + b * b, [k1 = 0, k2 = 0, p1 = 0, p2 = 0, k3 = 0] = cal.distortion || [], k = 1 + r2 * (k1 + r2 * (k2 + r2 * k3));
     return [cal.fx * (a * k + 2 * p1 * a * b + p2 * (r2 + 2 * a * a)) + cal.cx, cal.fy * (b * k + p1 * (r2 + 2 * b * b) + 2 * p2 * a * b) + cal.cy, z];
   }
@@ -97,20 +109,23 @@
 
   /** What each stream can be compared with, and the result. motion: { t, v } of a video from video_motion.js. */
   function sync(rec, s, motion, rules) {
-    if (s.same_clock) return null;
+    if (s === rec.reference || (s.same_clock && s.kind !== "imu" && s.kind !== "video")) return null;
     const by = (kind, role) => rec.streams.find((x) => x.kind === kind && x.role === role && x.c && !x.no_rotation), hands = rec.streams.filter((x) => x.kind === "ee_pose" && x.same_clock);
-    const cfg = rules.sync, opt = { search_s: cfg.search_s, min_corr: cfg.min_corr[s.kind], slow_s: cfg.slow_s[s.kind] };
+    const cfg = rules.sync, opt = { search_s: cfg.search_s, min_corr: cfg.min_corr[s.kind], slow_s: cfg.slow_s[s.kind], least_pm_ms: cfg.least_pm_ms[s.kind] };
     const early = (sig) => { const n = A.before(sig.t, cfg.analyse_s) + 1; return n < sig.t.length ? { t: sig.t.subarray(0, n), v: sig.v.subarray(0, n) } : sig; };
     if (!hands.length) return { why: "没有末端位姿，缺少对时的参考" };
+    const mine = side(s), cam = s.kind === "video" ? by("camera_pose", s.role) : null;
+    // What the other hand did says nothing about this one.
+    if (mine && !hands.some((h) => !side(h) || side(h) === mine) && !(cam && cam.same_clock)) return { why: `没有${HAND_ZH[mine]}的末端位姿，缺少对时的参考` };
     if (s.kind === "imu") {
       const p = by("ee_pose", s.role) || (hands.length === 1 ? hands[0] : null);
       return p ? A.estimate([early(A.turning(p))], A.gyro(s), opt) : { why: "没有同一只手的末端位姿" };
     }
     if (s.kind !== "video") return { why: "没有可以对比的动作信号" };
     if (!motion) return { why: "浏览器解不了这个视频，请手动对时" };
-    const causes = hands.flatMap((h) => [A.speed(h), A.turning(h)]).concat(rec.streams.filter((x) => x.kind === "gripper" && x.same_clock).map(A.gripping)), cam = by("camera_pose", s.role);
+    const causes = hands.flatMap((h) => [A.speed(h), A.turning(h)]).concat(rec.streams.filter((x) => x.kind === "gripper" && x.same_clock).map(A.gripping));
     if (cam && cam.same_clock) causes.push(A.speed(cam), A.turning(cam));
-    return A.estimate(causes.map(early), motion, { ...opt, compress: true });
+    return A.estimate(causes.map(early), s.zero_s ? { t: motion.t.map((x) => x - s.zero_s), v: motion.v } : motion, { ...opt, compress: true });
   }
   /** What a person decided about the clocks. Offsets hold only against the reference they were measured with; which camera a video is from always holds. */
   const clocks = (rec) => ({ reference: rec.reference && rec.reference.id, streams: Object.fromEntries(rec.streams.map((s) => [s.id, [s.offset_ms, s.confirmed || "", s.same_clock, s.role]])) });
@@ -124,5 +139,5 @@
     }
     return same;
   }
-  return { create, clocks, setClocks, holes, at, value, pose, frame, own, common, sync, cameraPose, pixel, rotate, fromMatrix, compose, ORDER };
+  return { create, clocks, setClocks, holes, at, value, pose, frame, own, common, sync, side, HAND_ZH, cameraPose, pixel, rotate, fromMatrix, compose, ORDER };
 });

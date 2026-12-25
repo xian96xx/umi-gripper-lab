@@ -47,8 +47,8 @@ test("a missing kind of data is listed, a dead gripper fails, an unreadable valu
 });
 test("a picture that stands still counts only while a hand moves; damaged stretches count as missing", async () => {
   const rec = await K.sample(), v = K.stream(rec, "video:left_wrist");
-  v.look = { luma: 120, runs: [[0.0, 0.02], [3.0, 4.2]], broken: [] }; assert.equal(row(C.run(rec, K.rules), "video:left_wrist", "frozen").status, "fail");
-  for (const s of rec.streams) if (s.kind === "ee_pose") for (const k of "xyz") s.c[k] = s.c[k].map(() => 0.1);
+  v.look = { luma: 120, runs: [[0.0, 0.02], [0.9, 1.7]], broken: [] }; assert.equal(row(C.run(rec, K.rules), "video:left_wrist", "frozen").status, "fail");
+  for (const s of rec.streams) for (const k of s.kind === "ee_pose" ? ["x", "y", "z"] : s.kind === "imu" ? ["gx", "gy", "gz"] : []) s.c[k] = s.c[k].map(() => 0.1 * (s.kind === "ee_pose"));
   assert.equal(row(C.run(rec, K.rules), "video:left_wrist", "frozen").status, "pass");
   v.look = { luma: 120, runs: [], broken: [[6, 7]] }; const c = row(C.run(rec, K.rules), "video:left_wrist", "coverage"); near(c.value, 100 * (1 - 1 / rec.duration), 0.5); assert.match(c.note, /1\.00 秒是文件损坏/);
 });

@@ -11,10 +11,10 @@
   ];
   const zh = (id) => (MODALITIES.find((m) => m.id === id) || { zh: id }).zh;
 
-  /** One recording from the Data Viewer as an episode. A modality counts only when every stream of it can be used. */
+  /** One recording from the Data Viewer as an episode. A modality counts only when every stream of it can be used and no hand lacks it. */
   function fromRecording({ rec, result, ann, rules, meta }) {
     const ok = [], faulty = [], rv = A.review(ann, rec.duration, rules.annotation), busy = ann.segments.filter((s) => s.phase !== "other"), cal = rec.calibration && Object.keys(rec.calibration.cameras || {}).length > 0;
-    for (const m of MODALITIES) { const list = rec.streams.filter(m.of); if (list.length) (list.some((s) => result.unusable.includes(s.id)) ? faulty : ok).push(m.id); }
+    for (const m of MODALITIES) { const list = rec.streams.filter(m.of); if (list.length) (list.some((s) => result.unusable.includes(s.id)) || result.partial.includes(m.id) ? faulty : ok).push(m.id); }
     if (cal) ok.push("calibration");
     const from = Math.min(...busy.map((s) => s.start_s)), to = Math.max(...busy.map((s) => s.end_s)), r = (x, n) => Number(x.toFixed(n));
     return {

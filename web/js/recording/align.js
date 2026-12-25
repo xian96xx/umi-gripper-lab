@@ -4,7 +4,8 @@
  * The stream is shifted step by step. At each shift the known motions are fitted to it as a sum with weights that may not be
  * negative, and the shift with the best fit is the clock offset. Positive: the stream stamps the same moment later.
  * How sure this is depends on the recording, so every estimate comes with its own error margin. On the sample recording, whose
- * offsets are known, IMU offsets are right within 1 ms and video offsets within 7 ms; margins are 1 to 46 ms. */
+ * offsets are known, IMU offsets are right within 1 ms and video offsets within 7 ms. On a real recording (docs/modules/data-viewer.md)
+ * it was 2 ms and 6 ms, now and then more than the margin said. least_pm_ms is that lesson: no margin is given that is smaller. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -106,9 +107,9 @@
   }
 
   /** causes: [{ t, v }], sig: { t, v }. Returns { offset_ms, corr, pm_ms }, or { why } when they cannot be compared.
-   *  pm_ms: the estimate is repeated with each sixth of the recording left out; two standard errors of those results (jackknife). */
+   *  pm_ms: the estimate is repeated with each sixth of the recording left out; two standard errors of those results (jackknife), but at least least_pm_ms. */
   function estimate(causes, sig, opt) {
-    const { search_s = 0.6, min_corr = 0.6, min_overlap_s = 3, compress = false, slow_s = 0 } = opt || {};
+    const { search_s = 0.6, min_corr = 0.6, min_overlap_s = 3, compress = false, slow_s = 0, least_pm_ms = 0 } = opt || {};
     const refs = causes.filter((r) => r && r.t.length > 20);
     if (!refs.length || !sig || sig.t.length < 20) return { why: "数据太少，对不了时" };
     const step = 1 / HZ, from = refs[0].t[0], n = Math.floor((refs[0].t[refs[0].t.length - 1] - from) * HZ) + 1, L = Math.round(search_s * HZ), f = compress ? Math.sqrt : (x) => x;
@@ -135,10 +136,10 @@
     }
     const all = best(total, p, min_overlap_s * HZ);
     if (all.k < 0) return { why: `能对比的时间不足 ${min_overlap_s} 秒` };
-    if (all.corr < min_corr) return { why: `两边的动作对不上（相关性 ${all.corr.toFixed(2)}，要求 ${min_corr}）`, corr: all.corr };
+    if (all.corr < min_corr) return { why: `两边的动作对不上（相关性 ${all.corr.toFixed(2)}，要求 ${min_corr}），或者时差超过 ${search_s * 1000} ms`, corr: all.corr };
     if (all.at == null) return { why: `时差可能超过 ${search_s * 1000} ms`, corr: all.corr };
     const some = parts.map((q) => best(total.map((s, l) => add(add(nothing(p), s, 1), q[l], -1)), p, (min_overlap_s * HZ) / 2)).map((r) => (r.at == null ? NaN : r.at)), mean = some.reduce((a, b) => a + b, 0) / PARTS;
-    return { offset_ms: (all.at - L) * step * 1000, corr: all.corr, pm_ms: 2 * Math.sqrt(((PARTS - 1) / PARTS) * some.reduce((a, b) => a + (b - mean) ** 2, 0)) * step * 1000 };
+    return { offset_ms: (all.at - L) * step * 1000, corr: all.corr, pm_ms: Math.max(least_pm_ms, 2 * Math.sqrt(((PARTS - 1) / PARTS) * some.reduce((a, b) => a + (b - mean) ** 2, 0)) * step * 1000) };
   }
   /** The scale of a curve: from zero, or from the lowest value, to the highest. null when there is no number to draw. */
   function scale(list, fromZero = true) {

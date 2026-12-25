@@ -18,6 +18,20 @@
 
   /** An estimate counts only when its own error margin is within the limit it is judged by. */
   const sure = (found, limit) => !!found && !found.why && found.pm_ms <= limit;
+  /** Did the gyroscope m turn by more than 3° within half a second between a and b? Nine out of ten movements of 1 cm do; a hand that is held still sways by less. */
+  function turned(m, a, b) {
+    let v = [0, 0, 0], from = a, last = null;
+    for (let i = 0; i < m.t.length; i++) {
+      const t = R.common(m, m.t[i]);
+      if (t < a) continue;
+      if (t > b) break;
+      if (t - from > 0.5) { v = [0, 0, 0]; from = t; }
+      if (last != null) ["gx", "gy", "gz"].forEach((k, j) => { v[j] += m.c[k][i] * (t - last) || 0; });
+      if (Math.hypot(...v) > 0.05) return true;
+      last = t;
+    }
+    return false;
+  }
   const part = (s) => (s.look.seconds ? `只看了前 ${s.look.seconds} 秒` : "");
   /** value, or { v, at } when there is a moment worth jumping to, or { why } when it cannot be worked out. */
   const MEASURE = {
@@ -37,7 +51,13 @@
     order: (s) => s.order_errors,
     invalid: (s) => (s.rows ? (100 * s.invalid) / s.rows : 0),
     sync(s, x, limit) {
-      if (s === x.rec.reference || s.same_clock) return null;
+      if (s === x.rec.reference) return null;
+      if (s.same_clock) {
+        // Files may say that they share a clock and be wrong: that is believed only as long as the motion does not contradict it.
+        const f = s.found, off = sure(f, limit) && Math.abs(f.offset_ms) > limit;
+        if (sure(f, limit)) return { v: f.offset_ms, note: `误差约 ±${f.pm_ms.toFixed(0)} ms，${off ? "和“与参考同一时钟”矛盾" : "和“与参考同一时钟”相符"}` };
+        return f && f.why && f.corr != null && R.side(s) ? { why: `标为和参考同一时钟，但${f.why}` } : null;
+      }
       if (s.confirmed) return { v: 0, note: `${s.confirmed} 人工确认已对齐` };
       if (!s.found) return { why: "还没有估算" };
       if (s.found.why) return { why: s.found.why };
@@ -59,10 +79,13 @@
       return c.width === s.video.width && c.height === s.video.height ? { v: "一致", say: `${c.width}×${c.height}` } : { v: "不一致", say: `标定 ${c.width}×${c.height}，视频 ${s.video.width}×${s.video.height}` };
     },
     light: (s) => (s.look ? { v: s.look.luma, note: part(s) } : { why: "画面还没有分析" }),
-    frozen(s, x) {
+    frozen(s, x, limit) {
       if (!s.look) return { why: "画面还没有分析" };
-      const hands = x.rec.streams.filter((h) => h.kind === "ee_pose"), moved = ([a, b]) => hands.some((h) => { const p = R.pose(h, R.common(s, a)), q = R.pose(h, R.common(s, b)); return p && q && Math.hypot(...p.p.map((v, k) => v - q.p[k])) > 0.01; });
-      const worst = s.look.runs.filter(moved).reduce((a, r) => (r[1] - r[0] > a[1] - a[0] ? r : a), [0, 0]);
+      // A picture may stand still because nothing moves. A wrist camera has to show something new when its own hand moves, a camera of the scene when any hand does.
+      const mine = R.side(s), of = (kind) => x.rec.streams.filter((h) => h.kind === kind && (!mine || (R.side(h) || mine) === mine)), hands = of("ee_pose"), gyros = mine ? of("imu") : [], far = mine ? 0.01 : 0.03;
+      const spot = (h, t) => R.pose(h, R.common(s, t)), moved = ([a, b]) => gyros.some((m) => turned(m, R.common(s, a), R.common(s, b))) || hands.some((h) => { const p = spot(h, a); return p && [1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const q = spot(h, a + ((b - a) * k) / 8); return q && Math.hypot(...p.p.map((v, i) => v - q.p[i])) > far; }); });
+      const longest = (list) => list.reduce((a, r) => (r[1] - r[0] > a[1] - a[0] ? r : a), [0, 0]), still = longest(s.look.runs), worst = longest(s.look.runs.filter(moved));
+      if (!hands.length && !gyros.length && still[1] - still[0] > limit) return { why: `画面有 ${(still[1] - still[0]).toFixed(1)} 秒没有变化，没有${mine ? R.HAND_ZH[mine] + "的" : ""}末端位姿${mine ? "和 IMU" : ""}，看不出是手没动还是画面卡住`, at: [R.common(s, still[0])] };
       return { v: worst[1] - worst[0], at: worst[1] ? [R.common(s, worst[0])] : [], note: part(s) };
     },
   };
@@ -74,7 +97,8 @@
       const limit = typeof c.limit === "object" && !Array.isArray(c.limit) ? c.limit[s.kind] : c.limit, got = MEASURE[c.key](s, x, limit);
       if (got == null) continue;
       const m = typeof got === "object" ? got : { v: got };
-      const unknown = m.why != null || m.v !== m.v, status = unknown ? "unknown" : passes(c.op, m.v, limit) ? "pass" : c.severity;
+      const unknown = m.why != null || m.v !== m.v, shown = typeof m.v === "number" ? Number(m.v.toFixed(c.digits)) : m.v;       // judged as it is shown: cameras run at 29.97 Hz, not 30
+      const status = unknown ? "unknown" : passes(c.op, shown, limit) ? "pass" : c.severity;
       rows.push({ key: c.key, label_zh: c.label_zh, status, value: unknown ? null : m.v, text: unknown ? m.why || "算不出" : m.say || (typeof m.v === "number" ? `${(Math.abs(m.v) < 0.5 * 10 ** -c.digits ? 0 : m.v).toFixed(c.digits)}${c.unit ? ` ${c.unit}` : ""}` : m.v), limit: need(c, limit), note: m.note || "", at: m.at || [] });
     }
     return { status: rows.reduce((a, r) => (RANK[r.status] > RANK[a] ? r.status : a), "pass"), rows, holes: x.holes };
@@ -87,7 +111,9 @@
     const reasons = [];
     let technical = "pass";
     const lower = (to, why) => { if (RANK[to] > RANK[technical]) technical = to; reasons.push(why); };
-    const missing = rules.essential_kinds.filter((kind) => !of(kind).length).map((kind) => (kind === "ee_pose" ? "末端位姿" : "夹爪开合"));
+    // Not recorded at all, or only for one of the hands that the other streams show.
+    const hands = ["left", "right"].filter((h) => rec.streams.some((s) => R.side(s) === h)), lacks = (kind) => (of(kind).every(R.side) ? hands.filter((h) => !of(kind).some((s) => R.side(s) === h)) : []), KIND = { ee_pose: "末端位姿", gripper: "夹爪开合" };
+    const partial = rules.essential_kinds.filter((kind) => of(kind).length && lacks(kind).length), missing = rules.essential_kinds.flatMap((kind) => (!of(kind).length ? [KIND[kind]] : lacks(kind).map((h) => R.HAND_ZH[h] + KIND[kind])));
     if (essential.some(is("fail"))) lower("fail", `${names(essential.filter(is("fail")))}不通过`);
     if (!videos.length) lower("fail", "没有视频"); else if (videos.every(is("fail"))) lower("fail", "所有视频都不通过");
     if (technical !== "fail") {
@@ -95,7 +121,7 @@
       if (wait.length) lower("review", `${names(wait)}还有没核对的项目`);
     }
     const modalities = rec.streams.filter(is("pass")).map((s) => s.id), unusable = rec.streams.filter((s) => !is("pass")(s));
-    return { streams, technical, reasons, modalities, unusable: unusable.map((s) => s.id), missing, version: rules.version };
+    return { streams, technical, reasons, modalities, unusable: unusable.map((s) => s.id), missing, partial, version: rules.version };
   }
   return { run, stream, sure, gapMm, jawDeg, RANK, ZH };
 });

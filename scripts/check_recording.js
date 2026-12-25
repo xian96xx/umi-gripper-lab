@@ -8,10 +8,11 @@
  *   whole   the recording as it is
  *   shifted the same after moving a stream by a known number of milliseconds
  *   pieces  short stretches of it, with a known shift. Pieces of one recording are not independent samples.
+ * Moving a stream proves that a shift is found; it does not add a sample, because the error stays the same.
  * After that, one fault at a time is put into the recording, once clearly beyond the limit of a check and once within it. */
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), ROOT = path.join(__dirname, "..");
-const js = (f) => require(path.join(ROOT, "web", "js", "recording", f)), I = js("importer.js"), R = js("recording.js"), C = js("checks.js"), A = js("align.js");
+const js = (f) => require(path.join(ROOT, "web", "js", "recording", f)), I = js("importer.js"), R = js("recording.js"), C = js("checks.js"), A = js("align.js"), { median } = js("table.js");
 const rules = JSON.parse(fs.readFileSync(path.join(ROOT, "configs", "recording_checks.json"), "utf8")), LIMIT = rules.checks.find((c) => c.key === "sync").limit;
 const SHIFTS = [-300, -120, -45, -20, 20, 45, 120, 300], PIECES = [10, 20], PIECE_SHIFTS = [-120, 0, 45];
 
@@ -23,7 +24,8 @@ async function open(dir, clock) {
   for (const s of rec.streams) {
     const q = s.kind === "video" && pictures[s.file.replace(/\.[^.]+$/, "")];
     s.motion = q ? { t: Float64Array.from(q.t), v: Float64Array.from(q.v, (x) => (x == null ? NaN : x)) } : null;
-    if (q) s.look = { luma: q.luma, runs: q.runs, broken: q.broken || [] };
+    if (q) s.look = { luma: q.luma, runs: q.runs.map((r) => r.map((t) => t - s.zero_s)), broken: q.broken || [] };
+    if (s.zero_s) { s.t = s.t.map((t) => t - s.zero_s); if (q) s.motion.t = s.motion.t.map((t) => t - s.zero_s); s.zero_s = 0; }      // nothing is played here
     if (clock && ["video", "imu"].includes(s.kind)) s.same_clock = false;
   }
   return rec;
@@ -41,7 +43,6 @@ function found(rec, s, ms) {
   const late = (x) => x && { ...x, t: x.t.map((v) => v + ms / 1000) }, moved = late(s);
   return R.sync({ ...rec, streams: rec.streams.map((x) => (x === s ? moved : x)) }, moved, late(s.motion), rules);
 }
-const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
 /** What a list of { got, truth } says about the estimator. "sure" is what the page would adopt without asking a person. */
 function sum(list) {
   const known = list.filter((x) => !x.got.why), sure = known.filter((x) => C.sure(x.got, LIMIT)), err = (l) => l.map((x) => Math.abs(x.got.offset_ms - x.truth));
@@ -53,7 +54,7 @@ function offsets(rec) {
     const at = (r, x, ms) => ({ truth: ms, got: found(r, x, ms) }), pieces = {};
     for (const len of PIECES) {
       const list = [];
-      for (let a = 0; a + len <= rec.duration + 0.05; a += len / 2) { const p = cut(rec, a, a + len), x = p.streams[rec.streams.indexOf(s)]; for (const ms of PIECE_SHIFTS) list.push({ from: a, ...at(p, x, ms) }); }
+      for (let a = 0; a + len <= rec.duration + 0.05; a += len / 2) { const p = cut(rec, a, a + len); list.push({ from: a, ...at(p, p.streams[rec.streams.indexOf(s)], PIECE_SHIFTS[list.length % PIECE_SHIFTS.length]) }); }
       if (list.length) pieces[len] = { ...sum(list), list };
     }
     return { id: s.id, label: s.label, whole: found(rec, s, 0), shifted: SHIFTS.map((ms) => at(rec, s, ms)), pieces };
@@ -63,18 +64,21 @@ function offsets(rec) {
 /* ---- faults: [check, stream kind, what, change, should it be reported] ---- */
 const keep = (s, f) => { const i = Array.from(s.t.keys()).filter(f); return { ...s, t: Float64Array.from(i, (k) => s.t[k]), c: s.c && map(s.c, (v) => Float64Array.from(i, (k) => v[k])) }; };
 const hole = (ms) => (s, rec) => { const a = rec.duration / 2; return keep(s, (k) => !(s.t[k] > a && s.t[k] < a + ms / 1000 - s.step)); };
+const to = (hz) => (s) => every(Math.max(1, Math.round(1 / s.step / hz)))(s);
 const every = (n) => (s) => { const x = keep(s, (k) => k % n === 0); x.step = A.usual(x.t); return x; };
 const values = (s, f) => ({ ...s, c: Object.fromEntries(Object.entries(s.c).map(([k, v]) => [k, v.map((x, i) => f(k, x, i))])) });
 const empty = (share) => (s) => ({ ...s, invalid: Math.round(share * s.rows) });
 const wobble = (share, size) => (s) => { let n = 1; const rnd = () => ((n = (n * 16807) % 2147483647) / 2147483647); return { ...s, t: s.t.map((x) => (rnd() < share ? x + size * s.step : x)) }; };
 const late = (ms) => (s) => ({ ...s, t: s.t.map((x) => x + ms / 1000), motion: s.motion && { ...s.motion, t: s.motion.t.map((x) => x + ms / 1000) } });
+const named = (ms) => (s) => ({ ...late(ms)(s), same_clock: true });
 const FAULTS = [
-  ["rate", "video", "抽帧到 20 帧/秒", (s) => every(Math.round(1 / s.step / 20))(s), 1], ["rate", "video", "抽帧到 30 帧/秒", (s) => every(Math.max(1, Math.round(1 / s.step / 30)))(s), 0],
+  ["rate", "video", "抽帧到 20 帧/秒", (s) => every(Math.round(1 / s.step / 20))(s), 1], ["rate", "video", "抽帧到 30 帧/秒", to(30), 0], ["rate", "ee_pose", "降到相机的 29.97 Hz", (s) => ({ ...s, step: 1001 / 30000 }), 0],
   ["rate", "imu", "降到 50 Hz", every(4), 1], ["coverage", "video", "丢掉 3% 的时长", (s, r) => hole(30 * r.duration)(s, r), 1], ["coverage", "imu", "丢掉 1% 的时长", (s, r) => hole(10 * r.duration)(s, r), 0],
-  ["gap", "video", "缺 200 ms", hole(200), 1], ["gap", "video", "缺 80 ms", hole(80), 0], ["gap", "imu", "缺 150 ms", hole(150), 1], ["gap", "ee_pose", "缺 150 ms", hole(150), 1],
+  ["gap", "video", "缺 200 ms", hole(200), 1], ["gap", "video", "缺 80 ms", hole(80), 0], ["gap", "video", "30 帧/秒里丢 2 帧", (s, r) => hole(100)(to(30)(s), r), 0], ["gap", "imu", "缺 150 ms", hole(150), 1], ["gap", "ee_pose", "缺 150 ms", hole(150), 1],
   ["jitter", "video", "一成的帧晚半帧", wobble(0.1, 0.5), 1], ["jitter", "video", "一成的帧晚 0.1 帧", wobble(0.1, 0.1), 0], ["order", "imu", "时间戳倒退 1 处", (s) => ({ ...s, order_errors: 1 }), 1],
   ["invalid", "ee_pose", "1% 空值", empty(0.01), 1], ["invalid", "ee_pose", "0.3% 空值", empty(0.003), 0],
   ["sync", "video", "晚 40 ms", late(40), 1], ["sync", "video", "早 40 ms", late(-40), 1], ["sync", "video", "晚 5 ms", late(5), 0], ["sync", "imu", "晚 40 ms", late(40), 1], ["sync", "imu", "晚 5 ms", late(5), 0],
+  ["sync", "video", "标为同一时钟，其实晚 40 ms", named(40), 1], ["sync", "video", "标为同一时钟，晚 5 ms", named(5), 0], ["sync", "imu", "标为同一时钟，其实晚 5 秒", named(5000), 1],
   ["speed", "ee_pose", "定位跳 10 cm", (s) => values(s, (k, x, i) => (k === "x" && i >= s.t.length >> 1 ? x + 0.1 : x)), 1], ["speed", "ee_pose", "定位跳 2 cm", (s) => values(s, (k, x, i) => (k === "x" && i >= s.t.length >> 1 ? x + 0.02 : x)), 0],
   ["rotation", "ee_pose", "四元数只存两位小数", (s) => values(s, (k, x) => (k[0] === "q" ? Math.round(x * 100) / 100 : x)), 0], ["rotation", "ee_pose", "四元数少一列", (s) => values(s, (k, x) => (k === "qw" ? 0 : x)), 1],
   ["travel", "gripper", "编码器不动，只有噪声", (s) => values(s, (k, x, i) => 30 + 0.2 * Math.sin(i)), 1], ["gravity", "imu", "量程设错，读数减半", (s) => values(s, (k, x) => (k[0] === "a" ? x / 2 : x)), 1],
@@ -89,7 +93,7 @@ function faults(rec) {
     if (!s || !row(clean, s.id, key)) continue;
     const bad = { ...rec, streams: rec.streams.map((x) => (x === s ? change(s, rec) : { ...x })) };
     bad.reference = bad.streams[rec.streams.indexOf(rec.reference)];
-    const got = row(judged(bad), s.id, key);
+    const got = row(judged(bad), s.id, key) || { status: "none", text: "没有核对，按标明的时钟算" };
     out.push({ key, id: s.id, what, expected: !!expected, before: row(clean, s.id, key).status, after: got.status, text: got.text });
   }
   return { clean, faults: out };
@@ -111,8 +115,8 @@ async function main([dir, flag, to]) {
     }
     console.log("findings without any fault put in:");
     for (const s of rec.streams) for (const r of clean.streams[s.id].rows) if (r.status !== "pass") console.log(`   ${s.label} ${r.label_zh}: ${r.text} (${r.status}, needs ${r.limit})`);
-    const wrong = list.filter((f) => (f.after !== "pass" && f.after !== "unknown") !== f.expected);
-    console.log(`faults: ${list.length} tried, ${list.length - wrong.length} judged as expected`);
+    const unsure = list.filter((f) => f.after === "unknown"), wrong = list.filter((f) => f.after !== "unknown" && ["fail", "review"].includes(f.after) !== f.expected);
+    console.log(`faults: ${list.length} tried, ${list.length - wrong.length - unsure.length} judged as expected, ${unsure.length} left to a person, ${wrong.length} wrong`);
     for (const f of wrong) console.log(`   ${f.key} ${f.id} ${f.what}: ${f.text} -> ${f.after}, ${f.expected ? "should be reported" : "should not be reported"}`);
   }
   if (flag === "--json" && to) fs.writeFileSync(to, JSON.stringify(out, null, 1));
