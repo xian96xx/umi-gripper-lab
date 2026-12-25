@@ -56,6 +56,7 @@ configs/  task_library、dataset_rules、recording_checks
 
 ```text
 UMI / TRUMI 演示文件夹 ──► scripts/convert_umi_recording.py ──► MP4、CSV、manifest.json、calibration.json ──► 数据回放页
+头戴相机加双夹爪的 LeRobot 数据集 ──► scripts/convert_mobile_umi_recording.py ──► 同上
                                                                               │
                                                                               └──► scripts/check_recording.js：放进已知的时差和问题，核对页面用的同一套模块
 ```

@@ -15,6 +15,7 @@
 | imageio | 2.39.0 | BSD-2-Clause | 写视频 |
 | av | 16.0.1 | BSD-3-Clause | 视频编码 |
 | pytest（只用于测试） | 8.4.2 | MIT | 测试 |
+| pyarrow（只用于转换公开数据和测试） | 20.0.0 | Apache-2.0 | 读 Parquet 文件 |
 
 安装 `mujoco` 时还会带上四个包：mujoco-core（Apache-2.0）、glfw（MIT）、pyopengl（BSD-3-Clause）和 mujoco-studio。最后一个本机没有装，许可证没有核对。
 
@@ -49,12 +50,27 @@
 | 数据 | 来源和版本 | 许可证 | 用到的部分 |
 |---|---|---|---|
 | Physical-AI-UMI-bottle-opening-with-left-gripper | [DecisionFacts，Hugging Face](https://huggingface.co/datasets/DecisionFacts/Physical-AI-UMI-bottle-opening-with-left-gripper)，提交 `444d35a`，2026-12-25 下载并核对大小和 SHA-256 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 16 个文件，389 MB，其中一条双手演示 |
+| mobile_umi_test_3 | [starpilot-ai，Hugging Face](https://huggingface.co/datasets/starpilot-ai/mobile_umi_test_3)，提交 `bd2f415`，2026-12-25 下载并核对大小和哈希 | 说明页标为 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)，没有正文，见下面 | 11 个文件，135 MB，其中装袋和装箱两段 |
+
+### Physical-AI-UMI-bottle-opening-with-left-gripper
 
 署名：DecisionFacts（Deepak Mehta、Sreeram B Unni、Prabhu Raghav、Sriram Gopalan）。CC BY 4.0 允许使用、修改和再分发，条件是署名、附上许可证链接并说明做过什么修改。转换脚本会把来源、署名和修改内容写进每条录制的 `manifest.json`。
 
 做过的修改：视频缩小到 960×720 并重新编码，每两帧留一帧；由相机位姿按夹爪的固定尺寸算出指尖位姿；由指尖标签算出开口；截到两台相机都在录的一段。没有补帧，没有平滑。
 
 画面里拍到了操作的人和旁边坐着的人，有的能看清脸。以后如果要把这些画面放进仓库或公开展示，要先另外确认。
+
+### mobile_umi_test_3
+
+**许可证只有一个标签。** 说明页开头写着 `license: apache-2.0`，数据集里没有许可证正文。LeRobot 的上传函数默认就填这个值（2026-12-25 查看它的源码），所以不一定是发布者特意选的。发布账号的主页指向 starpilot.ai，没有找到从那边指回来的链接，不能确认是官方账号。
+
+署名：mobile_umi_test_3，Starpilot（Hugging Face 账号 starpilot-ai）。来源、署名、许可证的情况和修改内容写在每条录制的 `manifest.json` 里。
+
+做过的修改：视频按原来的 640×400 重新编码；每帧和每行改用数据集自己测的曝光时间；手的朝向转到本项目的坐标轴；数据集标为补出来的值没有写入。没有补帧，没有平滑。头戴相机的内参数据集没有给，是根据标记块推算的，标为 Estimated。右侧头戴相机的视频没有下载。
+
+画面里有操作的人的手和身体，旁人的脸只做了轻度模糊。画面不放进仓库，也不公开展示。以后要用，先向发布者确认许可证。
+
+### 用到的尺寸
 
 `scripts/convert_umi_recording.py` 里的夹爪尺寸取自 [Universal Manipulation Interface](https://github.com/real-stanford/universal_manipulation_interface)（MIT），只用了数值，没有复制代码。
 
