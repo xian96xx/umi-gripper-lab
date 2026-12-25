@@ -52,6 +52,16 @@ configs/  task_library、dataset_rules、recording_checks
 
 `scripts/dataset_demo.js` 同样在 Node.js 里跑这套模块，把示例订单的结果写进 `outputs/dataset_demo.json`，供文档引用。
 
+真实录制先在本机转换，再导入页面：
+
+```text
+UMI / TRUMI 演示文件夹 ──► scripts/convert_umi_recording.py ──► MP4、CSV、manifest.json、calibration.json ──► 数据回放页
+                                                                              │
+                                                                              └──► scripts/check_recording.js：放进已知的时差和问题，核对页面用的同一套模块
+```
+
+转换出的录制放在仓库外面，不提交。
+
 ## Python 部分
 
 | 文件 | 职责 |

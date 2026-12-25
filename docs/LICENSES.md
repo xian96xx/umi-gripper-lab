@@ -42,6 +42,22 @@
 | `assets/task_objects/sculta_*.obj`，12 个 | 文件头写着 `Exported by sculta-core 0.4` | **来源和许可证待确认** |
 | `outputs/media/` | 由本仓库的脚本渲染 | 自有，其中部分旧文件没有重新生成 |
 
+## 只在本机用过的公开数据
+
+用来核对数据回放页，没有放进仓库，也不随网页分发。仓库里只有核对得出的数字。
+
+| 数据 | 来源和版本 | 许可证 | 用到的部分 |
+|---|---|---|---|
+| Physical-AI-UMI-bottle-opening-with-left-gripper | [DecisionFacts，Hugging Face](https://huggingface.co/datasets/DecisionFacts/Physical-AI-UMI-bottle-opening-with-left-gripper)，提交 `444d35a`，2026-12-25 下载并核对大小和 SHA-256 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 16 个文件，389 MB，其中一条双手演示 |
+
+署名：DecisionFacts（Deepak Mehta、Sreeram B Unni、Prabhu Raghav、Sriram Gopalan）。CC BY 4.0 允许使用、修改和再分发，条件是署名、附上许可证链接并说明做过什么修改。转换脚本会把来源、署名和修改内容写进每条录制的 `manifest.json`。
+
+做过的修改：视频缩小到 960×720 并重新编码，每两帧留一帧；由相机位姿按夹爪的固定尺寸算出指尖位姿；由指尖标签算出开口；截到两台相机都在录的一段。没有补帧，没有平滑。
+
+画面里拍到了操作的人和旁边坐着的人，有的能看清脸。以后如果要把这些画面放进仓库或公开展示，要先另外确认。
+
+`scripts/convert_umi_recording.py` 里的夹爪尺寸取自 [Universal Manipulation Interface](https://github.com/real-stanford/universal_manipulation_interface)（MIT），只用了数值，没有复制代码。
+
 ## 仓库自身
 
 仓库还没有 `LICENSE` 文件。没有许可证时，别人可以看，但不能合法地使用、修改或再分发。
