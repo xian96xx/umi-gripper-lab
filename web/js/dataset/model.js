@@ -11,7 +11,7 @@
   ];
   const zh = (id) => (MODALITIES.find((m) => m.id === id) || { zh: id }).zh;
 
-  /** One recording from the Data Viewer as an episode. A modality counts only when every stream of it can be used and no hand lacks it. */
+  /** One recording from the Data Viewer as an episode. A modality counts only when every stream of it can be used and no hand lacks it. What a person accepted is passed on with the name and the reason. */
   function fromRecording({ rec, result, ann, rules, meta }) {
     const ok = [], faulty = [], rv = A.review(ann, rec.duration, rules.annotation), busy = ann.segments.filter((s) => s.phase !== "other"), cal = rec.calibration && Object.keys(rec.calibration.cameras || {}).length > 0;
     for (const m of MODALITIES) { const list = rec.streams.filter(m.of); if (list.length) (list.some((s) => result.unusable.includes(s.id)) || result.partial.includes(m.id) ? faulty : ok).push(m.id); }
@@ -20,7 +20,7 @@
     return {
       episode_id: rec.id, task_id: ann.task_id, scene_id: meta.scene_id || "", location_id: meta.location_id || "", operator_id: meta.operator_id || "", device_id: meta.device_id || "", recorded_on: meta.recorded_on || "",
       origin: meta.origin, source: "viewer", raw_s: r(rec.duration, 2), processed_s: busy.length ? r(to - from, 2) : 0, labelled_pct: r(rv.labelled_pct, 1),
-      technical: result.technical, reasons: result.reasons, modalities: ok, faulty, outcome: ann.outcome, behavior: ann.behavior, failures: ann.events.filter((e) => e.class === "failure").length, recoveries: rv.recoveries.length,
+      technical: result.technical, reasons: result.reasons, confirmed: result.confirmed.map((c) => ({ ...c, modality: (MODALITIES.find((m) => m.of(rec.streams.find((s) => s.id === c.stream))) || { id: "" }).id })), modalities: ok, faulty, outcome: ann.outcome, behavior: ann.behavior, failures: ann.events.filter((e) => e.class === "failure").length, recoveries: rv.recoveries.length,
       consent: !!meta.consent, commercial: !!meta.commercial, deidentified: !!meta.deidentified, exclusive_to: "", rules_version: rules.version,
       streams: rec.streams.map((s) => ({ id: s.id, kind: s.kind, role: s.role, rate_hz: s.step ? r(1 / s.step, 2) : null, offset_ms: r(s.offset_ms, 1), status: result.streams[s.id].status })),
     };

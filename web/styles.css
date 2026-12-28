@@ -343,6 +343,7 @@ html[data-theme="dark"] .rv-3d { background: #1b1f24; }
 .rv-empty { position: absolute; inset: 0; display: grid; place-items: center; background: var(--panel); color: var(--text-2); }
 .st { display: inline-block; width: 8px; height: 8px; flex: none; background: var(--text-2); }
 .st.pass { background: var(--ok); }
+.st.confirmed { background: var(--accent); }
 .st.review { background: var(--warn); }
 .st.fail { background: var(--bad); }
 .st.unknown { background: none; box-shadow: inset 0 0 0 1.5px var(--text-2); }
@@ -350,14 +351,16 @@ html[data-theme="dark"] .rv-3d { background: #1b1f24; }
 .rv button.it { cursor: pointer; }
 .lnk { padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: inherit; text-align: left; }
 .lnk:hover { text-decoration: underline; }
+.lnk:disabled { color: var(--text-2); cursor: default; text-decoration: none; }
 .lnk.mono { font-size: 11px; }
 .find { display: grid; gap: 4px; font-size: 12px; line-height: 1.45; }
 .find li { display: flex; gap: 6px; align-items: baseline; }
-.find li > span { flex: 1; min-width: 0; }
+.find li > span, .find form { flex: 1; min-width: 0; }
 .find i { display: inline; font-style: normal; color: var(--text-2); margin-left: 5px; font-size: 11px; }
 .find li[aria-current="true"] { background: var(--accent-soft); }
 .chips.flat { padding: 0; }
 .mini td.ok { color: var(--ok); }
+.mini td.info, .sy .info { color: var(--accent); }
 .mini td.warn { color: var(--warn); }
 .mini td.bad { color: var(--bad); }
 .sy[aria-current="true"] { box-shadow: inset 3px 0 var(--accent); }

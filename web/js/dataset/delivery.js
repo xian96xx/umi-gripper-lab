@@ -13,7 +13,8 @@
     a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16).padStart(14, "0");
   }
-  const print = (e) => hash(JSON.stringify(FIELDS.map((k) => e[k])));
+  /** Confirmations by a person count only when there are any, so versions frozen before they existed keep their fingerprints. */
+  const print = (e) => hash(JSON.stringify([...FIELDS.map((k) => e[k]), ...((e.confirmed || []).length ? [e.confirmed] : [])]));
 
   /** A version keeps its rules and a fingerprint of every episode, so a later change to the ledger can be seen. */
   function freeze(order, episodes, earlier, now) {

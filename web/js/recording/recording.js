@@ -30,6 +30,7 @@
       s.zero_s = s.kind === "video" && s !== ref && s.same_clock ? start : 0;
       s.assumed_clock = s.same_clock && s !== ref && s.file !== ref.file && !(s.clock != null && ref.clock != null);
       s.found = null;                                              // result of align.estimate
+      s.accepted = {};                                             // findings a person accepted, see accept() in checks.js. Replaced, never changed in place
     }
     rec.duration = Math.max(0, ref.t[ref.t.length - 1]);
     if (!(rec.duration > 0)) rec.duration = Math.max(0, ...rec.streams.map((s) => (s.t.length ? s.t[s.t.length - 1] : 0)));
@@ -130,14 +131,14 @@
     if (cam && cam.same_clock) causes.push(A.speed(cam), A.turning(cam));
     return A.estimate(causes.map(early), s.zero_s ? { t: motion.t.map((x) => x - s.zero_s), v: motion.v } : motion, { ...opt, compress: true });
   }
-  /** What a person decided about the clocks. Offsets hold only against the reference they were measured with; which camera a video is from always holds. */
-  const clocks = (rec) => ({ reference: rec.reference && rec.reference.id, streams: Object.fromEntries(rec.streams.map((s) => [s.id, [s.offset_ms, s.confirmed || "", s.same_clock, s.role]])) });
+  /** What a person decided about the streams. Offsets and accepted findings hold only against the reference they were made with; which camera a video is from always holds. */
+  const clocks = (rec) => ({ reference: rec.reference && rec.reference.id, streams: Object.fromEntries(rec.streams.map((s) => [s.id, [s.offset_ms, s.confirmed || "", s.same_clock, s.role, s.accepted]])) });
   /** Puts them back, except for the files in renewed. Returns false when the offsets belong to another reference and were left out. */
   function setClocks(rec, saved, place, renewed = new Set()) {
     const same = !!saved && saved.reference === (rec.reference && rec.reference.id);
     for (const s of rec.streams) {
       const x = saved && saved.streams[s.id]; if (!x || renewed.has(s.file)) continue;
-      if (same) [s.offset_ms, s.confirmed, s.same_clock] = x;
+      if (same) [s.offset_ms, s.confirmed, s.same_clock, , s.accepted = {}] = x;
       if (x[3] && x[3] !== s.role) place(s, x[3]);
     }
     return same;

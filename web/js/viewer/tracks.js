@@ -100,7 +100,7 @@
       const span = this.to - this.from, step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600].find((q) => (q / span) * w >= 62) || 1200, dig = step < 0.1 ? 2 : step < 1 ? 1 : 0;
       g.font = `10px ${mono}`; g.textAlign = "center";
       for (let t = Math.ceil(this.from / step - 1e-6) * step; t <= this.to + 1e-6; t += step) { const x = Math.round(X(t)) + 0.5; g.strokeStyle = v("--line-2"); g.beginPath(); g.moveTo(x, RULER - 3); g.lineTo(x, H); g.stroke(); g.fillStyle = v("--text-2"); g.fillText(`${t.toFixed(dig)}s`, Math.min(W - R - 8, Math.max(L + 6, x)), 7); }
-      const tone = { pass: v("--ok"), unknown: v("--text-2"), review: v("--warn"), fail: v("--bad") };
+      const tone = { pass: v("--ok"), confirmed: v("--accent"), unknown: v("--text-2"), review: v("--warn"), fail: v("--bad") };
       for (const l of this.lanes) {
         g.textAlign = "left"; g.font = `10.5px ${ui}`;
         if (l.stream) {

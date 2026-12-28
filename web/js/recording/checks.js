@@ -1,12 +1,13 @@
 /* Judges a recording stream by stream. Rules, limits and their explanations are in configs/recording_checks.json.
  * "unknown" means the value could not be worked out. It is never counted as a pass.
+ * "confirmed" means that a person looked at it and accepts it. The stream can be used, but it is not called a pass either.
  * A kind of data that was not recorded is listed, not failed: whether it is needed is decided by the order. */
 (function (root, factory) {
   const node = typeof module === "object" && module.exports, api = node ? factory(require("./recording.js"), require("./table.js")) : factory(root.EDL.recording, root.EDL.table);
   if (node) module.exports = api; else (root.EDL = root.EDL || {}).recChecks = api;
 })(typeof self !== "undefined" ? self : this, function (R, T) {
   "use strict";
-  const RANK = { pass: 0, unknown: 1, review: 2, fail: 3 }, ZH = { pass: "通过", unknown: "没有核对", review: "要复核", fail: "不通过" };
+  const RANK = { pass: 0, confirmed: 1, unknown: 2, review: 3, fail: 4 }, ZH = { pass: "通过", confirmed: "人工确认", unknown: "没有核对", review: "要复核", fail: "不通过" };
   const pct = (v, p) => { const s = Float64Array.from(v.filter((x) => x === x)).sort(); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
   const HINGE = { arm: 114, face: 2 };                              // same geometry as gap_mm_from_half_angle() in Python
   const gapMm = (deg) => { const a = (deg / 2) * (Math.PI / 180); return 2 * (HINGE.arm * Math.sin(a) + HINGE.face * Math.cos(a)); };
@@ -58,7 +59,6 @@
         if (sure(f, limit)) return { v: f.offset_ms, note: `误差约 ±${f.pm_ms.toFixed(0)} ms，${off ? "和“与参考同一时钟”矛盾" : "和“与参考同一时钟”相符"}` };
         return f && f.why && f.corr != null && R.side(s) ? { why: `标为和参考同一时钟，但${f.why}` } : null;
       }
-      if (s.confirmed) return { v: 0, note: `${s.confirmed} 人工确认已对齐` };
       if (!s.found) return { why: "还没有估算" };
       if (s.found.why) return { why: s.found.why };
       if (!sure(s.found, limit)) return { why: `估算不可靠（±${s.found.pm_ms.toFixed(0)} ms），要看画面确认` };
@@ -94,6 +94,24 @@
     },
   };
 
+  /** Who accepts this row, if anybody. A clock has its own tick on the page. Everything else was accepted as it was shown: another value or another limit has to be looked at again. */
+  function person(s, row) {
+    if (row.key === "sync" && s.confirmed && !s.same_clock) return { by: s.confirmed, at: null, why: "看过画面，确认对齐" };
+    const a = row.status === "review" && s.accepted && s.accepted[row.key];
+    if (a && a.text === row.text && a.limit === row.limit) return a;
+    if (a) row.lapsed = a;
+    return null;
+  }
+  /** Notes that a person looked at a finding and accepts it; `at` is an ISO time. Only for what a person is asked to look at: a failure stays a failure, and what could not be worked out is still not known. */
+  function accept(s, row, { by, why, at }) {
+    const text = (v) => String(v || "").trim();
+    if (!row || row.status !== "review") throw new Error("只有“要复核”的项目可以人工确认");
+    if (!text(by)) throw new Error("请填写确认人");
+    if (!text(why)) throw new Error("请写明理由");
+    s.accepted = { ...s.accepted, [row.key]: { by: text(by), at, why: text(why), text: row.text, limit: row.limit } };
+  }
+  function withdraw(s, key) { if (key === "sync") s.confirmed = ""; const { [key]: _, ...rest } = s.accepted || {}; s.accepted = rest; }
+
   function stream(rec, s, rules) {
     const x = { rec, rules, holes: R.holes(rec, s, rules) }, rows = [];
     for (const c of rules.checks) {
@@ -103,15 +121,18 @@
       const m = typeof got === "object" ? got : { v: got };
       const unknown = m.why != null || m.v !== m.v, shown = typeof m.v === "number" ? Number(m.v.toFixed(c.digits)) : m.v;       // judged as it is shown: cameras run at 29.97 Hz, not 30
       const status = unknown ? "unknown" : passes(c.op, shown, limit) ? "pass" : m.ask ? "review" : c.severity;
-      rows.push({ key: c.key, label_zh: c.label_zh, status, value: unknown ? null : m.v, text: unknown ? m.why || "算不出" : m.say || (typeof m.v === "number" ? `${(Math.abs(m.v) < 0.5 * 10 ** -c.digits ? 0 : m.v).toFixed(c.digits)}${c.unit ? ` ${c.unit}` : ""}` : m.v), limit: need(c, limit), note: m.note || "", at: m.at || [] });
+      const row = { key: c.key, label_zh: c.label_zh, status, value: unknown ? null : m.v, text: unknown ? m.why || "算不出" : m.say || (typeof m.v === "number" ? `${(Math.abs(m.v) < 0.5 * 10 ** -c.digits ? 0 : m.v).toFixed(c.digits)}${c.unit ? ` ${c.unit}` : ""}` : m.v), limit: need(c, limit), note: m.note || "", at: m.at || [] };
+      const who = status === "pass" ? null : person(s, row);
+      if (who) Object.assign(row, { status: "confirmed", machine: status, person: who, note: [`${who.by} 人工确认：${who.why}`, row.note].filter(Boolean).join("。") });
+      rows.push(row);
     }
     return { status: rows.reduce((a, r) => (RANK[r.status] > RANK[a] ? r.status : a), "pass"), rows, holes: x.holes };
   }
 
-  /** Everything at once. technical follows the quality centre: pass, review or fail. modalities lists what can really be used. */
+  /** Everything at once. technical follows the quality centre: pass, review or fail. modalities lists what can really be used, confirmed what of it rests on a person. */
   function run(rec, rules) {
     const streams = Object.fromEntries(rec.streams.map((s) => [s.id, stream(rec, s, rules)])), of = (kind) => rec.streams.filter((s) => s.kind === kind), names = (l) => l.map((s) => s.label).join("、");
-    const essential = rec.streams.filter((s) => rules.essential_kinds.includes(s.kind)), is = (st) => (s) => streams[s.id].status === st, videos = of("video"), open = (s) => ["review", "unknown"].includes(streams[s.id].status);
+    const essential = rec.streams.filter((s) => rules.essential_kinds.includes(s.kind)), is = (...st) => (s) => st.includes(streams[s.id].status), good = is("pass", "confirmed"), videos = of("video"), open = is("review", "unknown");
     const reasons = [];
     let technical = "pass";
     const lower = (to, why) => { if (RANK[to] > RANK[technical]) technical = to; reasons.push(why); };
@@ -121,11 +142,12 @@
     if (essential.some(is("fail"))) lower("fail", `${names(essential.filter(is("fail")))}不通过`);
     if (!videos.length) lower("fail", "没有视频"); else if (videos.every(is("fail"))) lower("fail", "所有视频都不通过");
     if (technical !== "fail") {
-      const wait = essential.filter(open).concat(videos.some(is("pass")) ? [] : videos.filter(open));
+      const wait = essential.filter(open).concat(videos.some(good) ? [] : videos.filter(open));
       if (wait.length) lower("review", `${names(wait)}还有没核对的项目`);
     }
-    const modalities = rec.streams.filter(is("pass")).map((s) => s.id), unusable = rec.streams.filter((s) => !is("pass")(s));
-    return { streams, technical, reasons, modalities, unusable: unusable.map((s) => s.id), missing, partial, version: rules.version };
+    const modalities = rec.streams.filter(good).map((s) => s.id), unusable = rec.streams.filter((s) => !good(s));
+    const confirmed = rec.streams.flatMap((s) => streams[s.id].rows.filter((r) => r.person).map((r) => ({ stream: s.id, stream_zh: s.label, check: r.key, check_zh: r.label_zh, value_zh: r.text, limit_zh: r.limit, machine_status: r.machine, by: r.person.by, at: r.person.at, reason_zh: r.person.why })));
+    return { streams, technical, reasons, modalities, unusable: unusable.map((s) => s.id), confirmed, missing, partial, version: rules.version };
   }
-  return { run, stream, sure, gapMm, jawDeg, RANK, ZH };
+  return { run, stream, accept, withdraw, sure, gapMm, jawDeg, RANK, ZH };
 });

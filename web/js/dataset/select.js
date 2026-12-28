@@ -30,8 +30,10 @@
       const forgiven = e.technical === "fail" && e.reasons.length > 0 && e.reasons.every((r) => (order.tolerate || []).includes(r)), technical = forgiven ? "pass" : e.technical;
       const said = V.judgeDelivery(technical, e.outcome, e.behavior, order).reasons;
       for (const key of [technical === "fail" && "technical", !order.outcomes.includes(e.outcome) && "outcome", !order.behaviors.includes(e.behavior) && "behavior"].filter(Boolean)) { const zh = said.shift(); add(key, key === "technical" && e.reasons.length ? `${WHY.technical}：${e.reasons.join("、")}` : zh); }
-      const missing = order.modalities.filter((m) => !e.modalities.includes(m));
-      if (missing.length) add("modality", `缺少必需模态：${missing.map((m) => M.zh(m) + (e.faulty.includes(m) ? "（有，但不能用）" : "")).join("、")}`);
+      const missing = order.modalities.filter((m) => !e.modalities.includes(m)).map((m) => M.zh(m) + (e.faulty.includes(m) ? "（有，但不能用）" : ""));
+      /* A person may accept a camera without calibration, but not on behalf of an order that asks for calibration. */
+      if (order.modalities.includes("calibration")) for (const m of order.modalities) if ((e.confirmed || []).some((c) => c.check === "calibration" && c.modality === m)) missing.push(`${M.zh(m)}的标定（只有人工确认）`);
+      if (missing.length) add("modality", `缺少必需模态：${missing.join("、")}`);
       if (e.labelled_pct < order.min_labelled_pct) add("label", `标注覆盖 ${e.labelled_pct}%，订单要求 ${order.min_labelled_pct}%`);
       if (!order.origins.includes(e.origin)) add("origin", `来源是 ${e.origin}，订单只收 ${order.origins.join("、")}`);
       for (const k of ["consent", "commercial", "deidentified"]) if (order.licence[k] && !e[k]) add(k);
