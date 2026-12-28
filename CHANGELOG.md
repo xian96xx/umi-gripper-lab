@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（在 `feat/second-real-recording` 分支，还没有合并）
+## 未发布（已并入 `feat/v3.0-data-assets`，还没有合并到 `master`）
 
 用第二条公开的真实录制核对数据回放页：双手都有位姿，有头戴视频，设备和镜头都和第一条不同。数字、条件和限制见 [真实录制的核对结果](docs/modules/data-viewer.md#真实录制的核对结果)。
 
