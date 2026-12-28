@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（在 `feat/confirm-review-checks` 分支，还没有合并）
+## 未发布（已并入 `feat/v3.0-data-assets`，还没有合并到 `master`）
 
 数据回放页：人看过“要复核”的项目以后可以确认，这路数据就能用来交付。规则和限制见 [数据回放](docs/modules/data-viewer.md#怎么算)。
 
