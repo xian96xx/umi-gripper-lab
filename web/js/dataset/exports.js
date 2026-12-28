@@ -21,7 +21,7 @@
       const streams = e.streams ? e.streams.map((s) => ({ name: s.id, modality: s.kind, role: s.role, rate_hz: s.rate_hz, offset_ms: s.offset_ms, status: s.status })) : [...e.modalities.map((m) => [m, "pass"]), ...e.faulty.map((m) => [m, "fail"])].map(([m, status]) => ({ name: m, modality: m, role: "", rate_hz: null, offset_ms: null, status }));
       for (const s of streams) out.sensor_streams.push({ stream_id: `${id}/${s.name}`, episode_id: id, modality: s.modality, role: s.role, rate_hz: s.rate_hz, offset_ms: s.offset_ms, status: s.status });
       out.annotations.push({ annotation_id: `${id}/label`, episode_id: id, labelled_pct: e.labelled_pct, outcome: e.outcome, behavior: e.behavior, failures: e.failures, recoveries: e.recoveries });
-      out.quality_reports.push({ report_id: `${id}/check`, episode_id: id, technical: e.technical, reasons: e.reasons, usable: e.modalities, unusable: e.faulty, confirmed: (e.confirmed || []).map(({ stream, ...c }) => ({ stream_id: `${id}/${stream}`, ...c })), rules_version: e.rules_version });
+      out.quality_reports.push({ report_id: `${id}/check`, episode_id: id, technical: e.technical, reasons: e.reasons, problems: e.problems || e.reasons, usable: e.modalities, unusable: e.faulty, confirmed: (e.confirmed || []).map(({ stream, ...c }) => ({ stream_id: `${id}/${stream}`, ...c })), rules_version: e.rules_version });
     }
     out.scenes = [...scenes.values()];
     return out;

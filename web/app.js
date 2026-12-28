@@ -18,16 +18,16 @@
   const quality = EDL.createQualityView({ root: $("view-quality"), batches: lab.batches, gates: lab.gates, orders: lab.orders, productMetrics: lab.product_metrics, navigate });
   const views = (EDL.views = { quality }), make = {};
   const store = (() => { try { return window.localStorage; } catch (_) { return { getItem: () => null, setItem() { throw new Error("storage blocked"); } }; } })();
-  const { sample, task_rules: taskRules, dataset_rules: datasetRules } = window.UMI_LIBRARY, sampleTasks = EDL.taskTable.fromCsv(sample.tasks_csv, taskRules).tasks;
+  const { sample, task_rules: taskRules, dataset_rules: datasetRules, recording_checks: recordingRules } = window.UMI_LIBRARY, sampleTasks = EDL.taskTable.fromCsv(sample.tasks_csv, taskRules).tasks;
   const library = (EDL.library = EDL.createLibrary({ sample: { tasks: sampleTasks, ledger: sample.ledger, rules: datasetRules }, storage: store })), desk = EDL.createDesk({ library, taskRules, datasetRules });
   make.tasks = () => EDL.createTasksView({ library, desk, cfg: taskRules, navigate });
-  make.dataset = () => EDL.createDatasetView({ library, desk, cfg: datasetRules, navigate });
+  make.dataset = () => EDL.createDatasetView({ library, desk, cfg: { ...datasetRules, problems: recordingRules.problems }, navigate });
   try {
     const gl = EDL.createGL(a3d), factory = EDL.objectFactory(a3d);
     make.live = () => EDL.createLiveView({ gl, a3d, factory, gates: lab.gates });
     make.physics = () => EDL.createPhysicsView({ gl, a3d, factory, batches: lab.batches, physics, gates: lab.gates, navigate });
     make.designer = () => EDL.createDesignerView({ gl, a3d, human: window.UMI_HUMAN, config: window.UMI_CAPTURE, navigate });
-    make.viewer = () => EDL.createViewerView({ gl, a3d, rules: window.UMI_LIBRARY.recording_checks, library, navigate });
+    make.viewer = () => EDL.createViewerView({ gl, a3d, rules: recordingRules, library, navigate });
     make.assets = () => EDL.createAssetsView({ gl, a3d, factory, spawn: (id) => { navigate("live"); show("live"); views.live.spawn(id); } });
   } catch (e) { fatal(`这台设备打不开 3D 画面（${e.message}）。质量中心仍可使用。`); }
 

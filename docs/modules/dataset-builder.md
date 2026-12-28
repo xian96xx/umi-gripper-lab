@@ -18,7 +18,7 @@
 
 ## 能做什么
 
-- 为每个订单设定：目标时长，领域配额，单一场景、技能、采集员、地点的上限，必需模态，可以容忍的技术问题，标注覆盖，任务结果和行为类型，数据来源，授权条件，结算规则。
+- 为每个订单设定：目标时长，领域配额，单一场景、技能、采集员、地点的上限，必需模态，可以接受的技术问题，标注覆盖，任务结果和行为类型，数据来源，授权条件，结算规则。
 - 改任何一条规则，时长、缺口、成本和结算金额立刻重算。
 - 每条没有入选的录制都写明原因，可以按原因筛选。
 - 给出补采计划：录哪个任务、录多少条、大约多久。补不上的部分写明为什么。
@@ -48,6 +48,13 @@
 计算方法和用途见 [指标说明](../METRICS.md#数据集和结算指标)，规则在 `configs/dataset_rules.json`。
 
 **四个时长逐级减少。** 原始 → 已处理 → 合格 → 可验收。每条录制只算第一个没通过的原因，所以各项损失加起来正好等于总差额。
+
+**可以接受的问题。** 每个不达标的检查归到 7 个问题之一，示例数据和真实录制用同一套名字，对应关系见 [指标说明](../METRICS.md#订单可以接受的问题)。订单勾选了某个问题，就用同一套检查规则重新判断这条录制，只是这个问题不算数：
+
+- 视频丢帧、时差超限、画面太暗、末端位姿跳变：数据照常算能用。
+- 末端位姿缺失或出错、夹爪开合不通过、没有视频：这种数据当作没有录，需要它的订单仍然不收。
+
+没有核对的项目，以及相机标定、间隔抖动这些要人复核的项目，不能靠勾选放过去。录制自己的结论不变：质检报告里仍然写不合格，并列出是哪些问题。
 
 **挑选。** 配额和上限同时起作用时，按时间先后或时长长短挑都会浪费数据。这里给每个配额和上限一个“价格”，越接近用满越贵，每次挑总价最低的一组。
 
@@ -87,9 +94,15 @@ DEMO-A 最值得看：合格数据有 3.65 小时，已经超过目标，却只�
 | DB-10 | 导出验收报告 | 金额一致，客户名里的特殊字符不会被当成代码 | `the acceptance report escapes names and shows the amounts` |
 | DB-11 | 重新生成示例录制 | 和仓库里的一致 | `test_running_it_again_gives_the_stored_ledger` |
 | DB-12 | 重新计算示例订单 | 和文档里的数字一致 | `outputs/dataset_demo.json is what the modules compute today` |
+| DB-13 | 示例数据、示例订单里出现的问题名 | 都是真实录制也会用的名字 | `sample data, sample orders and recordings use the same names for a problem` |
+| DB-14 | 录制的夹爪不合格，订单勾选“夹爪开合不通过” | 收。两个问题要勾两项，原因里写明还差哪一项 | `an order that accepts a problem takes the recording, whichever hand or camera has it` |
+| DB-15 | 订单需要的数据正好有这个问题 | 四种问题照常能用；夹爪不通过时，需要夹爪的订单仍然不收。示例数据也一样 | `an accepted problem leaves the data usable, or counts as not recorded: the same for the sample and for recordings` |
+| DB-16 | 勾选全部问题，但有没核对的项目，或只录了一只手 | 不放过去 | `accepting a problem never covers what nobody has checked, or a hand that was not recorded` |
+| DB-17 | 导出和冻结 | 质检报告列出问题名；冻结以后换成别的问题能看出来 | `exports name the problems, a frozen version notices another problem behind the same words` |
 
 ## 已知限制
 
+- 接受一个问题没有程度之分。勾选“视频丢帧”以后，丢一秒和丢一半都收，具体数值要看质量报告。
 - 示例数据全部虚构。成本假设、单价和合格率不代表任何公司，要换成自己的数字才有意义。
 - “交付”只是登记，不会把数据发给任何人。
 - 授权只记录有没有，不检查授权书本身，也不能代替法务审核。

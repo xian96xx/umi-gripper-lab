@@ -57,7 +57,7 @@ MCAP、HDF5、Parquet 和 LeRobot 格式还不能导入。
 
 **视频帧。** 直接读 MP4 文件里的帧时间表，不靠帧率推算，所以能准确知道少了哪几帧。
 
-**能不能用。** 至少要有一路能用的视频。末端位姿和夹爪只要录了，任何一路不合格，整条录制就不合格。其他数据不合格时，只是这种数据不能用，需要它的订单不收，别的订单还可以收。没有录的数据会列出来，同样由订单的必需模态决定收不收。
+**能不能用。** 至少要有一路能用的视频。末端位姿和夹爪只要录了，任何一路不合格，整条录制就不合格。其他数据不合格时，只是这种数据不能用，需要它的订单不收，别的订单还可以收。没有录的数据会列出来，同样由订单的必需模态决定收不收。客户能接受的问题可以在订单里勾选，见 [可以接受的问题](dataset-builder.md#怎么算)。
 
 **人工确认。** 能确认的只有“要复核”的项目：没有内参或标定的分辨率不对，画面偏暗，采样间隔抖动，夹爪只有毫米读数而且开口小。
 
@@ -260,6 +260,7 @@ node scripts/check_recording.js <输出文件夹>
 | DV-38 | 在“对时”里勾选确认对齐 | 写“人工确认”，不再写成误差 0 ms 的通过 | `a clock confirmed by its own tick is shown as confirmed too, with what the machine found` |
 | DV-39 | 确认以后导出三种报告 | 写明谁、什么时候、为什么；没有确认过的录制，报告里不出现这一节 | `the three reports say who accepted what, when and why` |
 | DV-40 | 确认以后加入数据集 | 质检报告带确认人和理由；要求相机标定的订单不收；冻结以后改了确认能看出来 | `the episode and its quality report carry the confirmation; an order that asks for calibration does not take it` |
+| DV-41 | 不同的手、不同的相机出同一种问题 | 归到同一个问题名，每个会判不合格的检查都有名字；算不出来的不算在内 | `what is wrong with a stream has one name for every hand and camera, and an order can accept it by that name` |
 
 ## 已知限制
 

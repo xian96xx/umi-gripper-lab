@@ -1,12 +1,23 @@
 {
   "config_id": "recording-checks",
-  "version": "1.2.0",
-  "updated": "2026-12-25",
+  "version": "1.3.0",
+  "updated": "2026-12-29",
   "limit_origin": "Estimated",
   "note_zh": "“数据回放”页导入一条录制后用这些规则检查。门槛按仿真数据和常见设备规格估计，用两条公开的真实录制核对过。样本还少，接入更多真机数据后要重定。结果按显示的位数和门槛比，29.97 帧/秒算 30。没有录的数据只列出来，不算不合格；需不需要由订单决定。",
   "gap_factor": 2.5,
   "edge_s": 0.25,
   "essential_kinds": ["ee_pose", "gripper"],
+  "problems_zh": "每个不达标的检查归到一个问题，示例数据和真实录制用同一套名字。订单接受了某个问题，这个问题对这个订单就不算数。",
+  "accepted_as_zh": { "usable": "数据照常算能用", "missing": "这种数据当作没有录，需要它的订单仍然不收" },
+  "problems": [
+    { "zh": "视频丢帧", "accepted_as": "usable", "kind": "video", "checks": ["rate", "coverage", "gap", "order", "invalid", "frozen"] },
+    { "zh": "时差超限", "accepted_as": "usable", "checks": ["sync"] },
+    { "zh": "画面太暗", "accepted_as": "usable", "kind": "video", "checks": ["light"] },
+    { "zh": "末端位姿跳变", "accepted_as": "usable", "kind": "ee_pose", "checks": ["speed"] },
+    { "zh": "末端位姿缺失或出错", "accepted_as": "missing", "kind": "ee_pose", "checks": ["rate", "coverage", "gap", "order", "invalid", "rotation"] },
+    { "zh": "夹爪开合不通过", "accepted_as": "missing", "kind": "gripper", "checks": ["rate", "coverage", "gap", "order", "invalid", "travel"] },
+    { "zh": "没有视频", "accepted_as": "missing", "kind": "video", "checks": [] }
+  ],
   "checks": [
     {
       "key": "rate", "label_zh": "采样频率", "unit": "Hz", "op": ">=", "digits": 1, "severity": "fail",

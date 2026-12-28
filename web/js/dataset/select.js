@@ -20,17 +20,16 @@
       return { domain: t ? t.domain : "没有登记任务", scene: t ? `${t.domain}/${t.scene}` : e.scene_id || "未登记", skill: (t && t.skills[0]) || "未标注", operator: e.operator_id || "未登记", location: e.location_id || "未登记" };
     }
     /** Processed: the quality check has a result and the labels are finished. */
-    const open = (e) => (e.technical === "review" ? "review" : e.labelled_pct < least ? "unlabelled" : null);
+    const open = (technical, e) => (technical === "review" ? "review" : e.labelled_pct < least ? "unlabelled" : null);
     const inScope = (e, order) => { const t = task(e.task_id); return !!t && order.domains[t.domain] > 0; };
 
     /** Every rule of the order this episode breaks, first the one that counts. */
     function reasons(e, order, history) {
-      const out = [], add = (key, zh) => out.push({ key, zh: zh || WHY[key] }), waiting = open(e);
-      if (waiting) return [{ key: waiting, zh: WHY[waiting] }];
-      const forgiven = e.technical === "fail" && e.reasons.length > 0 && e.reasons.every((r) => (order.tolerate || []).includes(r)), technical = forgiven ? "pass" : e.technical;
+      const out = [], add = (key, zh) => out.push({ key, zh: zh || WHY[key] }), seen = M.seenBy(order, e), { technical } = seen, waiting = open(technical, e), because = (key) => WHY[key] + (seen.reasons.length ? `：${seen.reasons.join("、")}` : "");
+      if (waiting) return [{ key: waiting, zh: waiting === "review" ? because("review") : WHY[waiting] }];
       const said = V.judgeDelivery(technical, e.outcome, e.behavior, order).reasons;
-      for (const key of [technical === "fail" && "technical", !order.outcomes.includes(e.outcome) && "outcome", !order.behaviors.includes(e.behavior) && "behavior"].filter(Boolean)) { const zh = said.shift(); add(key, key === "technical" && e.reasons.length ? `${WHY.technical}：${e.reasons.join("、")}` : zh); }
-      const missing = order.modalities.filter((m) => !e.modalities.includes(m)).map((m) => M.zh(m) + (e.faulty.includes(m) ? "（有，但不能用）" : ""));
+      for (const key of [technical === "fail" && "technical", !order.outcomes.includes(e.outcome) && "outcome", !order.behaviors.includes(e.behavior) && "behavior"].filter(Boolean)) { const zh = said.shift(); add(key, key === "technical" && seen.reasons.length ? because("technical") + (seen.left.length ? `。订单没有接受：${seen.left.join("、")}` : "") : zh); }
+      const missing = order.modalities.filter((m) => !seen.modalities.includes(m)).map((m) => M.zh(m) + (e.faulty.includes(m) ? `（有，但不能用${seen.why(m) && `：${seen.why(m)}`}）` : ""));
       /* A person may accept a camera without calibration, but not on behalf of an order that asks for calibration. */
       if (order.modalities.includes("calibration")) for (const m of order.modalities) if ((e.confirmed || []).some((c) => c.check === "calibration" && c.modality === m)) missing.push(`${M.zh(m)}的标定（只有人工确认）`);
       if (missing.length) add("modality", `缺少必需模态：${missing.join("、")}`);

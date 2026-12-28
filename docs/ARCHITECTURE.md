@@ -139,7 +139,7 @@ UMI / TRUMI 演示文件夹 ──► scripts/convert_umi_recording.py ──►
 
 **加一个采集场景**：在 `web/js/task/scene_library.js` 里写场地、家具、物体、任务步骤和三个候选机位。只用方盒和圆柱，画面和射线会自动保持一致。然后运行 `python scripts/run_all.py capture docs`，再跑测试：任务有没有警告、脚会不会打滑、人会不会穿进家具，都会自动检查。
 
-**加一项录制检查**：在 `configs/recording_checks.json` 里写门槛、算法和用途，在 `web/js/recording/checks.js` 里写计算。算不出来时返回原因，不要返回 0。然后运行 `python scripts/run_all.py web docs`。
+**加一项录制检查**：在 `configs/recording_checks.json` 里写门槛、算法和用途，在 `web/js/recording/checks.js` 里写计算。算不出来时返回原因，不要返回 0。视频、末端位姿和夹爪的检查，如果不达标算不合格，还要在同一个文件的 `problems` 里归到一个问题，订单才能选择接受，测试会检查。然后运行 `python scripts/run_all.py web docs`。
 
 **加一种数据模态**：在 `web/js/dataset/model.js` 的 `MODALITIES` 末尾和 `sample_ledger.py` 的同名列表末尾各加一项，顺序必须一致，测试会检查。
 

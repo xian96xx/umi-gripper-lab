@@ -7,7 +7,7 @@
   if (node) module.exports = api; else (root.EDL = root.EDL || {}).recChecks = api;
 })(typeof self !== "undefined" ? self : this, function (R, T) {
   "use strict";
-  const RANK = { pass: 0, confirmed: 1, unknown: 2, review: 3, fail: 4 }, ZH = { pass: "通过", confirmed: "人工确认", unknown: "没有核对", review: "要复核", fail: "不通过" };
+  const RANK = { pass: 0, confirmed: 1, unknown: 2, review: 3, fail: 4 }, ZH = { pass: "通过", confirmed: "人工确认", unknown: "没有核对", review: "要复核", fail: "不通过" }, NO_VIDEO = "没有视频";
   const pct = (v, p) => { const s = Float64Array.from(v.filter((x) => x === x)).sort(); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
   const HINGE = { arm: 114, face: 2 };                              // same geometry as gap_mm_from_half_angle() in Python
   const gapMm = (deg) => { const a = (deg / 2) * (Math.PI / 180); return 2 * (HINGE.arm * Math.sin(a) + HINGE.face * Math.cos(a)); };
@@ -112,6 +112,25 @@
   }
   function withdraw(s, key) { if (key === "sync") s.confirmed = ""; const { [key]: _, ...rest } = s.accepted || {}; s.accepted = rest; }
 
+  /** What keeps a stream from being used. An order can accept what has a name in the rules. Anything else, and whatever could not be worked out, is for a person. */
+  function faults(s, rows, rules) {
+    return rows.filter((r) => r.status !== "pass" && r.status !== "confirmed").map((r) => {
+      const p = r.status !== "unknown" && rules.problems.find((q) => (!q.kind || q.kind === s.kind) && q.checks.includes(r.key));
+      return { zh: p ? p.zh : `${r.label_zh}${ZH[r.status]}`, fail: r.status === "fail", accepted_as: p ? p.accepted_as : null };
+    });
+  }
+  /** The verdict on a whole recording. accepted: names of the problems that one order accepts. For that order they do not count: the stream is usable, or treated as if it had not been recorded.
+   *  The page judges with nothing accepted and an order with its own list, so both follow the same rule. left: names of what still makes it fail. */
+  function judge(streams, accepted = []) {
+    const ok = (f) => !!f.accepted_as && accepted.includes(f.zh), left = (s) => s.faults.filter((f) => !ok(f)), names = (l) => l.map((s) => s.label).join("、");
+    const state = (s) => (s.faults.some((f) => ok(f) && f.accepted_as === "missing") ? "missing" : left(s).some((f) => f.fail) ? "fail" : left(s).length ? "open" : "good"), is = (st) => (s) => state(s) === st;
+    const essential = streams.filter((s) => s.essential), videos = streams.filter((s) => s.kind === "video"), none = !videos.length && !accepted.includes(NO_VIDEO), blind = videos.length > 0 && videos.every(is("fail"));
+    const failed = essential.filter(is("fail")), wait = essential.filter(is("open")).concat(videos.some(is("good")) ? [] : videos.filter(is("open")));
+    const reasons = [failed.length && `${names(failed)}不通过`, none && NO_VIDEO, blind && "所有视频都不通过"].filter(Boolean), technical = reasons.length ? "fail" : wait.length ? "review" : "pass";
+    if (technical === "review") reasons.push(`${names(wait)}还有没核对的项目`);
+    return { technical, reasons, left: [...new Set(failed.concat(blind ? videos : []).flatMap((s) => left(s).filter((f) => f.fail).map((f) => f.zh)).concat(none ? NO_VIDEO : []))], usable: streams.filter(is("good")).map((s) => s.id) };
+  }
+
   function stream(rec, s, rules) {
     const x = { rec, rules, holes: R.holes(rec, s, rules) }, rows = [];
     for (const c of rules.checks) {
@@ -126,28 +145,19 @@
       if (who) Object.assign(row, { status: "confirmed", machine: status, person: who, note: [`${who.by} 人工确认：${who.why}`, row.note].filter(Boolean).join("。") });
       rows.push(row);
     }
-    return { status: rows.reduce((a, r) => (RANK[r.status] > RANK[a] ? r.status : a), "pass"), rows, holes: x.holes };
+    return { status: rows.reduce((a, r) => (RANK[r.status] > RANK[a] ? r.status : a), "pass"), rows, holes: x.holes, faults: faults(s, rows, rules) };
   }
 
-  /** Everything at once. technical follows the quality centre: pass, review or fail. modalities lists what can really be used, confirmed what of it rests on a person. */
+  /** Everything at once. technical follows the quality centre: pass, review or fail. modalities lists what can really be used, confirmed what of it rests on a person, problems what was found, by name. */
   function run(rec, rules) {
-    const streams = Object.fromEntries(rec.streams.map((s) => [s.id, stream(rec, s, rules)])), of = (kind) => rec.streams.filter((s) => s.kind === kind), names = (l) => l.map((s) => s.label).join("、");
-    const essential = rec.streams.filter((s) => rules.essential_kinds.includes(s.kind)), is = (...st) => (s) => st.includes(streams[s.id].status), good = is("pass", "confirmed"), videos = of("video"), open = is("review", "unknown");
-    const reasons = [];
-    let technical = "pass";
-    const lower = (to, why) => { if (RANK[to] > RANK[technical]) technical = to; reasons.push(why); };
+    const streams = Object.fromEntries(rec.streams.map((s) => [s.id, stream(rec, s, rules)])), of = (kind) => rec.streams.filter((s) => s.kind === kind);
+    const { technical, reasons, usable } = judge(rec.streams.map((s) => ({ id: s.id, kind: s.kind, label: s.label, essential: rules.essential_kinds.includes(s.kind), faults: streams[s.id].faults })));
     // Not recorded at all, or only for one of the hands that the other streams show.
     const hands = ["left", "right"].filter((h) => rec.streams.some((s) => R.side(s) === h)), lacks = (kind) => (of(kind).every(R.side) ? hands.filter((h) => !of(kind).some((s) => R.side(s) === h)) : []), KIND = { ee_pose: "末端位姿", gripper: "夹爪开合" };
     const partial = rules.essential_kinds.filter((kind) => of(kind).length && lacks(kind).length), missing = rules.essential_kinds.flatMap((kind) => (!of(kind).length ? [KIND[kind]] : lacks(kind).map((h) => R.HAND_ZH[h] + KIND[kind])));
-    if (essential.some(is("fail"))) lower("fail", `${names(essential.filter(is("fail")))}不通过`);
-    if (!videos.length) lower("fail", "没有视频"); else if (videos.every(is("fail"))) lower("fail", "所有视频都不通过");
-    if (technical !== "fail") {
-      const wait = essential.filter(open).concat(videos.some(good) ? [] : videos.filter(open));
-      if (wait.length) lower("review", `${names(wait)}还有没核对的项目`);
-    }
-    const modalities = rec.streams.filter(good).map((s) => s.id), unusable = rec.streams.filter((s) => !good(s));
+    const problems = [...new Set(rec.streams.flatMap((s) => streams[s.id].faults.map((f) => f.zh)).concat(of("video").length ? [] : NO_VIDEO))];
     const confirmed = rec.streams.flatMap((s) => streams[s.id].rows.filter((r) => r.person).map((r) => ({ stream: s.id, stream_zh: s.label, check: r.key, check_zh: r.label_zh, value_zh: r.text, limit_zh: r.limit, machine_status: r.machine, by: r.person.by, at: r.person.at, reason_zh: r.person.why })));
-    return { streams, technical, reasons, modalities, unusable: unusable.map((s) => s.id), confirmed, missing, partial, version: rules.version };
+    return { streams, technical, reasons, problems, modalities: usable, unusable: rec.streams.map((s) => s.id).filter((id) => !usable.includes(id)), confirmed, missing, partial, version: rules.version };
   }
-  return { run, stream, accept, withdraw, sure, gapMm, jawDeg, RANK, ZH };
+  return { run, stream, judge, accept, withdraw, sure, gapMm, jawDeg, RANK, ZH };
 });

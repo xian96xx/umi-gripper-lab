@@ -45,6 +45,17 @@ test("a missing kind of data is listed, a dead gripper fails, an unreadable valu
   assert.equal(row(res, "gripper:right", "travel").status, "fail"); assert.equal(res.technical, "fail"); assert.match(res.reasons.join(), /右手夹爪开合不通过/);
   const v = K.stream(all, "video:ego"); v.look = null; assert.equal(row(C.run(all, K.rules), "video:ego", "light").status, "unknown");
 });
+test("what is wrong with a stream has one name for every hand and camera, and an order can accept it by that name", async () => {
+  const run = async (f, names) => { const rec = await K.sample(names); f(rec); return C.run(rec, K.rules); }, of = (res, id) => [...new Set(res.streams[id].faults.map((f) => f.zh))], both = (rec, f) => { for (const id of ["gripper:left", "gripper:right"]) f(K.stream(rec, id)); };
+  for (const kind of [...K.rules.essential_kinds, "video"]) for (const c of K.rules.checks) if (c.severity === "fail" && (!c.kinds || c.kinds.includes(kind))) assert.equal(K.rules.problems.filter((p) => (!p.kind || p.kind === kind) && p.checks.includes(c.key)).length, 1, `one name for ${c.key} of ${kind}`);
+  assert.equal(new Set(K.rules.problems.map((p) => p.zh)).size, K.rules.problems.length); assert.ok(K.rules.problems.every((p) => K.rules.accepted_as_zh[p.accepted_as]));
+  let res = await run(() => {}); assert.deepEqual([of(res, "video:exo"), of(res, "video:right_wrist"), of(res, "imu:left"), of(res, "video:left_wrist")], [["视频丢帧"], ["时差超限"], ["时差超限"], []]);
+  assert.deepEqual(res.streams["video:ego"].faults, [{ zh: "剩余时差没有核对", fail: false, accepted_as: null }], "what could not be worked out is not the same as beyond the limit");
+  res = await run((rec) => both(rec, (g) => { g.c.deg = g.c.deg.map(() => 3); })); assert.deepEqual(res.reasons, ["左手夹爪开合、右手夹爪开合不通过"]); assert.deepEqual([of(res, "gripper:left"), of(res, "gripper:right")], [["夹爪开合不通过"], ["夹爪开合不通过"]]); assert.ok(res.problems.includes("夹爪开合不通过"));
+  res = await run((rec) => { K.stream(rec, "ee_pose:left").c.x[200] += 0.5; const q = K.stream(rec, "ee_pose:right"); q.c.qw = q.c.qw.map((v) => 2 * v); K.stream(rec, "video:left_wrist").look.luma = 40; delete rec.calibration.cameras.exo; });
+  assert.deepEqual([of(res, "ee_pose:left"), of(res, "ee_pose:right"), of(res, "video:left_wrist"), of(res, "video:exo")], [["末端位姿跳变"], ["末端位姿缺失或出错"], ["画面太暗"], ["视频丢帧", "相机标定要复核"]]);
+  res = await run(() => {}, K.NAMES.filter((n) => !n.endsWith(".mp4"))); assert.deepEqual(res.reasons, ["没有视频"]); assert.ok(res.problems.includes("没有视频") && K.rules.problems.some((p) => p.zh === "没有视频"));
+});
 test("a picture that stands still counts only while a hand moves; damaged stretches count as missing", async () => {
   const rec = await K.sample(), v = K.stream(rec, "video:left_wrist");
   v.look = { luma: 120, runs: [[0.0, 0.02], [0.9, 1.7]], broken: [] }; assert.equal(row(C.run(rec, K.rules), "video:left_wrist", "frozen").status, "fail");

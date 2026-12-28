@@ -84,6 +84,9 @@ def recording_metrics_md() -> list[str]:
     out = ["## 录制检查指标", "", "数据回放页导入一条录制后，对每路数据逐项检查。规则在 `configs/recording_checks.json`，门槛都是估计值（Estimated）。算不出来的写“没有核对”，不算通过。没有录的数据只列出来，不算不合格。", ""]
     for c in cfg["checks"]:
         out += [f"### {c['label_zh']}", "", f"- 要求：{_limit(c)}，不达标时{'这路数据不能用' if c['severity'] == 'fail' else '转人工复核'}", f"- 算法：{c['formula_zh']}", f"- 业务含义：{c['business_zh']}", ""]
+    name, kind = {c["key"]: c["label_zh"] for c in cfg["checks"]}, {"video": "视频", "ee_pose": "末端位姿", "gripper": "夹爪开合"}
+    out += ["### 订单可以接受的问题", "", f"{cfg['problems_zh']}没有核对的项目，以及相机标定、间隔抖动这些要人复核的项目，不属于任何问题，不能靠勾选放过去。", "", "| 问题 | 哪种数据 | 哪些检查不达标 | 订单接受以后 |", "|---|---|---|---|"]
+    out += [f"| {p['zh']} | {kind.get(p.get('kind'), '任何一路')} | {'、'.join(name[k] for k in p['checks']) or '一路视频都没有录'} | {cfg['accepted_as_zh'][p['accepted_as']]} |" for p in cfg["problems"]] + [""]
     return out
 
 

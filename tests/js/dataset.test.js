@@ -22,6 +22,52 @@ test("each rule rejects for its own reason", () => {
   assert.match(one(order({ modalities: ["imu"] }), { faulty: ["imu"] }).rows.get("E1").why[0].zh, /IMU（有，但不能用）/);
 });
 
+/* Real recordings used to be refused whatever the order accepted, because their reasons say which hand it is. */
+const K = require("./recording_kit.js"), C = js("recording/checks.js"), N = js("recording/annotation.js"), dead = (rec, ...ids) => { for (const id of ids.length ? ids : ["gripper:left", "gripper:right"]) { const g = K.stream(rec, id); g.c.deg = g.c.deg.map(() => 3); } };
+/** The sample recording with its clocks corrected, then damaged by f, as an episode of the dataset. */
+async function recorded(f) {
+  const rec = await K.sample(); for (const s of rec.streams) if (C.sure(s.found, 15)) s.offset_ms = Math.round(s.found.offset_ms); K.stream(rec, "video:ego").confirmed = "OP-1"; f(rec);
+  const e = M.fromRecording({ rec, result: C.run(rec, K.rules), ann: N.clean(rec.annotation, { duration: rec.duration }), rules: K.rules, meta: { origin: "Synthetic", operator_id: "OP", consent: true, commercial: true, deidentified: true } });
+  return JSON.parse(JSON.stringify({ ...e, episode_id: "E1", task_id: "HOM-003", labelled_pct: 100 }));                    // as it comes back from the browser
+}
+const ask = (e, tolerate, ...modalities) => { const r = S.runAll([order({ outcomes: [e.outcome], behaviors: [e.behavior], tolerate, ...(modalities.length ? { modalities } : {}) })], [e], []).get("O").rows.get("E1"); return [r.state, ...r.why.map((w) => w.zh)]; };
+
+test("sample data, sample orders and recordings use the same names for a problem", () => {
+  const names = K.rules.problems.map((p) => p.zh);
+  for (const x of [...rules.ledger.fail_reasons, rules.ledger.bad_device.reason, ...json("outputs/sample_ledger.json").reasons.filter(Boolean), ...rules.orders.flatMap((o) => o.tolerate)]) assert.ok(names.includes(x), x);
+});
+test("an order that accepts a problem takes the recording, whichever hand or camera has it", async () => {
+  const G = "夹爪开合不通过", J = "末端位姿跳变", said = "技术质量不合格：左手夹爪开合、右手夹爪开合不通过。订单没有接受：夹爪开合不通过", e = await recorded((rec) => dead(rec));
+  assert.deepStrictEqual(ask(e, []), ["out", said]); assert.deepStrictEqual(ask(e, ["画面太暗"]), ["out", said]); assert.deepStrictEqual(ask(e, [G]), ["in"]);
+  assert.deepStrictEqual(ask(await recorded((rec) => dead(rec, "gripper:right")), [G]), ["in"]);
+  // two problems need two ticks, and the reason names the one that is missing
+  const two = await recorded((rec) => { dead(rec); K.stream(rec, "ee_pose:left").c.x[200] += 0.5; }); assert.deepStrictEqual(ask(two, [G]), ["out", "技术质量不合格：左手末端位姿不通过。订单没有接受：末端位姿跳变"]); assert.deepStrictEqual(ask(two, [J, G]), ["in"]);
+  // no usable video at all
+  const blind = await recorded((rec) => { for (const s of rec.streams) if (s.kind === "video") s.look.broken = [[1, 5]]; }); assert.deepStrictEqual(ask(blind, []), ["out", "技术质量不合格：所有视频都不通过。订单没有接受：视频丢帧", "缺少必需模态：Ego 视频（有，但不能用：视频丢帧）"]); assert.deepStrictEqual(ask(blind, ["视频丢帧"]), ["in"]);
+});
+test("an accepted problem leaves the data usable, or counts as not recorded: the same for the sample and for recordings", async () => {
+  const late = (rec) => { K.stream(rec, "video:right_wrist").offset_ms += 60; }, dark = (rec) => { K.stream(rec, "video:left_wrist").look.luma = 40; }, jump = (rec) => { K.stream(rec, "ee_pose:left").c.x[200] += 0.5; }, holes = (rec) => { K.stream(rec, "video:left_wrist").look.broken = [[1, 5]]; };
+  for (const [f, name, need] of [[late, "时差超限", "wrist_video"], [dark, "画面太暗", "wrist_video"], [holes, "视频丢帧", "wrist_video"], [jump, "末端位姿跳变", "ee_pose"]]) { const e = await recorded(f), no = ask(e, [], need); assert.strictEqual(no[0], "out", name); assert.ok(no.at(-1).endsWith(`（有，但不能用：${name}）`), no.at(-1)); assert.deepStrictEqual(ask(e, [name], need), ["in"], name); }
+  const e = await recorded((rec) => dead(rec)); assert.deepStrictEqual(ask(e, ["夹爪开合不通过"], "gripper"), ["out", "缺少必需模态：夹爪状态（有，但不能用：夹爪开合不通过）"]);
+  // the sample ledger marks the gripper of the broken device the same way
+  const s = { outcome: "success", behavior: "standard_demo", technical: "fail", reasons: ["夹爪开合不通过"], faulty: ["gripper"] }; assert.deepStrictEqual(ask(episode(s), ["夹爪开合不通过"]), ["in"]); assert.deepStrictEqual(ask(episode(s), ["夹爪开合不通过"], "gripper"), ["out", "缺少必需模态：夹爪状态（有，但不能用）"]);
+});
+test("accepting a problem never covers what nobody has checked, or a hand that was not recorded", async () => {
+  const all = K.rules.problems.map((p) => p.zh), pose = "ee_pose:left", open = (rec) => { dead(rec); K.stream(rec, pose).no_rotation = true; };
+  assert.deepStrictEqual(ask(await recorded(open), all), ["open", "质检待复核：左手末端位姿还有没核对的项目"], "without the grippers it would wait for a person too");
+  assert.deepStrictEqual(ask(await recorded((rec) => { K.stream(rec, "video:left_wrist").look = null; }), all, "wrist_video"), ["out", "缺少必需模态：腕部视频（有，但不能用：画面亮度没有核对、画面卡住没有核对）"]);
+  assert.deepStrictEqual(ask(await recorded((rec) => { delete rec.calibration.cameras.left_wrist; }), [...all, "相机标定要复核"], "wrist_video"), ["out", "缺少必需模态：腕部视频（有，但不能用：相机标定要复核）"], "only what the rules name can be accepted");
+  assert.deepStrictEqual(ask(await recorded((rec) => { rec.streams = rec.streams.filter((s) => s.id !== pose); rec.reference = K.stream(rec, "ee_pose:right"); }), all, "ee_pose"), ["out", "缺少必需模态：末端位姿（有，但不能用：只录了一只手）"]);
+  // stored before problems had names: refused as before, until the recording is added again
+  const old = await recorded((rec) => dead(rec)); for (const s of old.streams) delete s.faults; delete old.problems; assert.deepStrictEqual(ask(old, all), ["out", "技术质量不合格：左手夹爪开合、右手夹爪开合不通过"]);
+});
+test("exports name the problems, a frozen version notices another problem behind the same words", async () => {
+  const e = await recorded((rec) => dead(rec)), t = X.tables({ project: { project_id: "P" }, orders: [], tasks, episodes: [e, episode({ episode_id: "E2", technical: "fail", reasons: ["画面太暗"] })], datasets: [], deliveries: [] });
+  assert.ok(t.quality_reports[0].problems.includes("夹爪开合不通过")); assert.deepStrictEqual(t.quality_reports[1].problems, ["画面太暗"]);
+  const print = (x, tolerate) => D.freeze(order({ tolerate }), [x], [], 0), ds = print(e, ["夹爪开合不通过"]), seen = (x) => D.verify(ds, new Map([["E1", x]])).altered, { problems, ...old } = e; assert.deepStrictEqual(seen(e), []); assert.deepStrictEqual(seen({ ...e, problems: ["时差超限"] }), ["E1"]);
+  assert.strictEqual(print(e, []).checksum, print(old, []).checksum, "nothing accepted: a version frozen before problems had names stays as it was when the recording is added again"); assert.strictEqual(print(episode({}), ["画面太暗"]).checksum, print(episode({ problems: [] }), ["画面太暗"]).checksum);
+});
+
 test("hours are counted once at every step and the losses add up", () => {
   for (const r of all.values()) {
     const { raw, processed, qualified, selected } = r.hours; assert.ok(raw >= processed && processed >= qualified - 1e-6 && qualified >= selected - 1e-6 && selected > 0);

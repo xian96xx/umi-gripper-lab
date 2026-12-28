@@ -13,18 +13,18 @@
     a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16).padStart(14, "0");
   }
-  /** Confirmations by a person count only when there are any, so versions frozen before they existed keep their fingerprints. */
-  const print = (e) => hash(JSON.stringify([...FIELDS.map((k) => e[k]), ...((e.confirmed || []).length ? [e.confirmed] : [])]));
+  /** Confirmations by a person count only when there are any, so versions frozen before they existed keep their fingerprints. For the same reason the names of problems count only for an order that accepts some: any other order looks at nothing beyond the fields. */
+  const print = (e, order) => hash(JSON.stringify([...FIELDS.map((k) => e[k]), ...[e.confirmed, (order.tolerate || []).length ? e.problems : []].filter((x) => x && x.length)]));
 
   /** A version keeps its rules and a fingerprint of every episode, so a later change to the ledger can be seen. */
   function freeze(order, episodes, earlier, now) {
-    const version = Math.max(0, ...earlier.filter((d) => d.order_id === order.order_id).map((d) => d.version)) + 1, rows = episodes.map((e) => [e.episode_id, e.processed_s, print(e)]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const version = Math.max(0, ...earlier.filter((d) => d.order_id === order.order_id).map((d) => d.version)) + 1, rows = episodes.map((e) => [e.episode_id, e.processed_s, print(e, order)]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     return { dataset_id: `DS-${order.order_id}-v${version}`, order_id: order.order_id, version, created_at: new Date(now).toISOString(), origins: [...new Set(episodes.map((e) => e.origin))].sort(), rules: JSON.parse(JSON.stringify(order)), hours: rows.reduce((s, r) => s + r[1], 0) / 3600, checksum: hash(JSON.stringify(rows)), rows };
   }
   /** Compares a version with the ledger of today. */
   function verify(dataset, byId) {
     const gone = [], altered = [];
-    for (const [id, , f] of dataset.rows) { const e = byId.get(id); if (!e) gone.push(id); else if (print(e) !== f) altered.push(id); }
+    for (const [id, , f] of dataset.rows) { const e = byId.get(id); if (!e) gone.push(id); else if (print(e, dataset.rules) !== f) altered.push(id); }
     return { intact: hash(JSON.stringify(dataset.rows)) === dataset.checksum, gone, altered };
   }
   function difference(a, b) { const x = new Set(a.rows.map((r) => r[0])), y = new Set(b.rows.map((r) => r[0])); return { added: [...y].filter((i) => !x.has(i)), removed: [...x].filter((i) => !y.has(i)) }; }
