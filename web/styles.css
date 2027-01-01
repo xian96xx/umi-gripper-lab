@@ -187,8 +187,13 @@ table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
   .live-grid, .qc-grid, .assets-grid, .phys-grid { grid-template-columns: minmax(0, 1fr); }
   .list { max-height: 230px; }
 }
+@media (max-width: 960px) {
+  .topbar { overflow-x: auto; scrollbar-width: none; }
+  .brand { order: -2; }
+  #demoBtn { order: -1; flex: none; }
+}
 @media (max-width: 640px) {
-  .topbar { gap: 8px; padding: 0 8px; overflow-x: auto; }
+  .topbar { gap: 8px; padding: 0 8px; }
   .tour { flex-wrap: wrap; }
   .tour > div { flex: 1 0 calc(100% - 60px); padding: 0; }
   .views a { padding: 0 8px; }

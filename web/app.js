@@ -36,6 +36,8 @@
     if (active && active !== name && views[active].leave) views[active].leave();
     for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== `view-${name}`;
     for (const a of document.querySelectorAll(".views a")) if (a.dataset.view === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    const link = document.querySelector('.views a[aria-current="page"]'), bar = link.closest(".topbar"), r = link.getBoundingClientRect();
+    if (r.left < 0 || r.right > bar.clientWidth) bar.scrollLeft += r.left - 12;                // a narrow window: the name of the open page stays in view
     if (!views[name]) views[name] = make[name]();
     if (active !== name) window.scrollTo(0, 0);
     active = name;
