@@ -15,7 +15,7 @@ from umi_gripper_lab.pilot_batch import OUT_FILES
 WEB = ROOT / "web"
 HTML = (WEB / "index.html").read_text(encoding="utf-8")
 APP = (WEB / "app.js").read_text(encoding="utf-8")
-TAGS = re.findall(r'<script (?:type="later" data-turn="(\d)" data-)?src="([^"]+)"', HTML)   # (turn, file): no turn for what the front page needs
+TAGS = re.findall(r'<script (?:type="later" data-turn="(\d)" data-)?src="([^"?]+)\?v=[\d.]+"', HTML)   # (turn, file): no turn for what the front page needs
 SCRIPTS = [s for _, s in TAGS]
 LAZY = dict(re.findall(r'(UMI_\w+): "(\w+\.js)"', APP))                             # data that is loaded when the one page that reads it opens
 
@@ -90,6 +90,14 @@ def test_the_front_page_does_not_wait_for_the_others():
     assert not [s for s in SCRIPTS if s.startswith("sample_recording")]
 
 
+def test_every_address_carries_the_version():
+    """A browser may keep a file for ten minutes. Without the version, somebody who reloads after a release gets the new page with old scripts."""
+    given = re.findall(r'(?:src|href)="[\w./-]+\.(?:js|css)([^"]*)"', HTML)
+    version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    released = re.search(r"^## (\d[\d.]+)：", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)
+    assert len(given) == len(SCRIPTS) + 1 and set(given) == {f"?v={version}"} and version == released
+
+
 def test_no_two_scripts_claim_the_same_global():
     """Classic scripts share EDL.*; a second module of the same name silently replaces the first."""
     owner: dict[str, str] = {}
@@ -115,7 +123,7 @@ def test_recording_rules_on_the_page_match_their_source():
 
 
 def test_page_needs_no_network_and_carries_no_video():
-    refs = re.findall(r'(?:src|href)="([^"#]+)"', HTML)
+    refs = [r.split("?")[0] for r in re.findall(r'(?:src|href)="([^"#]+)"', HTML)]
     assert not [r for r in refs if "//" in r]
     assert all((WEB / r).is_file() for r in refs)
     assert not list(WEB.rglob("*.mp4"))

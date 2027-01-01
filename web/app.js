@@ -49,7 +49,7 @@
   }
   // "load" and "error" of a script do not bubble, but they can be caught on the way down
   document.addEventListener("load", () => { const now = waiting; waiting = []; for (const w of now) when(...w); }, true);
-  document.addEventListener("error", (e) => { if (e.target.tagName === "SCRIPT" && document.body.contains(e.target)) failed(e.target.getAttribute("src")); }, true);
+  document.addEventListener("error", (e) => { if (e.target.tagName === "SCRIPT" && document.body.contains(e.target)) failed(e.target.getAttribute("src").split("?")[0]); }, true);
 
   let active = null, args = [];
   function show(name, ...rest) {
@@ -85,7 +85,7 @@
     }
     // Everything is there and the line is free: get what the other pages and the demo will ask for, so that they open at once.
     if (!/^http/.test(location.protocol) || active === "viewer" || (navigator.connection && navigator.connection.saveData)) return;
-    for (const href of AHEAD) document.head.appendChild(Object.assign(document.createElement("link"), { rel: "prefetch", as: "script", href }));
+    for (const href of AHEAD) document.head.appendChild(Object.assign(document.createElement("link"), { rel: "prefetch", as: "script", href: EDL.address(href) }));
   })();
 
   let before = performance.now();
