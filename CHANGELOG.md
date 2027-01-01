@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（在 `polish/ready-to-show`，还没有合并）
+## 未发布（已并入 `feat/v3.0-data-assets`，还没有合并到 `master`）
 
 把现有功能打磨到能给人看：爪子不再穿过物体，加了三分钟演示，README 配了截图。爪子的规则和限制见 [仿真实验](docs/modules/simulation-lab.md#爪子碰到东西怎么算)。
 
