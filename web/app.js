@@ -42,13 +42,14 @@
   const DATA = { UMI_PHYSICS: "physics_data.js", UMI_HUMAN: "human_data.js" };           // big, and read by one page each: loaded when that page opens
   const there = (names) => names.every((n) => (n.startsWith("UMI_") ? window : EDL)[n]), failed = (file) => fatal(`${file} 没有下载成功，有的页面可能打不开。请刷新页面再试一次。`);
   let waiting = [];
-  function when(names, then) {
+  /** look: only see whether it is there by now. Data is asked for when a page is opened, not each time another file arrives: one that fails would be asked for again and again. */
+  function when(names, then, look) {
     if (there(names)) return then();
     waiting.push([names, then]);
-    for (const n of names) if (DATA[n] && !window[n]) EDL.load(DATA[n]).catch(() => failed(DATA[n]));
+    if (!look) for (const n of names) if (DATA[n] && !window[n]) EDL.load(DATA[n]).catch(() => failed(DATA[n]));
   }
   // "load" and "error" of a script do not bubble, but they can be caught on the way down
-  document.addEventListener("load", () => { const now = waiting; waiting = []; for (const w of now) when(...w); }, true);
+  document.addEventListener("load", () => { const now = waiting; waiting = []; for (const w of now) when(...w, true); }, true);
   document.addEventListener("error", (e) => { if (e.target.tagName === "SCRIPT" && document.body.contains(e.target)) failed(e.target.getAttribute("src").split("?")[0]); }, true);
 
   let active = null, args = [];
@@ -79,13 +80,16 @@
   const SAMPLE = "sample_recording.js", AHEAD = [SAMPLE, ...["ego", "exo", "left_wrist", "right_wrist"].map((x) => `sample_recording_${x}.js`), ...Object.values(DATA)];
   (async () => {
     // What the open page is waiting for goes first. The design page uses nothing of turns 2 and 3.
-    for (const n of /^#designer/.test(location.hash) ? [4, 2, 3] : [2, 3, 4]) {
-      await turn(n);
-      if (n === 2 && active === "viewer") await EDL.load(SAMPLE).catch(() => { /* the page says it */ });
+    const first = location.hash.slice(1).split("/")[0];
+    for (const n of first === "designer" ? [4, 2, 3] : [2, 3, 4]) {
+      const scripts = turn(n);
+      if (n === 2 && first === "viewer") EDL.load(SAMPLE).catch(() => { /* the page says it */ });
+      await scripts;
     }
-    // Everything is there and the line is free: get what the other pages and the demo will ask for, so that they open at once.
+    // Everything is there and the line is free: get what the demo and the other pages will ask for, so that they open at once.
+    // One file after the other. With all of them on their way, a click was answered only when they had arrived.
     if (!/^http/.test(location.protocol) || active === "viewer" || (navigator.connection && navigator.connection.saveData)) return;
-    for (const href of AHEAD) document.head.appendChild(Object.assign(document.createElement("link"), { rel: "prefetch", as: "script", href: EDL.address(href) }));
+    for (const href of ["?demo", ...AHEAD.map(EDL.address)]) await new Promise((next) => document.head.appendChild(Object.assign(document.createElement("link"), { rel: "prefetch", href, onload: next, onerror: next })));
   })();
 
   let before = performance.now();

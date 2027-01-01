@@ -103,13 +103,13 @@
       }
       S.busy = ""; refresh();
     }
-    /** The sample comes in pieces: first the data and the table of frames of every video, which is enough to show the recording, then the pictures, one video after the other. */
+    /** The sample comes in pieces: first the data and the table of frames of every video, which is enough to show the recording, then the pictures.
+     *  All four are asked for at once: the server sends them in this order, and asking for one after the other left the line idle in between. */
     async function sample() {
       S.busy = "正在打开示例录制…"; $("rvStatus").textContent = S.busy;
       await EDL.load("sample_recording.js").catch(() => { throw new Error("示例录制没有下载成功，刷新页面再试一次"); });
       const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      let line = Promise.resolve();
-      const rest = (f) => (line = line.catch(() => {}).then(() => EDL.load(f.rest)).then(() => bytes(window.UMI_SAMPLE_PICTURES[f.name])));
+      const rest = (f) => EDL.load(f.rest).then(() => bytes(window.UMI_SAMPLE_PICTURES[f.name]));
       return load(window.UMI_SAMPLE_RECORDING.files.map((f) => (f.rest ? new EDL.ArrivingFile({ ...f, head: bytes(f.base64), rest: rest(f) }) : new File([f.text], f.name, { type: f.type }))), "sample");
     }
 
