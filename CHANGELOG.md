@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（在 `fix/order-accepted-problems` 分支，还没有合并）
+## 未发布（已并入 `feat/v3.0-data-assets`，还没有合并到 `master`）
 
 数据集页：订单里“客户可以接受的问题”对真实录制也起作用。规则见 [数据集](docs/modules/dataset-builder.md#怎么算)。
 
