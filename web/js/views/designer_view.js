@@ -15,8 +15,8 @@
     const held = () => { const u = plans.active(cams()).filter((c) => c.mount.startsWith("umi")); return ["l", "r"].filter((s) => u.some((c) => c.mount === `umi_${s}`)).join(""); };
 
     /* ---------------- loading and saving ---------------- */
-    const stored = (id) => { try { return PR.parse(localStorage.getItem(`${STORE}:${id}`) || "null", config); } catch (_) { return null; } };
-    function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(`${STORE}:${P.scene}`, JSON.stringify(P)); } catch (_) { say("浏览器不允许保存，关掉页面后改动会丢失"); } }, 300); }
+    const stored = (id) => { try { return PR.parse(EDL.storage.getItem(`${STORE}:${id}`) || "null", config); } catch (_) { return null; } };
+    function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { EDL.storage.setItem(`${STORE}:${P.scene}`, JSON.stringify(P)); } catch (_) { say("浏览器不允许保存，关掉页面后改动会丢失"); } }, 300); }
     function load(project, keep) {
       P = project; if (!keep) { past.clear(); sel = null; S.t = 0; }
       S.W = {}; S.job = null; S.draw = false;

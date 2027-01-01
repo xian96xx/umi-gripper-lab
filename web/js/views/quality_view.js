@@ -5,7 +5,7 @@
   const TONE = { technical: { pass: "ok", review: "warn", fail: "bad" }, outcome: { success: "ok", recovered_success: "ok", partial: "warn", failure: "bad", unknown: "" }, delivery: { eligible: "ok", review: "warn", rejected: "" } };
 
   EDL.createQualityView = function ({ root, batches, gates, orders, productMetrics, navigate }) {
-    const store = EDL.store.create(window.localStorage);
+    const store = EDL.store.create(EDL.storage);
     let batch = batches[0], order = orders.orders.find((o) => o.order_id === orders.default_order_id), current = null, stage = null, filter = "all", openId = null;
     root.innerHTML = `
       <div class="toolbar">

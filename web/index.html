@@ -22,8 +22,15 @@
       <a href="#assets" data-view="assets">3D 资产</a>
     </nav>
     <span class="spacer"></span>
+    <a id="demoBtn" class="btn" href="?demo#viewer" title="用示例录制走一遍：查问题、对时、人工确认、进订单。演示里做的事不会保存">三分钟演示</a>
     <button id="themeBtn" class="btn" type="button">深色</button>
   </header>
+  <section id="tour" class="tour" aria-label="三分钟演示" hidden>
+    <span class="mono" id="tourAt"></span>
+    <div role="status"><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+    <button id="tourBack" class="btn" type="button">上一步</button><button id="tourNext" class="btn primary" type="button">下一步</button><a class="btn" href="index.html" title="演示里做的事不会保存">结束演示</a>
+  </section>
+  <div id="tourEnd" class="tour-end" hidden></div>
   <div id="fatal" class="fatal" hidden></div>
 
   <main>
@@ -321,7 +328,7 @@
           <select id="rvSpeed" aria-label="播放速度"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
           <span class="mono" id="rvClock"></span><b id="rvPhase"></b><span class="spacer"></span>
           <label class="check" title="按相机位姿和标定，把记录到的手的位置画到每路画面上。对不上就说明时间或标定有问题"><input type="checkbox" id="rvOverlay" checked /> 画面上叠加轨迹</label>
-          <label class="field">曲线 <select id="rvCurveA" aria-label="第一条曲线"></select></label><select id="rvCurveB" aria-label="第二条曲线"></select>
+          <label class="field"><span class="word">曲线</span> <select id="rvCurveA" aria-label="第一条曲线"></select></label><select id="rvCurveB" aria-label="第二条曲线"></select>
           <button class="btn" id="rvAll" type="button" title="滚轮缩放，Shift 加滚轮平移">显示全长</button>
         </div>
         <canvas id="rvTracks" aria-label="时间轴。点击跳转，拖动阶段两端调整时间，滚轮缩放"></canvas><div id="rvTip" class="cad-tip" hidden></div>
@@ -369,6 +376,7 @@
   <script src="js/core/format.js"></script>
   <script src="js/camera/clock_model.js"></script>
   <script src="js/quality/motion.js"></script>
+  <script src="js/core/storage.js"></script>
   <script src="js/quality/gates.js"></script>
   <script src="js/quality/verdict.js"></script>
   <script src="js/quality/workorder.js"></script>
@@ -443,6 +451,7 @@
   <script src="js/views/tasks_view.js"></script>
   <script src="js/views/dataset_panels.js"></script>
   <script src="js/views/dataset_view.js"></script>
+  <script src="js/views/tour.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

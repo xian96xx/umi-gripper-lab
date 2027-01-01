@@ -17,9 +17,8 @@
   const navigate = (hash) => { location.hash = hash; };
   const quality = EDL.createQualityView({ root: $("view-quality"), batches: lab.batches, gates: lab.gates, orders: lab.orders, productMetrics: lab.product_metrics, navigate });
   const views = (EDL.views = { quality }), make = {};
-  const store = (() => { try { return window.localStorage; } catch (_) { return { getItem: () => null, setItem() { throw new Error("storage blocked"); } }; } })();
   const { sample, task_rules: taskRules, dataset_rules: datasetRules, recording_checks: recordingRules } = window.UMI_LIBRARY, sampleTasks = EDL.taskTable.fromCsv(sample.tasks_csv, taskRules).tasks;
-  const library = (EDL.library = EDL.createLibrary({ sample: { tasks: sampleTasks, ledger: sample.ledger, rules: datasetRules }, storage: store })), desk = EDL.createDesk({ library, taskRules, datasetRules });
+  const library = (EDL.library = EDL.createLibrary({ sample: { tasks: sampleTasks, ledger: sample.ledger, rules: datasetRules }, storage: EDL.storage })), desk = EDL.createDesk({ library, taskRules, datasetRules });
   make.tasks = () => EDL.createTasksView({ library, desk, cfg: taskRules, navigate });
   make.dataset = () => EDL.createDatasetView({ library, desk, cfg: { ...datasetRules, problems: recordingRules.problems }, navigate });
   try {
@@ -45,6 +44,8 @@
   const route = () => { const [name, ...args] = location.hash.slice(1).split("/").map(decodeURIComponent); show(["tasks", "live", "designer", "physics", "viewer", "quality", "dataset", "assets"].includes(name) ? name : "live", ...args); };
   window.addEventListener("hashchange", route);
   route();
+  if (EDL.demo && !make.viewer) location.replace("index.html#quality");                   // no 3D, no demo; and work done here has to be kept
+  else if (EDL.demo) EDL.tour.start({ show, views, library, hours: (id) => desk.results().get(id).hours.selected / 3600 });
   let before = performance.now();
   requestAnimationFrame(function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0, (now - before) / 1000)); before = now; views[active].tick(dt); });
 })();

@@ -26,10 +26,10 @@
     const scene = EDL.createRecordingScene({ gl, a3d, canvas: $("rv3d") }), wall = new EDL.VideoWall($("rvWall"), { onSelect: select });
     let job = 0, sayTimer = 0;
     const say = (text, tone) => { const b = $("rvSay"); b.textContent = text; b.className = `cad-say ${tone || ""}`; b.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { b.hidden = true; }, tone === "warn" ? 7000 : 3200); };
-    const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) { return {}; } };
+    const saved = () => { try { return JSON.parse(EDL.storage.getItem(KEY) || "{}"); } catch (_) { return {}; } };
 
     /** Who confirmed last; offered again next time. */
-    const reviewer = (name) => { try { if (name) localStorage.setItem(WHO, name); return localStorage.getItem(WHO) || ""; } catch (_) { return name || ""; } };
+    const reviewer = (name) => { try { if (name) EDL.storage.setItem(WHO, name); return EDL.storage.getItem(WHO) || ""; } catch (_) { return name || ""; } };
 
     /* ---- state that can be undone: labels, offsets, confirmations, clocks, meta ---- */
     const snapshot = () => ({ ann: S.ann, meta: { ...S.meta }, clocks: R.clocks(S.rec) });
@@ -40,7 +40,7 @@
       const all = saved();
       all[S.rec.id] = { at: Date.now(), ...snapshot() };
       for (const k of Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(20)) delete all[k];
-      try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (_) { say("浏览器存不下了，关闭页面前请先导出标注", "warn"); }
+      try { EDL.storage.setItem(KEY, JSON.stringify(all)); } catch (_) { say("浏览器存不下了，关闭页面前请先导出标注", "warn"); }
     }
     function edit(change, resync) {
       S.undo.push(snapshot()); if (S.undo.length > 100) S.undo.shift(); S.redo = [];
