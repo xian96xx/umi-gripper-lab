@@ -80,6 +80,15 @@
       const overlap = Math.min(o.pos[2] + o.height, h.tcp[2] + PAD_HIGH) - Math.max(o.pos[2], h.tcp[2] + PAD_LOW);
       return dy <= PAD_DEPTH + 0.3 * o.width / 1000 && dx <= Math.max(gapMm(h.prevOpen), o.width) / 2000 && overlap >= RULES.min_overlap_m;
     }
+    /** Where the pads leave an object that stands between them: untouched, pushed along, or null if a wall is in the way. */
+    _pushedTo(o, h) {
+      const slack = Math.max(0, (gapMm(h.openDeg) - o.width) / 2000), dx = o.pos[0] - h.tcp[0];
+      if (Math.abs(dx) <= slack) return o.pos[0];
+      const nx = h.tcp[0] + Math.sign(dx) * slack;
+      return this.supportAt(o, nx, o.pos[1]) <= o.pos[2] + RULES.max_step_up_m ? nx : null;
+    }
+    /** True if the object stands between the pads and gives way to them. */
+    yields(o, h) { return this._between(o, h) && this._pushedTo(o, h) != null; }
 
     /** hands: { L: {tcp:[x,y,z], openDeg}, R: {...} }. Returns the jaw angles after stalling on objects. */
     step(dt, hands) {
@@ -123,12 +132,8 @@
       for (const id of Object.keys(hands)) {
         const h = hands[id], cmd = gapMm(h.openDeg);
         if (!this._between(o, h)) continue;
-        const slack = Math.max(0, (cmd - o.width) / 2000), dx = o.pos[0] - h.tcp[0];
-        if (Math.abs(dx) > slack) {   // the first pad to arrive pushes the object to the middle, unless a wall is in the way
-          const nx = h.tcp[0] + Math.sign(dx) * slack;
-          if (this.supportAt(o, nx, o.pos[1]) <= o.pos[2] + RULES.max_step_up_m) o.pos[0] = nx;
-          o.touching = true;
-        }
+        const x = this._pushedTo(o, h);
+        if (x !== o.pos[0]) { o.touching = true; if (x != null) o.pos[0] = x; }   // the first pad to arrive pushes the object to the middle
         if (cmd <= o.width + RULES.contact_mm) {
           o.heldBy = id; o.touching = true; o.vz = 0;
           o.rel = [o.pos[0] - h.tcp[0], o.pos[1] - h.tcp[1], o.pos[2] - h.tcp[2]];

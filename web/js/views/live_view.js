@@ -7,7 +7,7 @@
     const syncLimit = EDL.gates.find(gates, "sync").limit, jerkLimit = EDL.gates.find(gates, "smoothness").limit;
     const chart = new EDL.Timeseries($("liveChart"), (t) => { if (live.mode === "demo") { live.setPlaying(false); live.seek(t); } });
     const tl = new Timeline($("liveTimeline"), { onPlay: (p) => live.setPlaying(p), onSeek: (t) => { live.setPlaying(false); live.seek(t); }, onSpeed: (s) => live.setSpeed(s) });
-    let track = null, frozen = false;
+    let track = null, frozen = false, crash = null;
 
     function chartData() {
       if (!track) return;
@@ -30,9 +30,9 @@
 
     const live = EDL.createLiveScene({ gl, a3d, factory, canvas: $("liveCanvas"), grid: $("gridCanvas"), syncLimitMs: syncLimit,
       onScene: (d) => { $("sceneDesc").textContent = d.desc_zh; },
-      onTrack: (tr) => {
-        track = tr;
-        const marks = tr.tasks.flatMap((k) => k.events.map((e) => ({ t: e.t, label: `${k.def.label_zh}：${eventName(e)}`, bad: isFault(e) })));
+      onTrack: (tr, hits) => {
+        track = tr; crash = hits[0] || null;
+        const marks = tr.tasks.flatMap((k) => k.events.map((e) => ({ t: e.t, label: `${k.def.label_zh}：${eventName(e)}`, bad: isFault(e) }))).concat(hits.map((h) => ({ t: h.t, label: h.text, bad: true })));
         tl.load(tr.duration, marks);
         chartData();
       },
@@ -105,6 +105,9 @@
       const late = s.spreadMs > syncLimit, f = faults(), over = s.mode === "demo" && s.t >= s.duration - 0.02;
       $("clockPill").innerHTML = pill(`最大时差 ${s.spreadMs.toFixed(1)} ms${late ? `，超过 ${syncLimit} ms` : ""}`, late ? "bad" : "ok");
       $("handDist").textContent = `两手相距 ${s.distMm.toFixed(0)} mm`;
+      const say = s.mode === "manual" ? (s.stops.length ? `${s.stops.join("，")}，停住了` : "") : crash ? `按现在的摆放，${crash.t.toFixed(1)} 秒时${crash.text}。自动演示不会停下来。` : "";
+      if ($("liveSay").textContent !== say) $("liveSay").textContent = say;
+      $("liveSay").hidden = !say;
       $("taskStates").innerHTML = s.tasks.map((k) => {
         const lastFault = k.events.filter(isFault).pop();
         const state = k.fixed ? (k.done ? pill("在位", "ok") : pill("不在位", "warn")) : k.done ? pill(k.events.some((e) => e.event === "recovery") ? "恢复后完成" : "完成", "ok") : over ? pill(lastFault ? `没完成，${eventName(lastFault)}` : k.phase === "approach" ? "没完成，没碰到物体" : "没完成", "bad")

@@ -3,18 +3,17 @@
 (function () {
   "use strict";
   const THREE = window.THREE, EDL = window.EDL;
-  const { KinematicWorld, HandFollower } = EDL.kinematics, TaskFSM = EDL.TaskFSM;
+  const { KinematicWorld } = EDL.kinematics, { ManualHands, LIMITS } = EDL.manualHands, TaskFSM = EDL.TaskFSM;
   const VIEWS = {
     third: { theta: 2.52, phi: 1.06, radius: 1.48, target: [0.02, 0.17, 0.02] },
     side: { theta: 1.5, phi: 1.12, radius: 1.18, target: [0, 0.12, 0.04] },
     top: { theta: 0, phi: 0.12, radius: 1.12, target: [0, 0.03, -0.04] },
   };
-  const LIMITS = { x: [-0.36, 0.36], y: [-0.2, 0.24], z: [0.025, 0.28], open: [0, 110] };
   const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
-  const JAW_DPS = 240, HISTORY_S = 8, OVERLAY = 1, END_HOLD_S = 1.2;   // hold the last frame so the result can be read
+  const HISTORY_S = 8, OVERLAY = 1, END_HOLD_S = 1.2;   // hold the last frame so the result can be read
 
   EDL.createLiveScene = function ({ gl, a3d, factory, canvas, grid, syncLimitMs, onScene, onProps, onManual, onTrack }) {
-    const scene = new THREE.Scene(), mj = new THREE.Group();
+    const scene = new THREE.Scene(), mj = new THREE.Group(), solids = EDL.collisions.of(a3d);
     mj.rotation.x = -Math.PI / 2;                                   // simulation is Z up, three.js is Y up
     scene.add(mj);
     gl.lights(scene);
@@ -56,21 +55,24 @@
       props.push(p);
       return p;
     }
+    /** "右爪碰到打包盒", or "右爪拿着的水瓶碰到打包盒". */
+    function hitText(hand, id) {
+      const who = { L: "左爪", R: "右爪" }, name = (x) => who[x] || (props.find((p) => p.id === x) || { name: "物体" }).name, carried = id[0] === "+" && world && world.objects.find((o) => o.heldBy === hand);
+      return `${who[hand]}${carried ? `拿着的${name(carried.id)}` : ""}碰到${name(id.replace("+", ""))}`;
+    }
     const emitProps = () => onProps && onProps(props.find((p) => p.id === selected) || null);
     function rebuild() {
       track = EDL.previewTrack.build({ specs: a3d.kinematic_specs, props, tasks: def.tasks, demo: def.demo, variant });
       t = Math.min(t, track.duration);
-      if (onTrack) onTrack(track);
+      if (onTrack) onTrack(track, solids.scan(track, props, a3d.kinematic_specs).map((h) => ({ t: h.t, text: hitText(h.hand, h.id) })));
     }
     function resetManual() {
       world = new KinematicWorld(a3d.kinematic_specs);
       world.load(props, def.tasks);
-      const start = (w) => ({ target: w.pos.slice(), open: w.open, jaw: w.open, follower: new HandFollower(w.pos) });
-      manual = { L: start(def.demo.left_wps[0]), R: start(def.demo.right_wps[0]) };
+      manual = new ManualHands(world, solids, { L: def.demo.left_wps[0], R: def.demo.right_wps[0] });
       history = { t: [], L: [], R: [], jL: [], jR: [], trackers: { L: new EDL.motion.Tracker(), R: new EDL.motion.Tracker() } };
-      if (onManual) onManual(active, handState(active));
+      if (onManual) onManual(active, manual.state(active));
     }
-    const handState = (h) => ({ x: manual[h].target[0], y: manual[h].target[1], z: manual[h].target[2], open: manual[h].open });
     function changed() { if (mode === "demo") rebuild(); else for (const p of props) syncWorld(p); emitProps(); }
     function syncWorld(p) {
       let o = world.get(p.id);
@@ -87,17 +89,11 @@
       return { k: i, L: { tcp: v3(track.L.tcp), jaw: v1(track.L.jaw) }, R: { tcp: v3(track.R.tcp), jaw: v1(track.R.jaw) }, objs: new Map(track.objects.map((o) => [o.id, v3(o.pos)])) };
     }
     function manualPose(dt) {
-      const hands = {};
-      for (const id of ["L", "R"]) {
-        const h = manual[id], step = JAW_DPS * dt;
-        h.jaw += Math.min(step, Math.max(-step, h.open - h.jaw));
-        hands[id] = { tcp: h.follower.step(h.target, dt).slice(), openDeg: h.jaw };
-      }
-      const out = world.step(dt, hands);
-      history.t.push(world.t); history.L.push(out.L); history.R.push(out.R);
-      history.jL.push(history.trackers.L.push(world.t, hands.L.tcp) ?? NaN); history.jR.push(history.trackers.R.push(world.t, hands.R.tcp) ?? NaN);
+      const now = manual.step(dt);
+      history.t.push(world.t);
+      for (const id of ["L", "R"]) { history[id].push(now[id].jaw); history[`j${id}`].push(history.trackers[id].push(world.t, now[id].tcp) ?? NaN); }
       while (history.t.length > 2 && world.t - history.t[0] > HISTORY_S) for (const k of ["t", "L", "R", "jL", "jR"]) history[k].shift();
-      return { k: 0, L: { tcp: hands.L.tcp, jaw: out.L }, R: { tcp: hands.R.tcp, jaw: out.R }, objs: new Map(world.objects.map((o) => [o.id, o.pos])) };
+      return { k: 0, ...now, objs: new Map(world.objects.map((o) => [o.id, o.pos])) };
     }
     function taskStates(k) {
       if (mode === "demo") return track.tasks.map((s) => ({ def: s.def, fixed: s.fixed, phase: TaskFSM.PHASES[s.phase[k]], done: !!s.done[k], distMm: s.dist[k], events: s.events.filter((e) => e.t <= t + 1e-6) }));
@@ -108,7 +104,7 @@
       if (mode === "demo" && playing) { t += dt * speed; if (t > track.duration + END_HOLD_S) t = 0; }
       if (mode === "manual") moveByKeys(dt);
       const pose = mode === "demo" ? demoPose() : manualPose(Math.min(dt, 0.05));
-      for (const id of ["L", "R"]) { rigs[id].setPose(pose[id].tcp); rigs[id].setOpenDeg(pose[id].jaw); rigs[id].frustumGroup.visible = showFrustums; }
+      for (const id of ["L", "R"]) { rigs[id].setPose(pose[id].tcp); rigs[id].setOpenDeg(solids.fingerDeg(pose[id].jaw)); rigs[id].frustumGroup.visible = showFrustums; }
       for (const p of props) { const q = pose.objs.get(p.id); if (q) p.mesh.position.set(q[0], q[1], q[2]); }
       avatar.group.visible = showPerson;
       const wrist = (p, s) => new THREE.Vector3(p[0] + s * 0.015, p[1] - 0.045, p[2] + 0.085);
@@ -124,7 +120,8 @@
       for (const c of clocks) c.offMs = c.errorMs - ref;
       const frozen = mode === "demo" ? track.R.jaw[0] : faults.frozenAt;
       last = { mode, t: now, duration: mode === "demo" ? track.duration : null, L: { ...pose.L, reading: pose.L.jaw }, R: { ...pose.R, reading: faults.encFrozen ? frozen : pose.R.jaw },
-        distMm: 1000 * Math.hypot(...[0, 1, 2].map((k) => pose.L.tcp[k] - pose.R.tcp[k])), tipMm, tasks, clocks, spreadMs: EDL.clock.spreadMs(clocks) };
+        distMm: 1000 * Math.hypot(...[0, 1, 2].map((k) => pose.L.tcp[k] - pose.R.tcp[k])), tipMm, tasks, clocks, spreadMs: EDL.clock.spreadMs(clocks),
+        stops: mode === "manual" ? manual.stops.map((s) => hitText(s.hand, s.id)) : [] };
       render();
       return last;
     }
@@ -191,9 +188,8 @@
     window.addEventListener("blur", () => keys.clear());
     function moveByKeys(dt) {
       if (!keys.size) return;
-      const h = manual[active], b = [LIMITS.x, LIMITS.y, LIMITS.z];
-      for (const k of keys) { const [ax, s] = MOVES[k]; h.target[ax] = clamp(h.target[ax] + s * 0.24 * dt, b[ax]); }
-      if (onManual) onManual(active, handState(active));
+      for (const k of keys) manual.nudge(active, ...MOVES[k], dt);
+      if (onManual) onManual(active, manual.state(active));
     }
 
     // ---- interface -----------------------------------------------------------------------
@@ -224,13 +220,8 @@
       setPerson(v) { showPerson = v; },
       setFrustums(v) { showFrustums = v; },
       setFaults(f) { if (f.encFrozen && !faults.encFrozen && last) faults.frozenAt = last.R.jaw; Object.assign(faults, f); },
-      setActiveHand(h) { active = h; if (onManual) onManual(h, handState(h)); },
-      setHand(h, p) {
-        const m = manual[h];
-        ["x", "y", "z"].forEach((k, i) => { if (p[k] != null) m.target[i] = clamp(p[k], LIMITS[k]); });
-        if (p.open != null) m.open = clamp(p.open, LIMITS.open);
-        if (onManual) onManual(h, handState(h));
-      },
+      setActiveHand(h) { active = h; if (onManual) onManual(h, manual.state(h)); },
+      setHand(h, p) { manual.set(h, p); if (onManual) onManual(h, manual.state(h)); },
       addProp(assetId) { const p = addProp({ assetId, pos: [(Math.random() - 0.5) * 0.24, -0.03 + Math.random() * 0.16, 0] }); if (p) { selected = p.id; changed(); } return p; },
       updateSelected(u) {
         const p = props.find((x) => x.id === selected);

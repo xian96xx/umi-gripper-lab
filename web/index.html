@@ -55,7 +55,7 @@
             <label class="check"><input type="checkbox" id="chkPerson" checked /> 采集员</label>
             <label class="check"><input type="checkbox" id="chkFrustum" checked /> 相机视锥</label>
           </div>
-          <canvas id="liveCanvas" class="viewport" aria-label="3D 场景，拖动旋转，按住 Shift 拖动平移，滚轮缩放"></canvas>
+          <div class="stage"><canvas id="liveCanvas" class="viewport" aria-label="3D 场景，拖动旋转，按住 Shift 拖动平移，滚轮缩放"></canvas><div id="liveSay" class="cad-say warn" role="status" hidden></div></div>
           <div class="timeline" id="liveTimeline"></div>
         </div>
         <div class="stack">
@@ -105,7 +105,7 @@
               </div>
               <span class="dim">键盘：W A S D 平移，Q E 升降，空格开合</span>
             </div>
-            <p class="note">刚碰到物体就停会打滑，目标张角要再合进去约 3 mm 才夹得住。松开并放稳后才算完成。</p>
+            <p class="note">夹爪或手里的物体碰到别的东西会停住，绕开才能继续。刚夹到物体就停会打滑，目标张角要再合进去约 3 mm 才夹得住。松开并放稳后才算完成。</p>
             <div class="sliders">
               <label>左右 <output id="oX"></output><input id="hX" type="range" min="-0.36" max="0.36" step="0.005" /></label>
               <label>前后 <output id="oY"></output><input id="hY" type="range" min="-0.2" max="0.24" step="0.005" /></label>
@@ -374,6 +374,8 @@
   <script src="js/quality/workorder.js"></script>
   <script src="js/simulation/task_fsm.js"></script>
   <script src="js/simulation/kinematics.js"></script>
+  <script src="js/simulation/collisions.js"></script>
+  <script src="js/simulation/manual_hands.js"></script>
   <script src="js/simulation/demo_programs.js"></script>
   <script src="js/simulation/preview_track.js"></script>
   <script src="js/simulation/physics_player.js"></script>

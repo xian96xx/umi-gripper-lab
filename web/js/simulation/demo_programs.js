@@ -48,8 +48,9 @@
       extra = t + 1.9;
       right = a.concat([{ t: t + 0.5, pos: lift, open: tight }, { t: t + 0.72, pos: lift, open: wide }, { t: t + 1.2, pos: lift, open: wide }, { t: t + 1.7, pos: up, open: wide }], shift(R, extra));
     } else if (variant === "weak_grip") {
-      const weak = K.openForGap(rightWidthMm - 0.8);
-      right = R.map((w, i) => (i >= close && i < open ? { ...w, open: weak } : w));
+      const weak = K.openForGap(rightWidthMm - 0.8), over = R[open - 2];
+      right = R.slice(0, open - 1).map((w, i) => (i >= close ? { ...w, open: weak } : w))     // the object is gone by then, so there is nothing to put down
+        .concat([{ ...over, t: over.t + 0.5, open: wide }, { ...R[R.length - 1], t: over.t + 1.4 }]);
     } else if (variant === "hold_over") {
       right = R.slice(0, open).map((w) => ({ ...w }));
       const over = right[open - 2].pos;                 // back up to transport height, right above the target

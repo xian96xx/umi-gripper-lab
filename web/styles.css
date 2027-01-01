@@ -79,6 +79,7 @@ textarea { width: 100%; min-height: 52px; resize: vertical; }
 canvas { display: block; width: 100%; }
 .viewport { aspect-ratio: 16 / 10; background: #23282e; touch-action: none; cursor: grab; }
 .viewport:active { cursor: grabbing; }
+.stage { position: relative; }
 .viewport.tall { aspect-ratio: 16 / 9; }
 .camwall { aspect-ratio: 700 / 304; background: #0e1013; }
 .chart { height: 230px; margin: 8px 10px; width: calc(100% - 20px); cursor: crosshair; touch-action: none; }
