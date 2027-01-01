@@ -83,24 +83,34 @@
       if (!same) return [`参考时钟从“${clock}”换成了“${S.rec.reference.label}”，时差要重新校正${S.rec.streams.some(signed) ? "，人工确认要重做" : ""}${had && !file ? "，标注请再核对一遍" : ""}`, "warn"];
       return [(file && had ? `标注已换成 ${file} 里的，点“撤销”可以换回来` : `已补充 ${names.size} 个文件${redo ? "" : "，之前的标注、校正和确认都保留"}`) + (redo && `，${redo}换了文件，要重新确认`), redo && "warn"];
     }
-    function estimate() { for (const s of S.rec.streams) s.found = R.sync(S.rec, s, s.motion, rules); }
-    /** Decode every video once in the background: offset, brightness, frozen picture. */
+    const gauge = (s) => { s.found = R.sync(S.rec, s, s.motion, rules); }, estimate = () => S.rec.streams.forEach(gauge);
+    /** Decode every video once in the background: offset, brightness, frozen picture. What was found in one is shown before the next begins. */
     async function analyse(me) {
       const vids = S.rec.streams.filter((s) => s.kind === "video");
       for (const [i, s] of vids.entries()) {
         if (s.motion) continue;
-        S.busy = `正在分析 ${s.label}（${i + 1}/${vids.length}）…`; refresh();
+        const file = s.video.blob, busy = (what) => { S.busy = `正在${what} ${s.label}（${i + 1}/${vids.length}）…`; refresh(); };
+        if (file.whole && !file.here) {
+          busy("下载");
+          const ok = await file.whole().then(() => true, () => false);
+          if (me !== job) return;
+          if (!ok) { say(`${s.label}没有下载成功，刷新页面再试一次`, "warn"); continue; }
+        }
+        busy("分析");
         const m = s.video.probe ? await EDL.videoMotion(s.video.blob, s.video.probe, { seconds: rules.sync.analyse_s }).catch(() => null) : null;
         if (me !== job) return;
-        s.motion = m; s.look = m ? { luma: m.luma, runs: m.runs, broken: m.broken, seconds: m.seconds } : null;
+        s.motion = m; s.look = m ? { luma: m.luma, runs: m.runs, broken: m.broken, seconds: m.seconds } : null; gauge(s);
       }
-      S.busy = ""; estimate(); refresh();
+      S.busy = ""; refresh();
     }
+    /** The sample comes in pieces: first the data and the table of frames of every video, which is enough to show the recording, then the pictures, one video after the other. */
     async function sample() {
       S.busy = "正在打开示例录制…"; $("rvStatus").textContent = S.busy;
-      if (!window.UMI_SAMPLE_RECORDING) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "sample_recording.js"; s.onload = ok; s.onerror = () => no(new Error("示例文件没有加载成功")); document.head.appendChild(s); });
+      await EDL.load("sample_recording.js").catch(() => { throw new Error("示例录制没有下载成功，刷新页面再试一次"); });
       const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      return load(window.UMI_SAMPLE_RECORDING.files.map((f) => new File([f.base64 ? bytes(f.base64) : f.text], f.name, { type: f.type })), "sample");
+      let line = Promise.resolve();
+      const rest = (f) => (line = line.catch(() => {}).then(() => EDL.load(f.rest)).then(() => bytes(window.UMI_SAMPLE_PICTURES[f.name])));
+      return load(window.UMI_SAMPLE_RECORDING.files.map((f) => (f.rest ? new EDL.ArrivingFile({ ...f, head: bytes(f.base64), rest: rest(f) }) : new File([f.text], f.name, { type: f.type }))), "sample");
     }
 
     /* ---- curves ---- */

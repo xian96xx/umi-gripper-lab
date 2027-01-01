@@ -32,9 +32,10 @@
   </section>
   <div id="tourEnd" class="tour-end" hidden></div>
   <div id="fatal" class="fatal" hidden></div>
+  <p id="wait" class="wait" role="status">正在加载这个页面…</p>
 
   <main>
-    <section id="view-live" class="view" aria-label="采集预览">
+    <section id="view-live" class="view" aria-label="采集预览" hidden>
       <div class="toolbar">
         <div class="seg" id="sceneTabs" role="group" aria-label="场景"></div>
         <label class="field">演示动作 <select id="variantSel"></select></label>
@@ -366,92 +367,104 @@
 
   <aside id="drawer" class="drawer" aria-label="样本详情" hidden></aside>
 
+  <!-- 第一批：首页要用的。到齐就打开首页，其余三批由 app.js 依次加载。顺序有讲究，见 docs/ARCHITECTURE.md -->
   <script src="vendor/three.min.js"></script>
   <script src="assets_3d.js"></script>
   <script src="data.js"></script>
-  <script src="physics_data.js"></script>
-  <script src="capture_config.js"></script>
-  <script src="human_data.js"></script>
-  <script src="library_data.js"></script>
   <script src="js/core/format.js"></script>
   <script src="js/camera/clock_model.js"></script>
   <script src="js/quality/motion.js"></script>
   <script src="js/core/storage.js"></script>
+  <script src="js/core/load.js"></script>
   <script src="js/quality/gates.js"></script>
-  <script src="js/quality/verdict.js"></script>
-  <script src="js/quality/workorder.js"></script>
   <script src="js/simulation/task_fsm.js"></script>
   <script src="js/simulation/kinematics.js"></script>
   <script src="js/simulation/collisions.js"></script>
   <script src="js/simulation/manual_hands.js"></script>
   <script src="js/simulation/demo_programs.js"></script>
   <script src="js/simulation/preview_track.js"></script>
-  <script src="js/simulation/physics_player.js"></script>
-  <script src="js/task/body.js"></script>
-  <script src="js/task/route.js"></script>
-  <script src="js/task/motion.js"></script>
-  <script src="js/task/scene_library.js"></script>
-  <script src="js/camera/camera_model.js"></script>
-  <script src="js/camera/visibility.js"></script>
-  <script src="js/camera/suggest.js"></script>
-  <script src="js/camera/plans.js"></script>
-  <script src="js/camera/analyser.js"></script>
-  <script src="js/camera/report.js"></script>
-  <script src="js/task/project.js"></script>
-  <script src="js/recording/table.js"></script>
-  <script src="js/recording/mp4.js"></script>
-  <script src="js/recording/align.js"></script>
-  <script src="js/recording/importer.js"></script>
-  <script src="js/recording/recording.js"></script>
-  <script src="js/recording/checks.js"></script>
-  <script src="js/recording/annotation.js"></script>
-  <script src="js/recording/report.js"></script>
-  <script src="js/recording/video_motion.js"></script>
-  <script src="js/task/xlsx.js"></script>
-  <script src="js/task/task_table.js"></script>
-  <script src="js/task/task_analysis.js"></script>
-  <script src="js/dataset/model.js"></script>
-  <script src="js/dataset/library.js"></script>
-  <script src="js/dataset/select.js"></script>
-  <script src="js/dataset/plan.js"></script>
-  <script src="js/dataset/economics.js"></script>
-  <script src="js/dataset/delivery.js"></script>
-  <script src="js/dataset/exports.js"></script>
-  <script src="js/dataset/desk.js"></script>
   <script src="js/viewer/objects.js"></script>
   <script src="js/viewer/rig.js"></script>
   <script src="js/viewer/people.js"></script>
   <script src="js/viewer/gl.js"></script>
   <script src="js/viewer/timeseries.js"></script>
   <script src="js/viewer/live_scene.js"></script>
-  <script src="js/viewer/physics_scene.js"></script>
-  <script src="js/viewer/asset_scene.js"></script>
-  <script src="js/viewer/human_mesh.js"></script>
-  <script src="js/viewer/parts_mesh.js"></script>
-  <script src="js/viewer/designer_scene.js"></script>
-  <script src="js/viewer/designer_overlay.js"></script>
-  <script src="js/viewer/room_view.js"></script>
-  <script src="js/viewer/pixel_check.js"></script>
-  <script src="js/viewer/recording_scene.js"></script>
-  <script src="js/viewer/video_wall.js"></script>
-  <script src="js/viewer/tracks.js"></script>
   <script src="js/views/ui.js"></script>
   <script src="js/views/live_view.js"></script>
-  <script src="js/views/physics_view.js"></script>
-  <script src="js/quality/store.js"></script>
-  <script src="js/views/order_panel.js"></script>
-  <script src="js/views/quality_view.js"></script>
-  <script src="js/views/assets_view.js"></script>
-  <script src="js/views/designer_timeline.js"></script>
-  <script src="js/views/designer_panels.js"></script>
-  <script src="js/views/designer_view.js"></script>
-  <script src="js/views/viewer_panels.js"></script>
-  <script src="js/views/viewer_view.js"></script>
-  <script src="js/views/tasks_panels.js"></script>
-  <script src="js/views/tasks_view.js"></script>
-  <script src="js/views/dataset_panels.js"></script>
-  <script src="js/views/dataset_view.js"></script>
-  <script src="js/views/tour.js"></script>
+
+  <!-- 第二批：数据回放和演示 -->
+  <script type="later" data-turn="2" data-src="library_data.js"></script>
+  <script type="later" data-turn="2" data-src="js/quality/verdict.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/table.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/mp4.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/align.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/importer.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/arriving.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/recording.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/checks.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/annotation.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/report.js"></script>
+  <script type="later" data-turn="2" data-src="js/recording/video_motion.js"></script>
+  <script type="later" data-turn="2" data-src="js/task/xlsx.js"></script>
+  <script type="later" data-turn="2" data-src="js/task/task_table.js"></script>
+  <script type="later" data-turn="2" data-src="js/task/task_analysis.js"></script>
+  <script type="later" data-turn="2" data-src="js/dataset/model.js"></script>
+  <script type="later" data-turn="2" data-src="js/dataset/library.js"></script>
+  <script type="later" data-turn="2" data-src="js/dataset/select.js"></script>
+  <script type="later" data-turn="2" data-src="js/dataset/plan.js"></script>
+  <script type="later" data-turn="2" data-src="js/dataset/desk.js"></script>
+  <script type="later" data-turn="2" data-src="js/viewer/recording_scene.js"></script>
+  <script type="later" data-turn="2" data-src="js/viewer/video_wall.js"></script>
+  <script type="later" data-turn="2" data-src="js/viewer/tracks.js"></script>
+  <script type="later" data-turn="2" data-src="js/views/viewer_panels.js"></script>
+  <script type="later" data-turn="2" data-src="js/views/viewer_view.js"></script>
+  <script type="later" data-turn="2" data-src="js/views/tour.js"></script>
+
+  <!-- 第三批：质量中心 -->
+  <script type="later" data-turn="3" data-src="js/quality/workorder.js"></script>
+  <script type="later" data-turn="3" data-src="js/quality/store.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/order_panel.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/quality_view.js"></script>
+  <!-- 任务库 -->
+  <script type="later" data-turn="3" data-src="js/views/tasks_panels.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/tasks_view.js"></script>
+  <!-- 数据集 -->
+  <script type="later" data-turn="3" data-src="js/dataset/economics.js"></script>
+  <script type="later" data-turn="3" data-src="js/dataset/delivery.js"></script>
+  <script type="later" data-turn="3" data-src="js/dataset/exports.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/dataset_panels.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/dataset_view.js"></script>
+  <!-- 物理验证和 3D 资产。physics_data.js 打开物理验证时才加载 -->
+  <script type="later" data-turn="3" data-src="js/simulation/physics_player.js"></script>
+  <script type="later" data-turn="3" data-src="js/viewer/physics_scene.js"></script>
+  <script type="later" data-turn="3" data-src="js/viewer/asset_scene.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/physics_view.js"></script>
+  <script type="later" data-turn="3" data-src="js/views/assets_view.js"></script>
+
+  <!-- 第四批：方案设计。human_data.js 打开方案设计时才加载 -->
+  <script type="later" data-turn="4" data-src="capture_config.js"></script>
+  <script type="later" data-turn="4" data-src="js/task/body.js"></script>
+  <script type="later" data-turn="4" data-src="js/task/route.js"></script>
+  <script type="later" data-turn="4" data-src="js/task/motion.js"></script>
+  <script type="later" data-turn="4" data-src="js/task/scene_library.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/camera_model.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/visibility.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/suggest.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/plans.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/analyser.js"></script>
+  <script type="later" data-turn="4" data-src="js/camera/report.js"></script>
+  <script type="later" data-turn="4" data-src="js/task/project.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/human_mesh.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/parts_mesh.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/designer_scene.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/designer_overlay.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/room_view.js"></script>
+  <script type="later" data-turn="4" data-src="js/viewer/pixel_check.js"></script>
+  <script type="later" data-turn="4" data-src="js/views/designer_timeline.js"></script>
+  <script type="later" data-turn="4" data-src="js/views/designer_panels.js"></script>
+  <script type="later" data-turn="4" data-src="js/views/designer_view.js"></script>
+
+  <!-- 入口。上面标着 later 的脚本由它分批加载 -->
   <script src="app.js"></script>
 </body>
 </html>

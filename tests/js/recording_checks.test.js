@@ -63,6 +63,10 @@ test("a picture that stands still counts only while a hand moves; damaged stretc
   assert.equal(row(C.run(rec, K.rules), "video:left_wrist", "frozen").status, "pass");
   v.look = { luma: 120, runs: [], broken: [[6, 7]] }; const c = row(C.run(rec, K.rules), "video:left_wrist", "coverage"); near(c.value, 100 * (1 - 1 / rec.duration), 0.5); assert.match(c.note, /1\.00 秒是文件损坏/);
 });
+test("a video that nobody has looked at yet is not one that cannot be read", async () => {
+  const rec = await K.sample(), v = K.stream(rec, "video:left_wrist"), why = (motion) => R.sync(rec, v, motion, K.rules).why;
+  assert.equal(why(undefined), "画面还没有分析"); assert.match(why(null), /浏览器解不了这个视频/);
+});
 test("frame and pose lookup respect holes and offsets", async () => {
   const rec = await K.sample(), exo = K.stream(rec, "video:exo"), hand = K.stream(rec, "ee_pose:right");
   assert.equal(R.frame(exo, 6.2), null); assert.equal(R.frame(exo, 1.01).index, 30);

@@ -261,6 +261,9 @@ node scripts/check_recording.js <输出文件夹>
 | DV-39 | 确认以后导出三种报告 | 写明谁、什么时候、为什么；没有确认过的录制，报告里不出现这一节 | `the three reports say who accepted what, when and why` |
 | DV-40 | 确认以后加入数据集 | 质检报告带确认人和理由；要求相机标定的订单不收；冻结以后改了确认能看出来 | `the episode and its quality report carry the confirmation; an order that asks for calibration does not take it` |
 | DV-41 | 不同的手、不同的相机出同一种问题 | 归到同一个问题名，每个会判不合格的检查都有名字；算不出来的不算在内 | `what is wrong with a stream has one name for every hand and camera, and an order can accept it by that name` |
+| DV-42 | 示例录制的画面还没下载完 | 先显示轨迹、时间轴和曲线，帧时间和读整个文件一样；要看画面的地方等它到了再读 | `the frames of every video are known before its pictures arrive` |
+| DV-43 | 有一路画面没下载到，或者只到了一部分 | 写明是哪一路，不拿半个文件去检查 | `what does not arrive, or only in part, is an error for whoever waits for it` |
+| DV-44 | 视频还没分析 | 写“画面还没有分析”，不说浏览器解不了 | `a video that nobody has looked at yet is not one that cannot be read` |
 
 ## 已知限制
 

@@ -36,7 +36,7 @@
 | `assets/human/human_model.json`、`web/human_data.js` | 由本仓库的 `scripts/build_human.py` 生成 | 自有。体段长度取自 Drillis 和 Contini（1966）的人体比例表，经 Winter《Biomechanics and Motor Control of Human Movement》转引。只用了比例数值，没有使用任何第三方人体模型、扫描数据或贴图 |
 | 采集员的动作 | 由 `web/js/task/motion.js` 计算 | 自有。没有使用动作捕捉数据或动作库 |
 | 三个采集场景的家具、货物和纹理 | 由 `web/js/task/scene_library.js` 和 `web/js/viewer/parts_mesh.js` 生成 | 自有。尺寸是常见规格，没有使用下面 12 个来源待确认的模型 |
-| `outputs/samples/REC-DEMO-01/`、`web/sample_recording.js` | 由 `scripts/build_sample_recording.py` 用 MuJoCo 生成 | 自有。没有真人、真实场地和第三方素材 |
+| `outputs/samples/REC-DEMO-01/`、`web/sample_recording*.js` | 由 `scripts/build_sample_recording.py` 用 MuJoCo 生成 | 自有。没有真人、真实场地和第三方素材 |
 | `assets/tasks/sample_tasks.csv`、`outputs/sample_ledger.json` | 自己编写，录制记录由 `src/umi_gripper_lab/sample_ledger.py` 随机生成 | 自有，全部虚构。没有使用任何公司的任务清单、客户信息或内部数据 |
 | `tests/fixtures/task_list.xlsx` | 用 openpyxl 3.1.5（MIT）生成的测试文件 | 自有。openpyxl 只在生成时用过，运行和测试都不需要 |
 | `assets/gripper_parts/*.obj` | 由本仓库的 `cad_gripper.py` 生成 | 自有。外形参考了 Orbbec UMI F-3 的公开图片，不是官方模型 |

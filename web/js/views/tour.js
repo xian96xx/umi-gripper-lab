@@ -48,10 +48,10 @@
       <div class="row"><a class="btn primary" href="index.html#viewer">自己试试</a><button type="button" class="btn" data-tour="again">再看一遍</button></div>`;
   }
 
-  /** `show` is the page's own routing, `hours(order)` what an order can deliver now. */
-  function start({ show, views, library, hours }) {
+  /** `show` is the page's own routing, `hours(order)` what an order can deliver now, `loaded()` whether the pages of the later steps are there. */
+  function start({ show, views, library, hours, loaded }) {
     const $ = (s) => document.querySelector(s), bar = $("#tour"), end = $("#tourEnd"), next = $("#tourNext"), back = $("#tourBack"), rings = [];
-    const rec = () => views.viewer.state, ready = () => !!(views.viewer && rec().rec && !rec().busy);
+    const rec = () => views.viewer.state, shown = () => !!(views.viewer && rec().rec), ready = () => shown() && !rec().busy && loaded();
     const d = {
       seen: {}, rec, viewer: () => views.viewer, hours, found: (id) => rec().rec.streams.find((s) => s.id === id).found || {},
       problems: () => rec().rec.streams.reduce((n, s) => n + rec().result.streams[s.id].rows.filter((r) => r.status !== "pass" && !r.person).length, 0),
@@ -59,13 +59,13 @@
       click(selector) { const el = $(selector); if (!el) throw new Error(`demo: ${selector} is not on the page`); el.click(); return el; },
       tab: (box, name) => d.click(`#${box} [data-tab="${name}"]`), pick(id) { if (rec().sel !== id) d.click(`#rvStreams [data-do="stream"][data-id="${id}"]`); },
     };
-    let at = 0, met = false;
+    let at = 0, begun = false, met = false;                         // begun: the recording is on the page, enough for the first step. met: every video is judged
     const find = (a) => { const [s, box] = [].concat(a), el = $(s); return el && box ? el.closest(box) : el; };
     const fit = () => document.documentElement.style.setProperty("--top", `${42 + bar.offsetHeight}px`);
     function paint() {
       const s = STEPS[at], first = s.at.length && find(s.at[0]);
       $("#tourAt").textContent = `${at + 1} / ${STEPS.length}`; $("#tourTitle").textContent = s.title; $("#tourText").textContent = at === 0 || met ? s.text(d) : "";
-      back.disabled = at === 0 || !met; next.disabled = !met; next.hidden = !!s.last; next.textContent = met ? "下一步" : "正在打开录制…"; end.hidden = !s.last;
+      back.disabled = at === 0 || !met; next.disabled = !met; next.hidden = !!s.last; next.textContent = met ? "下一步" : begun ? "正在检查视频…" : "正在打开录制…"; end.hidden = !s.last;
       fit();
       if (first) first.scrollIntoView({ block: "nearest" });
       if (!s.last && met) next.focus({ preventScroll: true });
@@ -81,8 +81,10 @@
     window.addEventListener("resize", fit); show("viewer"); paint();
     requestAnimationFrame(function frame() {
       requestAnimationFrame(frame);
-      if (!met && ready()) { met = true; go(0); }
-      const on = met ? STEPS[at].at.map(find) : [];
+      if (!begun && shown()) { begun = true; STEPS[0].act(d); paint(); }
+      if (!met && ready()) { met = true; paint(); }
+      if (begun && at === 0 && rec().T >= rec().rec.duration) { d.viewer().seek(0); d.viewer().play(true); }         // the first step plays on until the visitor goes on
+      const on = begun ? STEPS[at].at.map(find) : [];
       while (rings.length < on.length) rings.push(document.body.appendChild(Object.assign(document.createElement("i"), { className: "tour-ring" })));
       rings.forEach((ring, i) => {
         const el = on[i], r = el && el.getBoundingClientRect(), box = el && (el.closest(".cad-right, .flat-main") || document.body).getBoundingClientRect(), y0 = r && Math.max(r.top, box.top), y1 = r && Math.min(r.bottom, box.bottom);

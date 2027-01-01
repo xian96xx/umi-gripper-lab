@@ -1,6 +1,7 @@
 """The sample recording of the Data Viewer: a real run of the simulation, packed for the page, with its answers kept apart."""
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import sys
@@ -63,7 +64,17 @@ def test_the_answers_are_not_in_the_recording():
 def test_the_page_carries_the_same_files():
     import build_sample_recording
 
-    raw = (ROOT / "web" / "sample_recording.js").read_text(encoding="utf-8")
-    assert json.loads(raw.split("=", 1)[1].strip().rstrip(";")) == build_sample_recording.wrap()
+    web = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "web").glob("sample_recording*.js")}
+    assert web == build_sample_recording.wrap(), "run: python scripts/build_sample_recording.py --wrap"
+    page = json.loads(web["sample_recording.js"].split("=", 1)[1].strip().rstrip(";"))
+    for f in page["files"]:                       # put together again, every file is the one in outputs/samples
+        whole = (FOLDER / f["name"]).read_bytes()
+        if "rest" not in f:
+            assert f["text"] == whole.decode("utf-8").replace("\r\n", "\n"), f["name"]
+            continue
+        rest = web[f["rest"]]
+        assert f'["{f["name"]}"] = "' in rest
+        assert base64.b64decode(f["base64"]) + base64.b64decode(rest.split('"] = "', 1)[1].rsplit('"', 1)[0]) == whole and f["size"] == len(whole), f["name"]
+    assert len(web["sample_recording.js"]) < 500_000, "what the page waits for before it shows the recording"
     listed = {f["file"] for f in json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["files"]}
     assert listed | {"manifest.json"} == {f.name for f in FOLDER.iterdir()}
